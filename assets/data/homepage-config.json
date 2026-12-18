@@ -1,5 +1,55 @@
 {
   "githubUsername": "USTCzzl",
+  "research": {
+    "correspondingAuthorDois": [
+      "10.1109/tie.2026.3699864",
+      "10.1109/tcyb.2026.3668425"
+    ],
+    "topics": [
+      {
+        "title": "Task and motion planning",
+        "description": "I translate everyday instructions into temporal logic. When a task becomes infeasible, my planners relax lower-priority requirements while preserving essential constraints.",
+        "papers": [
+          {
+            "doi": "10.1109/tro.2026.3718074",
+            "label": "Language to verifiable plans"
+          },
+          {
+            "doi": "10.1109/tie.2026.3699864",
+            "label": "Relaxing task constraints"
+          }
+        ]
+      },
+      {
+        "title": "Multi-robot coordination",
+        "description": "I study how robots divide work as they explore and gain new capabilities. A quadruped that finds a key, for example, can unlock a door for a drone.",
+        "papers": [
+          {
+            "doi": "10.1109/lra.2026.3693941",
+            "label": "Evolving robot capabilities"
+          },
+          {
+            "doi": "10.1109/tcyb.2026.3668425",
+            "label": "Adaptive task allocation"
+          }
+        ]
+      },
+      {
+        "title": "Vision-guided manipulation",
+        "description": "With a camera on its wrist, a robot sees only part of a scene. I use these partial views to adapt to a human partner’s actions and refine grasps on thin or stacked objects.",
+        "papers": [
+          {
+            "doi": "10.1109/tase.2023.3304842",
+            "label": "Human–robot collaboration"
+          },
+          {
+            "doi": "10.1109/tai.2023.3341833",
+            "label": "Thin and stacked objects"
+          }
+        ]
+      }
+    ]
+  },
   "featuredRepositories": [
     {
       "name": "DHRNet-MP-PC",

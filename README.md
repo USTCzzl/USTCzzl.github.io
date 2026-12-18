@@ -14,7 +14,7 @@ It replaces the current AcademicPages template front page with a single-page res
 - `assets/data/news.json` - editable news source
 - `assets/data/publication-links.json` - one entry per paper, keyed by lowercase DOI: cover image, alt text, figure number, and arXiv/project/code/video links preserved during publication sync
 - `assets/publications/pub-*.jpg` - paper covers, each cropped from a figure in that paper (960 x 640, 3:2)
-- `assets/data/homepage-config.json` - editable GitHub repository selection and fallback project descriptions
+- `assets/data/homepage-config.json` - research topics, verified corresponding-author DOIs, and featured GitHub repositories
 - `assets/data/projects.json` - generated GitHub project metadata
 - `assets/data/profile.json` - generated public ORCID employment and education records
 - `assets/data/sync-status.json` - generated daily source status and research-record metrics
@@ -52,6 +52,10 @@ node scripts/add-news.mjs \
 ```
 
 DBLP remains the primary bibliography. ORCID and the ORCID-linked OpenAlex author record discover newer DOI records before DBLP indexes them, and Crossref supplies the canonical metadata. GitHub supplies current metadata for the configured featured repositories. The generated homepage groups journal articles, conference papers, and preprints separately, updates the recent-paper spotlight and the five latest news items, rebuilds the Research record metrics, refreshes project activity, and records the daily source-check date.
+
+### Research topics
+
+Edit the three topics and their paper links under `research` in `assets/data/homepage-config.json`. Each link uses a DOI and a short label. The sync checks the publication's author list and shows a link only if Zhangli Zhou is listed first or the DOI is on the verified `correspondingAuthorDois` list. Add a DOI to that list only after confirming the corresponding author. These choices do not filter the full Publications section. Run `node scripts/sync-homepage.mjs --local-only` to regenerate the page.
 
 ### Adding a cover for a new paper
 

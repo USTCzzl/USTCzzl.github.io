@@ -869,6 +869,38 @@ function renderProjects(projects) {
   return projects.map(renderProjectCard).join("\n");
 }
 
+function renderResearchTopics(research, publications) {
+  const byDoi = new Map(publications.map((paper) => [normalizeDoi(paper.doi || paper.doiUrl), paper]));
+  const corresponding = new Set(research.correspondingAuthorDois.map(normalizeDoi));
+
+  return research.topics.map((topic) => {
+    const links = topic.papers.map(({ doi, label }) => {
+      const key = normalizeDoi(doi);
+      const paper = byDoi.get(key);
+      // Author order alone cannot establish who handled correspondence.
+      if (!key || !paper?.authors?.includes(OWNER_NAME) ||
+          (paper.authors[0] !== OWNER_NAME && !corresponding.has(key))) {
+        console.warn(`Omitting unverified Research link: ${doi}`);
+        return "";
+      }
+      const role = paper.authors[0] === OWNER_NAME ? "First author" : "Corresponding author";
+      return `                <li>
+                  <a href="#${escapeAttribute(paper.id)}">${escapeHtml(label)}</a>
+                  <small>${escapeHtml(venueBadge(paper))} ${escapeHtml(paper.year)} · ${role}</small>
+                </li>`;
+    }).filter(Boolean);
+
+    if (!links.length) return "";
+    return `            <article class="research-item">
+              <h3>${escapeHtml(topic.title)}</h3>
+              <p>${escapeHtml(topic.description)}</p>
+              <ul>
+${links.join("\n")}
+              </ul>
+            </article>`;
+  }).filter(Boolean).join("\n");
+}
+
 function renderResearchRecord(publications, projects) {
   const metrics = publicationMetrics(publications);
   const typeSummary = [
@@ -1375,6 +1407,14 @@ async function main() {
   );
   nextHtml = replacePublicationStats(nextHtml, publications);
   nextHtml = replaceProjectLayout(nextHtml, projects);
+  if (projectConfig.research) {
+    nextHtml = replaceBetween(
+      nextHtml,
+      "<!-- RESEARCH_TOPICS_START -->",
+      "<!-- RESEARCH_TOPICS_END -->",
+      renderResearchTopics(projectConfig.research, publications)
+    );
+  }
   nextHtml = replaceResearchRecord(nextHtml, publications, projects);
   nextHtml = replaceVerifiedProfile(nextHtml, profile);
   nextHtml = replaceSyncLabels(nextHtml, syncDate);
