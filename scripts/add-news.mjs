@@ -47,14 +47,13 @@ async function readNews() {
 async function main() {
   const args = readArgs(process.argv.slice(2));
   const person = args.person || args.author;
-  const role = args.role || "first author";
   const paperTitle = args.title || args.paper;
   const venue = args.venue || args.conference || args.journal;
   const date = args.date || new Date().toISOString().slice(0, 10);
   const link = args.link || args.url || "";
 
   if (!person || !paperTitle || !venue) {
-    console.error("Usage: node scripts/add-news.mjs --person \"Name\" --role \"first author\" --title \"Paper title\" --venue \"ICRA 2026\" [--date 2026-06-13] [--link URL]");
+    console.error("Usage: node scripts/add-news.mjs --person \"Name\" --title \"Paper title\" --venue \"ICRA 2026\" [--date 2026-06-13] [--link URL]");
     process.exit(1);
   }
 
@@ -62,7 +61,7 @@ async function main() {
   const item = {
     id: `news-${date}-${slugify(`${person}-${paperTitle}`)}`,
     date,
-    title: `Congratulations to ${person} (${role}) on having the paper "${paperTitle}" accepted by ${venue}.`,
+    title: `Congratulations to ${person} and collaborators on having the paper "${paperTitle}" accepted by ${venue}.`,
     summary: args.summary || `${paperTitle} has been accepted by ${venue}.`,
     links: link ? [{ label: args["link-label"] || "Paper", url: link }] : []
   };

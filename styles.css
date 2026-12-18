@@ -1,5 +1,5 @@
 /* Zhangli Zhou homepage
-   One accent (blue) for links and controls, rust only for dates and first-author marks.
+   One accent (blue) for links and controls, rust for dates.
    Paper titles and headings are set in a serif, interface text in the system sans. */
 
 :root {
@@ -722,11 +722,6 @@ select {
   background: var(--blue-wash);
   font-weight: 600;
   white-space: nowrap;
-}
-
-.first-author {
-  color: var(--rust);
-  font-weight: 600;
 }
 
 .publication-card h4 {

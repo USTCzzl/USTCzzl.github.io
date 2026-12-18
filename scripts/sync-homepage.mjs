@@ -279,8 +279,7 @@ function parseDblpXml(xml) {
       doi,
       doiUrl: urlForDoi(doi),
       arxiv,
-      dblpUrl: attrs.key ? `https://dblp.org/rec/${attrs.key}` : "",
-      firstAuthor: authors[0] === OWNER_NAME
+      dblpUrl: attrs.key ? `https://dblp.org/rec/${attrs.key}` : ""
     });
   }
 
@@ -425,8 +424,7 @@ function parseCrossrefWork(item, orcidWork) {
     doi,
     doiUrl: urlForDoi(doi),
     arxiv: "",
-    dblpUrl: "",
-    firstAuthor: authors[0] === OWNER_NAME
+    dblpUrl: ""
   };
 }
 
@@ -563,9 +561,7 @@ function parsePublicationsFromHtml(html) {
       code: links.code || "",
       video: links.video || "",
       pdf: links.pdf || "",
-      image,
-      keywords: attrs["data-keywords"] || "",
-      firstAuthor: dataType.includes("first") || authors[0] === OWNER_NAME
+      image
     });
   }
 
@@ -584,6 +580,13 @@ function dedupePreprints(publications) {
   });
 }
 
+// A local refresh can reuse old JSON. Keep only public citation and display fields.
+const PUBLICATION_FIELDS = new Set([
+  "key", "type", "year", "publishedDate", "title", "authors", "venue", "journal",
+  "booktitle", "volume", "number", "pages", "doi", "doiUrl", "arxiv", "dblpUrl",
+  "id", "citationKey", "code", "video", "pdf", "image", "imageAlt", "imageSource", "project"
+]);
+
 function mergeExtras(publications, extrasByKey) {
   return publications.map((publication) => {
     const extras = {
@@ -592,7 +595,7 @@ function mergeExtras(publications, extrasByKey) {
       ...(extrasByKey[normalizeTitle(publication.title)] || {}),
       ...(extrasByKey[`doi:${normalizeDoi(publication.doi || publication.doiUrl || "")}`] || {})
     };
-    return {
+    const record = {
       ...publication,
       ...extras,
       doi: extras.doi || publication.doi || "",
@@ -604,6 +607,7 @@ function mergeExtras(publications, extrasByKey) {
       image: extras.image || publication.image || "",
       id: extras.id || publication.id || `pub-${slugify(publication.title)}`
     };
+    return Object.fromEntries(Object.entries(record).filter(([key]) => PUBLICATION_FIELDS.has(key)));
   });
 }
 
@@ -707,12 +711,10 @@ function formatVenue(publication) {
 function keywordsFor(publication) {
   return normalizeSpace(
     [
-      publication.keywords,
       publication.title,
       publication.venue,
       publication.authors.join(" "),
-      publication.type,
-      publication.firstAuthor ? "first author" : ""
+      publication.type
     ].join(" ")
   );
 }
@@ -758,24 +760,19 @@ function renderCover(publication, { lazy = true } = {}) {
 }
 
 function renderPublicationCard(publication) {
-  const typeTokens = [publication.type, publication.firstAuthor ? "first" : ""].filter(Boolean).join(" ");
-  const meta = [
-    `<span class="venue-badge">${escapeHtml(venueBadge(publication))} ${escapeHtml(publication.year)}</span>`,
-    publication.firstAuthor ? `<span class="first-author">First author</span>` : ""
-  ].filter(Boolean).join("\n                  ");
   const authors = publication.authors
     .map((author) => author === OWNER_NAME ? `<strong>${escapeHtml(author)}</strong>` : escapeHtml(author))
     .join(", ");
   const bibtex = toBibTeX(publication);
   const target = escapeAttribute(publicationTarget(publication));
 
-  return `            <article class="publication-card" data-type="${escapeAttribute(typeTokens)}" data-year="${escapeAttribute(publication.year)}" data-keywords="${escapeAttribute(keywordsFor(publication))}" id="${escapeAttribute(publication.id)}">
+  return `            <article class="publication-card" data-type="${escapeAttribute(publication.type)}" data-year="${escapeAttribute(publication.year)}" data-keywords="${escapeAttribute(keywordsFor(publication))}" id="${escapeAttribute(publication.id)}">
               <a class="cover" href="${target}" rel="noopener" tabindex="-1">
                 ${renderCover(publication)}
               </a>
               <div class="pub-body">
                 <p class="pub-meta">
-                  ${meta}
+                  <span class="venue-badge">${escapeHtml(venueBadge(publication))} ${escapeHtml(publication.year)}</span>
                 </p>
                 <h4><a href="${target}" rel="noopener">${escapeHtml(publication.title)}</a></h4>
                 <p class="authors">${authors}</p>
@@ -818,10 +815,6 @@ function publicationMetrics(publications) {
     journals: publications.filter((publication) => publication.type === "journal").length,
     conferences: publications.filter((publication) => publication.type === "conference").length,
     preprints: publications.filter((publication) => publication.type === "preprint").length,
-    firstAuthorWorks: publications.filter((publication) => publication.firstAuthor).length,
-    firstAuthorJournals: publications.filter((publication) => {
-      return publication.type === "journal" && publication.firstAuthor;
-    }).length,
     earliestYear: years.length ? Math.min(...years) : null,
     latestYear: years.length ? Math.max(...years) : null
   };
@@ -871,22 +864,19 @@ function renderProjects(projects) {
 
 function renderResearchTopics(research, publications) {
   const byDoi = new Map(publications.map((paper) => [normalizeDoi(paper.doi || paper.doiUrl), paper]));
-  const corresponding = new Set(research.correspondingAuthorDois.map(normalizeDoi));
 
   return research.topics.map((topic) => {
     const links = topic.papers.map(({ doi, label }) => {
       const key = normalizeDoi(doi);
       const paper = byDoi.get(key);
-      // Author order alone cannot establish who handled correspondence.
-      if (!key || !paper?.authors?.includes(OWNER_NAME) ||
-          (paper.authors[0] !== OWNER_NAME && !corresponding.has(key))) {
+      // Only manually selected DOIs can appear here. Never auto-fill with new papers.
+      if (!key || !paper?.authors?.includes(OWNER_NAME)) {
         console.warn(`Omitting unverified Research link: ${doi}`);
         return "";
       }
-      const role = paper.authors[0] === OWNER_NAME ? "First author" : "Corresponding author";
       return `                <li>
                   <a href="#${escapeAttribute(paper.id)}">${escapeHtml(label)}</a>
-                  <small>${escapeHtml(venueBadge(paper))} ${escapeHtml(paper.year)} · ${role}</small>
+                  <small>${escapeHtml(venueBadge(paper))} ${escapeHtml(paper.year)}</small>
                 </li>`;
     }).filter(Boolean);
 
@@ -918,11 +908,6 @@ function renderResearchRecord(publications, projects) {
                   <span>Publications</span>
                   <strong>${metrics.total} indexed works</strong>
                   <p>${escapeHtml(typeSummary)}, ${escapeHtml(yearRange)}.</p>
-                </li>
-                <li>
-                  <span>First-author work</span>
-                  <strong>${pluralize(metrics.firstAuthorJournals, "first-author journal paper")}</strong>
-                  <p>${pluralize(metrics.firstAuthorWorks, "first-author work")} in total.</p>
                 </li>
                 <li>
                   <span>Open materials</span>
@@ -1145,12 +1130,9 @@ function renderSitemap(syncDate) {
 }
 
 function publicationNews(publication) {
-  const firstAuthor = publication.authors[0] || OWNER_NAME;
+  const person = publication.authors[0] || OWNER_NAME;
   const venue = publication.venue || "a new venue";
-  const ownerIsFirst = firstAuthor === OWNER_NAME;
-  const title = ownerIsFirst
-    ? `Congratulations to ${OWNER_NAME} (first author) on publishing "${publication.title}" in ${venue}.`
-    : `Congratulations to ${firstAuthor} and collaborators on publishing "${publication.title}" in ${venue}.`;
+  const title = `Congratulations to ${person} and collaborators on publishing "${publication.title}" in ${venue}.`;
   const links = [
     publication.doiUrl ? { label: "DOI", url: publication.doiUrl } : null,
     publication.code ? { label: "Code", url: publication.code } : null,
@@ -1232,8 +1214,7 @@ function replacePublicationStats(html, publications) {
   const metrics = publicationMetrics(publications);
   const values = {
     "data-publication-total": metrics.total,
-    "data-journal-total": metrics.journals,
-    "data-first-author-total": metrics.firstAuthorWorks
+    "data-journal-total": metrics.journals
   };
 
   return Object.entries(values).reduce((result, [attribute, value]) => {

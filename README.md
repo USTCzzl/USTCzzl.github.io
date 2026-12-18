@@ -14,7 +14,7 @@ It replaces the current AcademicPages template front page with a single-page res
 - `assets/data/news.json` - editable news source
 - `assets/data/publication-links.json` - one entry per paper, keyed by lowercase DOI: cover image, alt text, figure number, and arXiv/project/code/video links preserved during publication sync
 - `assets/publications/pub-*.jpg` - paper covers, each cropped from a figure in that paper (960 x 640, 3:2)
-- `assets/data/homepage-config.json` - research topics, verified corresponding-author DOIs, and featured GitHub repositories
+- `assets/data/homepage-config.json` - curated research topics and featured GitHub repositories
 - `assets/data/projects.json` - generated GitHub project metadata
 - `assets/data/profile.json` - generated public ORCID employment and education records
 - `assets/data/sync-status.json` - generated daily source status and research-record metrics
@@ -44,7 +44,6 @@ Add immediate acceptance news before DBLP has indexed the paper:
 ```bash
 node scripts/add-news.mjs \
   --person "Student Name" \
-  --role "first author" \
   --title "Paper Title" \
   --venue "ICRA 2026" \
   --date "2026-06-13" \
@@ -55,7 +54,9 @@ DBLP remains the primary bibliography. ORCID and the ORCID-linked OpenAlex autho
 
 ### Research topics
 
-Edit the three topics and their paper links under `research` in `assets/data/homepage-config.json`. Each link uses a DOI and a short label. The sync checks the publication's author list and shows a link only if Zhangli Zhou is listed first or the DOI is on the verified `correspondingAuthorDois` list. Add a DOI to that list only after confirming the corresponding author. These choices do not filter the full Publications section. Run `node scripts/sync-homepage.mjs --local-only` to regenerate the page.
+The curated list under `research.topics` in `assets/data/homepage-config.json` controls the six featured links. Verify eligibility before adding a DOI and label. The sync checks that the paper exists and credits Zhangli Zhou. New publications never enter Research automatically.
+
+Keep personal authorship annotations and breakdowns outside this public repository. The site publishes citations in their original order and summarizes publications by type. Run `node scripts/sync-homepage.mjs --local-only` to regenerate the page.
 
 ### Adding a cover for a new paper
 
