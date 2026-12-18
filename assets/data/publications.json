@@ -28,7 +28,9 @@
     "code": "",
     "video": "",
     "pdf": "",
-    "image": ""
+    "image": "assets/publications/pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora.jpg",
+    "imageAlt": "Franka arm sweeping debris toward a dustpan in the cleanup task",
+    "imageSource": "Figure 2"
   },
   {
     "key": "doi:10.1109/icca69928.2026.11618058",
@@ -59,7 +61,9 @@
     "code": "",
     "video": "",
     "pdf": "",
-    "image": ""
+    "image": "assets/publications/pub-asymptotic-optimal-search-for-scalable-multi-agent-linear-temporal-logic.jpg",
+    "imageAlt": "Initial search tree and the sub-trees expanded by the asymptotic optimal search algorithm",
+    "imageSource": "Figure 1"
   },
   {
     "key": "doi:10.1109/icca69928.2026.11618147",
@@ -88,7 +92,9 @@
     "code": "",
     "video": "",
     "pdf": "",
-    "image": ""
+    "image": "assets/publications/pub-reactive-planning-for-air-ground-collaboration-based-on-linear-temporal-.jpg",
+    "imageAlt": "Quadruped robot exploring a simulated cave, with its local elevation map inset",
+    "imageSource": "Figure 1"
   },
   {
     "key": "doi:10.1109/tro.2026.3718074",
@@ -116,12 +122,13 @@
     "firstAuthor": true,
     "id": "pub-from-ambiguous-language-to-verifiable-plans",
     "image": "assets/publications/pub-from-ambiguous-language-to-verifiable-plans.jpg",
-    "imageAlt": "Figure 1 from From Ambiguous Language to Verifiable Plans, showing specification-preserving runtime object substitution",
-    "imageSource": "Figure 1 of the final manuscript",
+    "imageAlt": "Task automaton over two executions: stuck when the spoon is missing, and continuing by scooping with a bottle cap",
+    "imageSource": "Figure 1",
     "citationKey": "tro20263718074",
     "code": "",
     "video": "",
-    "pdf": ""
+    "pdf": "",
+    "project": "https://tamp-ltl.github.io/Affordance_LTL/"
   },
   {
     "key": "doi:10.1109/tnnls.2026.3698967",
@@ -142,7 +149,7 @@
     "pages": "6535-6549",
     "doi": "10.1109/tnnls.2026.3698967",
     "doiUrl": "https://doi.org/10.1109/tnnls.2026.3698967",
-    "arxiv": "",
+    "arxiv": "https://arxiv.org/abs/2608.15509",
     "dblpUrl": "",
     "firstAuthor": false,
     "id": "pub-temporal-logic-guided-universal-task-representations-for-reinforcement-l",
@@ -150,7 +157,9 @@
     "code": "",
     "video": "",
     "pdf": "",
-    "image": ""
+    "image": "assets/publications/pub-temporal-logic-guided-universal-task-representations-for-reinforcement-l.jpg",
+    "imageAlt": "Four task scenarios: two zone navigation tasks, tabletop cleanup, and dexterous hand manipulation",
+    "imageSource": "Figure 1"
   },
   {
     "key": "doi:10.1109/tie.2026.3699864",
@@ -181,7 +190,9 @@
     "code": "",
     "video": "",
     "pdf": "",
-    "image": ""
+    "image": "assets/publications/pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p.jpg",
+    "imageAlt": "Franka arm replanning its trajectory while a person takes an item off the shelf",
+    "imageSource": "Figure 1"
   },
   {
     "key": "doi:10.1109/lra.2026.3693941",
@@ -210,9 +221,10 @@
     "image": "assets/publications/pub-dual-reactive.jpg",
     "video": "#video-placeholder",
     "citationKey": "ZhouLK26",
-    "imageAlt": "Figure 5 from Dual Reactive Planning, showing the Gazebo rescue mission execution sequence",
-    "imageSource": "Figure 5 of the paper",
-    "pdf": ""
+    "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
+    "imageSource": "Figure 1(b)",
+    "pdf": "",
+    "project": "https://ltl-tamp.github.io/DRP/"
   },
   {
     "key": "doi:10.1109/tcyb.2026.3668425",
@@ -244,7 +256,9 @@
     "code": "",
     "video": "",
     "pdf": "",
-    "image": ""
+    "image": "assets/publications/pub-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation.jpg",
+    "imageAlt": "Simulated hospital with labelled rooms, where tasks are added and deleted during execution",
+    "imageSource": "Figure 6(i)"
   },
   {
     "key": "doi:10.1016/j.jai.2024.12.005",
@@ -275,7 +289,9 @@
     "code": "",
     "video": "",
     "pdf": "",
-    "image": ""
+    "image": "assets/publications/pub-reinforcement-learning-with-soft-temporal-logic-constraints-using-limit-.jpg",
+    "imageAlt": "Learned trajectory in a grid world where high-risk cells surround Base 2",
+    "imageSource": "Figure 5(b)"
   },
   {
     "key": "doi:10.1109/tase.2024.3418409",
@@ -306,8 +322,8 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "ChenCZLK25",
-    "imageAlt": "Figure 14 from Fast Motion Planning, showing the quadruped robot experiment sequence",
-    "imageSource": "Figure 14 of the paper",
+    "imageAlt": "Experiment hall with a quadruped robot, moving people, and numbered areas of interest",
+    "imageSource": "Figure 13(a)",
     "pdf": ""
   },
   {
@@ -337,11 +353,13 @@
     "dblpUrl": "https://dblp.org/rec/journals/tase/ZhouWCCWLK25",
     "firstAuthor": true,
     "id": "pub-local-observation",
-    "video": "#video-placeholder",
+    "video": "https://www.youtube.com/watch?v=jKXuOJu1MsA",
     "image": "assets/publications/pub-local-observation.jpg",
     "code": "#code-placeholder",
     "citationKey": "ZhouWCCWLK25",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Person and Franka arm working at a shared table, with the tool area and the work area marked",
+    "imageSource": "Figure 1"
   },
   {
     "key": "doi:10.1109/iros58592.2024.10801925",
@@ -373,14 +391,16 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "QianZZWCK24",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Quadruped robot climbing a high step and crossing a narrow beam in simulation",
+    "imageSource": "Figure 6"
   },
   {
     "key": "doi:10.1109/iros58592.2024.10801732",
     "type": "conference",
     "year": 2024,
     "publishedDate": "2024-12-25",
-    "title": "Soft Task Planning with Hierarchical Temporal Logic Specifications",
+    "title": "Soft Task Planning With Hierarchical Temporal Logic Specifications",
     "authors": [
       "Ziyang Chen",
       "Zhangli Zhou",
@@ -403,8 +423,8 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "ChenZLK24_2",
-    "imageAlt": "Figure 3 from Soft Task Planning, showing the four-stage Gazebo simulation",
-    "imageSource": "Figure 3 of the paper",
+    "imageAlt": "Robot visiting rooms in a Gazebo simulation, with its planned path drawn as a dashed line",
+    "imageSource": "Figure 3(b)",
     "pdf": ""
   },
   {
@@ -435,7 +455,9 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "ChenZLK24",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Quadruped robot detecting a backpack on its way between two target areas",
+    "imageSource": "Figure 1(b)"
   },
   {
     "key": "doi:10.1109/lra.2024.3401166",
@@ -466,7 +488,9 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "ChenZWLK24",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Indoor arena with three robots and five labelled areas of interest",
+    "imageSource": "Figure 1"
   },
   {
     "key": "doi:10.1109/tai.2023.3341833",
@@ -493,11 +517,13 @@
     "dblpUrl": "https://dblp.org/rec/journals/tai/ZhouWCCK24",
     "firstAuthor": true,
     "id": "pub-thin-stacked",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
+    "code": "https://github.com/USTCzzl/DHRNet-MP-PC/tree/master",
+    "video": "https://www.youtube.com/watch?v=biuGoTSoupU",
     "image": "assets/publications/pub-thin-stacked.jpg",
     "citationKey": "ZhouWCCK24",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Franka gripper picking from a pile of stacked objects",
+    "imageSource": "Figure 1(a)"
   },
   {
     "key": "journals/robotica/WangZLLK24",
@@ -528,7 +554,9 @@
     "video": "#video-placeholder",
     "citationKey": "WangZLLK24",
     "publishedDate": "2023-11-13",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Robot placing fruit in a person's hand after the instruction to bring the orange on the right",
+    "imageSource": "Figure 1"
   },
   {
     "key": "doi:10.1109/tie.2023.3299048",
@@ -552,7 +580,7 @@
     "pages": "5983-5992",
     "doi": "10.1109/tie.2023.3299048",
     "doiUrl": "https://doi.org/10.1109/tie.2023.3299048",
-    "arxiv": "https://doi.org/10.48550/arXiv.2307.10243",
+    "arxiv": "",
     "dblpUrl": "https://dblp.org/rec/journals/tie/ZhouCCLKS24",
     "firstAuthor": true,
     "image": "assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg",
@@ -560,7 +588,9 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "ZhouCCLKS24",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Quadruped robot in an office, first heading for the fridge and then for a nearer drink can",
+    "imageSource": "Figure 1"
   },
   {
     "key": "conf/icdl/WangZZCCCLK23",
@@ -588,13 +618,15 @@
     "arxiv": "https://doi.org/10.48550/arXiv.2209.06122",
     "dblpUrl": "https://dblp.org/rec/conf/icdl/WangZZCCCLK23",
     "firstAuthor": false,
-    "video": "#video-placeholder",
+    "video": "https://www.youtube.com/watch?v=yuZ1hukYUrM",
     "image": "assets/publications/pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye.jpg",
     "id": "pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye",
     "code": "#code-placeholder",
     "citationKey": "WangZZCCCLK23",
     "publishedDate": "2023-11-09",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "User wearing the eye-tracking headset while the robot grasps the object being looked at",
+    "imageSource": "Figure 4(b)"
   },
   {
     "key": "conf/icarm/QianZWLSK23",
@@ -626,7 +658,9 @@
     "video": "#video-placeholder",
     "citationKey": "QianZWLSK23",
     "publishedDate": "2023-07-08",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Bird's-eye view of the simulated hospital with the robot, a stair, a slope, and moving people",
+    "imageSource": "Figure 6"
   },
   {
     "key": "conf/icra/ChenZWK23",
@@ -656,7 +690,9 @@
     "video": "#video-placeholder",
     "citationKey": "ChenZWK23",
     "publishedDate": "2023-05-29",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Experiment arena with coloured target areas, obstacles, and the mobile robot",
+    "imageSource": "Figure 5(a)"
   },
   {
     "key": "journals/corr/abs-2209-07459",
@@ -682,12 +718,14 @@
     "dblpUrl": "https://dblp.org/rec/journals/corr/abs-2209-07459",
     "firstAuthor": true,
     "id": "pub-hrgnet",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
+    "code": "https://github.com/USTCzzl/HRG_Net",
+    "video": "https://www.youtube.com/watch?v=Jhlsp-xzHFY",
     "image": "assets/publications/pub-hrgnet.jpg",
     "citationKey": "abs-2209-07459",
     "publishedDate": "2022-09-15",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Franka gripper grasping a small toy among other objects",
+    "imageSource": "Figure 1"
   },
   {
     "key": "conf/icarm/WangZWLK22",
@@ -718,7 +756,9 @@
     "video": "#video-placeholder",
     "citationKey": "WangZWLK22",
     "publishedDate": "2022-07-09",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Six grasps of previously unseen objects",
+    "imageSource": "Figure 5"
   },
   {
     "key": "journals/ral/WangZK22",
@@ -747,6 +787,8 @@
     "video": "#video-placeholder",
     "citationKey": "WangZK22",
     "publishedDate": "2022-06-29",
-    "pdf": ""
+    "pdf": "",
+    "imageAlt": "Three objects and the attention heatmaps learned for them by the transformer model",
+    "imageSource": "Figure 3"
   }
 ]

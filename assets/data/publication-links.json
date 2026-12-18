@@ -1,236 +1,168 @@
 {
+  "doi:10.1109/rcar70436.2026.11765269": {
+    "id": "pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora",
+    "image": "assets/publications/pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora.jpg",
+    "imageAlt": "Franka arm sweeping debris toward a dustpan in the cleanup task",
+    "imageSource": "Figure 2"
+  },
+  "doi:10.1109/icca69928.2026.11618058": {
+    "id": "pub-asymptotic-optimal-search-for-scalable-multi-agent-linear-temporal-logic",
+    "image": "assets/publications/pub-asymptotic-optimal-search-for-scalable-multi-agent-linear-temporal-logic.jpg",
+    "imageAlt": "Initial search tree and the sub-trees expanded by the asymptotic optimal search algorithm",
+    "imageSource": "Figure 1"
+  },
+  "doi:10.1109/icca69928.2026.11618147": {
+    "id": "pub-reactive-planning-for-air-ground-collaboration-based-on-linear-temporal-",
+    "image": "assets/publications/pub-reactive-planning-for-air-ground-collaboration-based-on-linear-temporal-.jpg",
+    "imageAlt": "Quadruped robot exploring a simulated cave, with its local elevation map inset",
+    "imageSource": "Figure 1"
+  },
   "doi:10.1109/tro.2026.3718074": {
     "id": "pub-from-ambiguous-language-to-verifiable-plans",
+    "project": "https://tamp-ltl.github.io/Affordance_LTL/",
     "image": "assets/publications/pub-from-ambiguous-language-to-verifiable-plans.jpg",
-    "imageAlt": "Figure 1 from From Ambiguous Language to Verifiable Plans, showing specification-preserving runtime object substitution",
-    "imageSource": "Figure 1 of the final manuscript"
+    "imageAlt": "Task automaton over two executions: stuck when the spoon is missing, and continuing by scooping with a bottle cap",
+    "imageSource": "Figure 1"
   },
-  "From Ambiguous Language to Verifiable Plans: Integrating Formal Synthesis and Dynamic Affordance Reasoning": {
-    "id": "pub-from-ambiguous-language-to-verifiable-plans",
-    "image": "assets/publications/pub-from-ambiguous-language-to-verifiable-plans.jpg",
-    "imageAlt": "Figure 1 from From Ambiguous Language to Verifiable Plans, showing specification-preserving runtime object substitution",
-    "imageSource": "Figure 1 of the final manuscript"
+  "doi:10.1109/tnnls.2026.3698967": {
+    "id": "pub-temporal-logic-guided-universal-task-representations-for-reinforcement-l",
+    "arxiv": "https://arxiv.org/abs/2608.15509",
+    "image": "assets/publications/pub-temporal-logic-guided-universal-task-representations-for-reinforcement-l.jpg",
+    "imageAlt": "Four task scenarios: two zone navigation tasks, tabletop cleanup, and dexterous hand manipulation",
+    "imageSource": "Figure 1"
   },
-  "journals/ral/ZhouLK26": {
+  "doi:10.1109/tie.2026.3699864": {
+    "id": "pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p",
+    "image": "assets/publications/pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p.jpg",
+    "imageAlt": "Franka arm replanning its trajectory while a person takes an item off the shelf",
+    "imageSource": "Figure 1"
+  },
+  "doi:10.1109/lra.2026.3693941": {
     "id": "pub-dual-reactive",
-    "code": "#code-placeholder",
+    "project": "https://ltl-tamp.github.io/DRP/",
     "image": "assets/publications/pub-dual-reactive.jpg",
-    "imageAlt": "Figure 5 from Dual Reactive Planning, showing the Gazebo rescue mission execution sequence",
-    "imageSource": "Figure 5 of the paper",
-    "video": "#video-placeholder"
+    "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
+    "imageSource": "Figure 1(b)"
   },
-  "Dual Reactive Planning for Heterogeneous Robots With Evolving Capabilities in Unknown Environments": {
-    "id": "pub-dual-reactive",
-    "code": "#code-placeholder",
-    "image": "assets/publications/pub-dual-reactive.jpg",
-    "imageAlt": "Figure 5 from Dual Reactive Planning, showing the Gazebo rescue mission execution sequence",
-    "imageSource": "Figure 5 of the paper",
-    "video": "#video-placeholder"
+  "doi:10.1109/tcyb.2026.3668425": {
+    "id": "pub-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation",
+    "image": "assets/publications/pub-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation.jpg",
+    "imageAlt": "Simulated hospital with labelled rooms, where tasks are added and deleted during execution",
+    "imageSource": "Figure 6(i)"
   },
-  "journals/tase/ZhouWCCWLK25": {
+  "doi:10.1016/j.jai.2024.12.005": {
+    "id": "pub-reinforcement-learning-with-soft-temporal-logic-constraints-using-limit-",
+    "image": "assets/publications/pub-reinforcement-learning-with-soft-temporal-logic-constraints-using-limit-.jpg",
+    "imageAlt": "Learned trajectory in a grid world where high-risk cells surround Base 2",
+    "imageSource": "Figure 5(b)"
+  },
+  "doi:10.1109/tase.2024.3418409": {
+    "id": "pub-fast-motion-planning-in-dynamic-environments-with-extended-predicate-bas",
+    "title": "Fast Motion Planning in Dynamic Environments With Extended Predicate-Based Temporal Logic",
+    "image": "assets/publications/pub-fast-motion-planning-in-dynamic-environments-with-extended-predicate-bas.jpg",
+    "imageAlt": "Experiment hall with a quadruped robot, moving people, and numbered areas of interest",
+    "imageSource": "Figure 13(a)"
+  },
+  "doi:10.1109/tase.2023.3304842": {
     "id": "pub-local-observation",
-    "video": "#video-placeholder",
+    "video": "https://www.youtube.com/watch?v=jKXuOJu1MsA",
     "image": "assets/publications/pub-local-observation.jpg",
-    "code": "#code-placeholder"
+    "imageAlt": "Person and Franka arm working at a shared table, with the tool area and the work area marked",
+    "imageSource": "Figure 1"
   },
-  "Local Observation Based Reactive Temporal Logic Planning of Human-Robot Systems": {
-    "id": "pub-local-observation",
-    "video": "#video-placeholder",
-    "image": "assets/publications/pub-local-observation.jpg",
-    "code": "#code-placeholder"
+  "doi:10.1109/iros58592.2024.10801925": {
+    "id": "pub-leeps-learning-end-to-end-legged-perceptive-parkour-skills-on-challengin",
+    "title": "LEEPS: Learning End-to-End Legged Perceptive Parkour Skills on Challenging Terrains",
+    "image": "assets/publications/pub-leeps-learning-end-to-end-legged-perceptive-parkour-skills-on-challengin.jpg",
+    "imageAlt": "Quadruped robot climbing a high step and crossing a narrow beam in simulation",
+    "imageSource": "Figure 6"
   },
-  "journals/tai/ZhouWCCK24": {
-    "id": "pub-thin-stacked",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "image": "assets/publications/pub-thin-stacked.jpg"
-  },
-  "A Novel Framework for Improved Grasping of Thin and Stacked Objects": {
-    "id": "pub-thin-stacked",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "image": "assets/publications/pub-thin-stacked.jpg"
-  },
-  "journals/tie/ZhouCCLKS24": {
-    "arxiv": "https://doi.org/10.48550/arXiv.2307.10243",
-    "image": "assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg",
-    "id": "pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "Vision-Based Reactive Temporal Logic Motion Planning for Quadruped Robots in Unstructured Dynamic Environments": {
-    "arxiv": "https://doi.org/10.48550/arXiv.2307.10243",
-    "image": "assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg",
-    "id": "pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "conf/icarm/QianZWLSK23": {
-    "arxiv": "https://doi.org/10.48550/arXiv.2307.10243",
-    "image": "assets/publications/pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru.jpg",
-    "id": "pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "Vision-Based Reactive Planning and Control of Quadruped Robots in Unstructured Dynamic Environments": {
-    "arxiv": "https://doi.org/10.48550/arXiv.2307.10243",
-    "image": "assets/publications/pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru.jpg",
-    "id": "pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "journals/robotica/WangZLLK24": {
-    "title": "Multi-modal Interaction With Transformers: Bridging Robots and Human With Natural Language",
-    "image": "assets/publications/pub-multi-modal-interaction-with-transformers-bridging-robots-and-human-with.jpg",
-    "id": "pub-multi-modal-interaction-with-transformers-bridging-robots-and-human-with",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "conf/iros/ChenZLK24": {
+  "doi:10.1109/iros58592.2024.10801732": {
+    "id": "pub-soft-task-planning-with-hierarchical-temporal-logic-specifications",
     "title": "Soft Task Planning With Hierarchical Temporal Logic Specifications",
     "image": "assets/publications/pub-soft-task-planning-with-hierarchical-temporal-logic-specifications.jpg",
-    "imageAlt": "Figure 3 from Soft Task Planning, showing the four-stage Gazebo simulation",
-    "imageSource": "Figure 3 of the paper",
-    "id": "pub-soft-task-planning-with-hierarchical-temporal-logic-specifications",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
+    "imageAlt": "Robot visiting rooms in a Gazebo simulation, with its planned path drawn as a dashed line",
+    "imageSource": "Figure 3(b)"
   },
-  "conf/icdl/WangZZCCCLK23": {
+  "doi:10.1109/icra57147.2024.10611484": {
+    "id": "pub-active-inference-for-reactive-temporal-logic-motion-planning",
+    "title": "Active Inference for Reactive Temporal Logic Motion Planning",
+    "image": "assets/publications/pub-active-inference-for-reactive-temporal-logic-motion-planning.jpg",
+    "imageAlt": "Quadruped robot detecting a backpack on its way between two target areas",
+    "imageSource": "Figure 1(b)"
+  },
+  "doi:10.1109/lra.2024.3401166": {
+    "id": "pub-fast-temporal-logic-mission-planning-of-multiple-robots-a-planning-decis",
+    "title": "Fast Temporal Logic Mission Planning of Multiple Robots: A Planning Decision Tree Approach",
+    "image": "assets/publications/pub-fast-temporal-logic-mission-planning-of-multiple-robots-a-planning-decis.jpg",
+    "imageAlt": "Indoor arena with three robots and five labelled areas of interest",
+    "imageSource": "Figure 1"
+  },
+  "doi:10.1109/tai.2023.3341833": {
+    "id": "pub-thin-stacked",
+    "code": "https://github.com/USTCzzl/DHRNet-MP-PC/tree/master",
+    "video": "https://www.youtube.com/watch?v=biuGoTSoupU",
+    "image": "assets/publications/pub-thin-stacked.jpg",
+    "imageAlt": "Franka gripper picking from a pile of stacked objects",
+    "imageSource": "Figure 1(a)"
+  },
+  "doi:10.1017/s0263574723001510": {
+    "id": "pub-multi-modal-interaction-with-transformers-bridging-robots-and-human-with",
+    "title": "Multi-modal Interaction With Transformers: Bridging Robots and Human With Natural Language",
+    "image": "assets/publications/pub-multi-modal-interaction-with-transformers-bridging-robots-and-human-with.jpg",
+    "imageAlt": "Robot placing fruit in a person's hand after the instruction to bring the orange on the right",
+    "imageSource": "Figure 1"
+  },
+  "doi:10.1109/tie.2023.3299048": {
+    "id": "pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot",
+    "image": "assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg",
+    "imageAlt": "Quadruped robot in an office, first heading for the fridge and then for a nearer drink can",
+    "imageSource": "Figure 1"
+  },
+  "doi:10.1109/icdl55364.2023.10364491": {
+    "id": "pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye",
     "title": "What You See is What You Grasp: User-Friendly Grasping Guided by Near-eye-tracking",
-    "video": "#video-placeholder",
     "arxiv": "https://doi.org/10.48550/arXiv.2209.06122",
+    "video": "https://www.youtube.com/watch?v=yuZ1hukYUrM",
     "image": "assets/publications/pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye.jpg",
-    "id": "pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye",
-    "code": "#code-placeholder"
+    "imageAlt": "User wearing the eye-tracking headset while the robot grasps the object being looked at",
+    "imageSource": "Figure 4(b)"
   },
-  "What You See is What You Grasp: User-Friendly Grasping Guided by Near-eye-tracking": {
-    "video": "#video-placeholder",
-    "arxiv": "https://doi.org/10.48550/arXiv.2209.06122",
-    "image": "assets/publications/pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye.jpg",
-    "id": "pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye",
-    "code": "#code-placeholder"
+  "doi:10.1109/icarm58088.2023.10218811": {
+    "id": "pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru",
+    "arxiv": "https://doi.org/10.48550/arXiv.2307.10243",
+    "image": "assets/publications/pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru.jpg",
+    "imageAlt": "Bird's-eye view of the simulated hospital with the robot, a stair, a slope, and moving people",
+    "imageSource": "Figure 6"
   },
-  "journals/corr/abs-2209-07459": {
+  "doi:10.1109/icra48891.2023.10160744": {
+    "id": "pub-a-hierarchical-decoupling-approach-for-fast-temporal-logic-motion-planni",
+    "title": "A Hierarchical Decoupling Approach for Fast Temporal Logic Motion Planning",
+    "image": "assets/publications/pub-a-hierarchical-decoupling-approach-for-fast-temporal-logic-motion-planni.jpg",
+    "imageAlt": "Experiment arena with coloured target areas, obstacles, and the mobile robot",
+    "imageSource": "Figure 5(a)"
+  },
+  "doi:10.48550/arxiv.2209.07459": {
     "id": "pub-hrgnet",
     "title": "A Robotic Visual Grasping Design: Rethinking Convolution Neural Network With High-Resolutions",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "image": "assets/publications/pub-hrgnet.jpg"
+    "code": "https://github.com/USTCzzl/HRG_Net",
+    "video": "https://www.youtube.com/watch?v=Jhlsp-xzHFY",
+    "image": "assets/publications/pub-hrgnet.jpg",
+    "imageAlt": "Franka gripper grasping a small toy among other objects",
+    "imageSource": "Figure 1"
   },
-  "A Robotic Visual Grasping Design: Rethinking Convolution Neural Network With High-Resolutions": {
-    "id": "pub-hrgnet",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "image": "assets/publications/pub-hrgnet.jpg"
+  "doi:10.1109/icarm54641.2022.9959267": {
+    "id": "pub-unsupervised-representation-learning-for-visual-robotics-grasping",
+    "title": "Unsupervised Representation Learning for Visual Robotics Grasping",
+    "image": "assets/publications/pub-unsupervised-representation-learning-for-visual-robotics-grasping.jpg",
+    "imageAlt": "Six grasps of previously unseen objects",
+    "imageSource": "Figure 5"
   },
-  "journals/ral/WangZK22": {
+  "doi:10.1109/lra.2022.3187261": {
+    "id": "pub-when-transformer-meets-robotic-grasping-exploits-context-for-efficient-g",
     "arxiv": "https://arxiv.org/abs/2202.11911",
     "image": "assets/publications/pub-when-transformer-meets-robotic-grasping-exploits-context-for-efficient-g.jpg",
-    "id": "pub-when-transformer-meets-robotic-grasping-exploits-context-for-efficient-g",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "When Transformer Meets Robotic Grasping: Exploits Context for Efficient Grasp Detection": {
-    "arxiv": "https://arxiv.org/abs/2202.11911",
-    "image": "assets/publications/pub-when-transformer-meets-robotic-grasping-exploits-context-for-efficient-g.jpg",
-    "id": "pub-when-transformer-meets-robotic-grasping-exploits-context-for-efficient-g",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "journals/tase/ChenCZLK25": {
-    "id": "pub-fast-motion-planning-in-dynamic-environments-with-extended-predicate-bas",
-    "image": "assets/publications/pub-fast-motion-planning-in-dynamic-environments-with-extended-predicate-bas.jpg",
-    "imageAlt": "Figure 14 from Fast Motion Planning, showing the quadruped robot experiment sequence",
-    "imageSource": "Figure 14 of the paper",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "title": "Fast Motion Planning in Dynamic Environments With Extended Predicate-Based Temporal Logic"
-  },
-  "Fast Motion Planning in Dynamic Environments With Extended Predicate-Based Temporal Logic": {
-    "id": "pub-fast-motion-planning-in-dynamic-environments-with-extended-predicate-bas",
-    "image": "assets/publications/pub-fast-motion-planning-in-dynamic-environments-with-extended-predicate-bas.jpg",
-    "imageAlt": "Figure 14 from Fast Motion Planning, showing the quadruped robot experiment sequence",
-    "imageSource": "Figure 14 of the paper",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "journals/ral/ChenZWLK24": {
-    "id": "pub-fast-temporal-logic-mission-planning-of-multiple-robots-a-planning-decis",
-    "image": "assets/publications/pub-fast-temporal-logic-mission-planning-of-multiple-robots-a-planning-decis.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "title": "Fast Temporal Logic Mission Planning of Multiple Robots: A Planning Decision Tree Approach"
-  },
-  "Fast Temporal Logic Mission Planning of Multiple Robots: A Planning Decision Tree Approach": {
-    "id": "pub-fast-temporal-logic-mission-planning-of-multiple-robots-a-planning-decis",
-    "image": "assets/publications/pub-fast-temporal-logic-mission-planning-of-multiple-robots-a-planning-decis.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "Multi-modal Interaction With Transformers: Bridging Robots and Human With Natural Language": {
-    "id": "pub-multi-modal-interaction-with-transformers-bridging-robots-and-human-with",
-    "image": "assets/publications/pub-multi-modal-interaction-with-transformers-bridging-robots-and-human-with.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "conf/icra/ChenZLK24": {
-    "id": "pub-active-inference-for-reactive-temporal-logic-motion-planning",
-    "image": "assets/publications/pub-active-inference-for-reactive-temporal-logic-motion-planning.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "title": "Active Inference for Reactive Temporal Logic Motion Planning"
-  },
-  "Active Inference for Reactive Temporal Logic Motion Planning": {
-    "id": "pub-active-inference-for-reactive-temporal-logic-motion-planning",
-    "image": "assets/publications/pub-active-inference-for-reactive-temporal-logic-motion-planning.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "conf/iros/QianZZWCK24": {
-    "id": "pub-leeps-learning-end-to-end-legged-perceptive-parkour-skills-on-challengin",
-    "image": "assets/publications/pub-leeps-learning-end-to-end-legged-perceptive-parkour-skills-on-challengin.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "title": "LEEPS: Learning End-to-End Legged Perceptive Parkour Skills on Challenging Terrains"
-  },
-  "LEEPS: Learning End-to-End Legged Perceptive Parkour Skills on Challenging Terrains": {
-    "id": "pub-leeps-learning-end-to-end-legged-perceptive-parkour-skills-on-challengin",
-    "image": "assets/publications/pub-leeps-learning-end-to-end-legged-perceptive-parkour-skills-on-challengin.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "Soft Task Planning With Hierarchical Temporal Logic Specifications": {
-    "id": "pub-soft-task-planning-with-hierarchical-temporal-logic-specifications",
-    "image": "assets/publications/pub-soft-task-planning-with-hierarchical-temporal-logic-specifications.jpg",
-    "imageAlt": "Figure 3 from Soft Task Planning, showing the four-stage Gazebo simulation",
-    "imageSource": "Figure 3 of the paper",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "conf/icra/ChenZWK23": {
-    "id": "pub-a-hierarchical-decoupling-approach-for-fast-temporal-logic-motion-planni",
-    "image": "assets/publications/pub-a-hierarchical-decoupling-approach-for-fast-temporal-logic-motion-planni.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "title": "A Hierarchical Decoupling Approach for Fast Temporal Logic Motion Planning"
-  },
-  "A Hierarchical Decoupling Approach for Fast Temporal Logic Motion Planning": {
-    "id": "pub-a-hierarchical-decoupling-approach-for-fast-temporal-logic-motion-planni",
-    "image": "assets/publications/pub-a-hierarchical-decoupling-approach-for-fast-temporal-logic-motion-planni.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
-  },
-  "conf/icarm/WangZWLK22": {
-    "id": "pub-unsupervised-representation-learning-for-visual-robotics-grasping",
-    "image": "assets/publications/pub-unsupervised-representation-learning-for-visual-robotics-grasping.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder",
-    "title": "Unsupervised Representation Learning for Visual Robotics Grasping"
-  },
-  "Unsupervised Representation Learning for Visual Robotics Grasping": {
-    "id": "pub-unsupervised-representation-learning-for-visual-robotics-grasping",
-    "image": "assets/publications/pub-unsupervised-representation-learning-for-visual-robotics-grasping.jpg",
-    "code": "#code-placeholder",
-    "video": "#video-placeholder"
+    "imageAlt": "Three objects and the attention heatmaps learned for them by the transformer model",
+    "imageSource": "Figure 3"
   }
 }

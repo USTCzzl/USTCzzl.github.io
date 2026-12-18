@@ -29,6 +29,7 @@ const GITHUB_REPOSITORIES_URL = "https://api.github.com/users/USTCzzl/repos?per_
 const SITE_URL = "https://ustczzl.github.io/";
 const OWNER_NAME = "Zhangli Zhou";
 const CONTACT_EMAIL = "zzl1215@mail.ustc.edu.cn";
+const NEWS_ON_PAGE = 5;
 const args = new Set(process.argv.slice(2));
 const initMode = args.has("--init");
 const localOnly = args.has("--local-only");
@@ -147,6 +148,18 @@ function formatHumanDate(value) {
   return new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "long",
+    timeZone: "UTC",
+    year: "numeric"
+  }).format(new Date(`${value.slice(0, 10)}T12:00:00Z`));
+}
+
+function formatShortDate(value = "") {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(value)) {
+    return value;
+  }
+  return new Intl.DateTimeFormat("en-US", {
+    day: "numeric",
+    month: "short",
     timeZone: "UTC",
     year: "numeric"
   }).format(new Date(`${value.slice(0, 10)}T12:00:00Z`));
@@ -515,7 +528,7 @@ function parsePublicationsFromHtml(html) {
   while ((match = pattern.exec(html))) {
     const attrs = parseAttributes(match[1]);
     const block = match[2];
-    const title = cleanText((block.match(/<h3>([\s\S]*?)<\/h3>/i) || [])[1] || "");
+    const title = cleanText((block.match(/<h[34]>([\s\S]*?)<\/h[34]>/i) || [])[1] || "");
     const authorsText = cleanText((block.match(/<p class="authors">([\s\S]*?)<\/p>/i) || [])[1] || "");
     const authors = authorsText.split(/\s*,\s*/).map(cleanAuthorName).filter(Boolean);
     const venueText = cleanText((block.match(/<p class="venue">([\s\S]*?)<\/p>/i) || [])[1] || "");
@@ -576,7 +589,8 @@ function mergeExtras(publications, extrasByKey) {
     const extras = {
       ...(extrasByKey[publication.key] || {}),
       ...(extrasByKey[publication.title] || {}),
-      ...(extrasByKey[normalizeTitle(publication.title)] || {})
+      ...(extrasByKey[normalizeTitle(publication.title)] || {}),
+      ...(extrasByKey[`doi:${normalizeDoi(publication.doi || publication.doiUrl || "")}`] || {})
     };
     return {
       ...publication,
@@ -634,10 +648,39 @@ function ensureCitationKeys(publications) {
   });
 }
 
+const VENUE_BADGES = [
+  [/Transactions on Robotics$/i, "T-RO"],
+  [/Robotics and Automation Letters/i, "RA-L"],
+  [/Neural Networks and Learning Systems/i, "TNNLS"],
+  [/Transactions on Industrial Electronics/i, "TIE"],
+  [/Transactions on Cybernetics/i, "TCYB"],
+  [/Automation Science and Engineering/i, "T-ASE"],
+  [/Transactions on Artificial Intelligence/i, "TAI"],
+  [/Journal of Automation and Intelligence/i, "JAI"],
+  [/^Robotica$/i, "Robotica"],
+  [/Intelligent Robots and Systems/i, "IROS"],
+  [/Conference on Robotics and Automation/i, "ICRA"],
+  [/Advanced Robotics and Mechatronics/i, "ICARM"],
+  [/Development and Learning/i, "ICDL"],
+  [/^CoRR$|arXiv/i, "arXiv"]
+];
+
+function venueBadge(publication) {
+  const venue = publication.venue || "";
+  const known = VENUE_BADGES.find(([pattern]) => pattern.test(venue));
+  const acronym = venue.match(/\(([A-Za-z][A-Za-z0-9-]{1,11})\)\s*$/)?.[1];
+  return known?.[1] || acronym || typeLabel(publication.type);
+}
+
 function formatVenue(publication) {
+  const arxivId = publication.venue === "CoRR" && (publication.volume || "").match(/^abs\/(.+)$/)?.[1];
+  if (arxivId) {
+    return `arXiv:${arxivId}, ${publication.year}`;
+  }
+
   const bits = [];
   if (publication.venue) {
-    bits.push(publication.venue);
+    bits.push(publication.venue.replace(/^\d{4}\s+/, ""));
   }
 
   let issue = "";
@@ -648,7 +691,8 @@ function formatVenue(publication) {
     issue += `(${publication.number})`;
   }
   if (publication.pages) {
-    issue += issue ? `:${publication.pages}` : publication.pages;
+    const pages = publication.pages.replace(/(\d)-(\d)/g, "$1\u2013$2");
+    issue += issue ? `:${pages}` : pages;
   }
   if (issue) {
     bits.push(issue);
@@ -657,7 +701,7 @@ function formatVenue(publication) {
     bits.push(String(publication.year));
   }
 
-  return `${bits.join(", ")}.`;
+  return bits.join(", ");
 }
 
 function keywordsFor(publication) {
@@ -688,6 +732,9 @@ function renderPublicationActions(publication, bibtex) {
   if (isUsefulLink(publication.pdf)) {
     links.push(`<a href="${escapeAttribute(publication.pdf)}" rel="noopener">PDF</a>`);
   }
+  if (isUsefulLink(publication.project)) {
+    links.push(`<a href="${escapeAttribute(publication.project)}" rel="noopener">Project page</a>`);
+  }
   if (isUsefulLink(publication.code)) {
     links.push(`<a href="${escapeAttribute(publication.code)}" rel="noopener">Code</a>`);
   }
@@ -695,37 +742,42 @@ function renderPublicationActions(publication, bibtex) {
     links.push(`<a href="${escapeAttribute(publication.video)}" rel="noopener">Video</a>`);
   }
   links.push(`<button class="copy-bibtex" type="button" data-bibtex="${escapeAttribute(bibtex)}">BibTeX</button>`);
-  return links.join("\n                ");
+  return links.join("\n                  ");
+}
+
+function publicationTarget(publication) {
+  return publication.doiUrl || publication.arxiv || publication.video || publication.code || `#${publication.id}`;
+}
+
+function renderCover(publication, { lazy = true } = {}) {
+  if (!publication.image) {
+    return `<span class="cover-missing">${escapeHtml(venueBadge(publication))}</span>`;
+  }
+  const alt = publication.imageAlt || `Figure from ${publication.title}`;
+  return `<img src="${escapeAttribute(publication.image)}" alt="${escapeAttribute(alt)}" width="960" height="640" ${lazy ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'}>`;
 }
 
 function renderPublicationCard(publication) {
   const typeTokens = [publication.type, publication.firstAuthor ? "first" : ""].filter(Boolean).join(" ");
   const meta = [
-    `<span>${escapeHtml(publication.year)}</span>`,
-    `<span>${escapeHtml(typeLabel(publication.type))}</span>`,
-    publication.firstAuthor ? "<span>First-author</span>" : ""
-  ].filter(Boolean).join("\n                ");
+    `<span class="venue-badge">${escapeHtml(venueBadge(publication))} ${escapeHtml(publication.year)}</span>`,
+    publication.firstAuthor ? `<span class="first-author">First author</span>` : ""
+  ].filter(Boolean).join("\n                  ");
   const authors = publication.authors
     .map((author) => author === OWNER_NAME ? `<strong>${escapeHtml(author)}</strong>` : escapeHtml(author))
     .join(", ");
   const bibtex = toBibTeX(publication);
-  const imageTarget = publication.doiUrl || publication.arxiv || publication.video || publication.code || `#${publication.id}`;
-  const thumbnail = publication.image
-    ? `<a class="pub-thumb" href="${escapeAttribute(imageTarget)}" rel="noopener" aria-label="${escapeAttribute(`Open ${publication.title}`)}">
-                <img src="${escapeAttribute(publication.image)}" alt="${escapeAttribute(publication.imageAlt || `${publication.title} figure from the paper`)}" loading="lazy">
-              </a>`
-    : `<a class="pub-thumb pub-thumb-placeholder" href="${escapeAttribute(imageTarget)}" rel="noopener" aria-label="${escapeAttribute(`Open ${publication.title}`)}">
-                <span aria-hidden="true">${escapeHtml(typeLabel(publication.type))}</span>
-                <small>Verified publication record</small>
-              </a>`;
+  const target = escapeAttribute(publicationTarget(publication));
 
   return `            <article class="publication-card" data-type="${escapeAttribute(typeTokens)}" data-year="${escapeAttribute(publication.year)}" data-keywords="${escapeAttribute(keywordsFor(publication))}" id="${escapeAttribute(publication.id)}">
-              ${thumbnail}
+              <a class="cover" href="${target}" rel="noopener" tabindex="-1">
+                ${renderCover(publication)}
+              </a>
               <div class="pub-body">
-                <div class="pub-meta">
+                <p class="pub-meta">
                   ${meta}
-                </div>
-                <h3>${escapeHtml(publication.title)}</h3>
+                </p>
+                <h4><a href="${target}" rel="noopener">${escapeHtml(publication.title)}</a></h4>
                 <p class="authors">${authors}</p>
                 <p class="venue">${escapeHtml(formatVenue(publication))}</p>
                 <div class="pub-actions">
@@ -737,8 +789,8 @@ function renderPublicationCard(publication) {
 
 function renderPublicationGroups(publications) {
   const groups = [
-    { type: "journal", title: "Journal Articles" },
-    { type: "conference", title: "Conference Papers" },
+    { type: "journal", title: "Journal articles" },
+    { type: "conference", title: "Conference papers" },
     { type: "preprint", title: "Preprints" }
   ];
 
@@ -801,16 +853,15 @@ function featuredProjectsFromGitHub(repositories, config, previousProjects) {
 function renderProjectCard(project) {
   const updatedDate = project.updatedAt ? project.updatedAt.slice(0, 10) : "";
   const metadata = [
-    pluralize(project.stars || 0, "star"),
-    pluralize(project.forks || 0, "fork"),
-    updatedDate ? `updated ${formatHumanDate(updatedDate)}` : ""
+    project.stars ? pluralize(project.stars, "star") : "",
+    project.forks ? pluralize(project.forks, "fork") : "",
+    updatedDate ? `Updated ${formatShortDate(updatedDate)}` : ""
   ].filter(Boolean).join(" · ");
 
   return `            <article class="project-card">
-              <h3>${escapeHtml(project.name)}</h3>
+              <h3><a href="${escapeAttribute(project.url)}" rel="noopener">${escapeHtml(project.name)}</a></h3>
               <p>${escapeHtml(project.description || "Research code and supporting materials.")}</p>
               <p class="project-meta">${escapeHtml(metadata)}</p>
-              <a href="${escapeAttribute(project.url)}" rel="noopener">Open repository</a>
             </article>`;
 }
 
@@ -826,25 +877,25 @@ function renderResearchRecord(publications, projects) {
     pluralize(metrics.preprints, "preprint")
   ].join(", ");
   const yearRange = metrics.earliestYear && metrics.latestYear
-    ? `${metrics.earliestYear}-${metrics.latestYear}`
+    ? `${metrics.earliestYear}\u2013${metrics.latestYear}`
     : "the available record";
   const projectNames = projects.map((project) => project.name).join(", ");
 
   return `              <ul class="cv-list">
                 <li>
                   <span>Publications</span>
-                  <strong data-publication-total>${metrics.total} indexed works</strong>
-                  <p>${escapeHtml(typeSummary)}; publication record spans ${escapeHtml(yearRange)}.</p>
+                  <strong>${metrics.total} indexed works</strong>
+                  <p>${escapeHtml(typeSummary)}, ${escapeHtml(yearRange)}.</p>
                 </li>
                 <li>
                   <span>First-author work</span>
                   <strong>${pluralize(metrics.firstAuthorJournals, "first-author journal paper")}</strong>
-                  <p>${pluralize(metrics.firstAuthorWorks, "first-author work")} across the verified publication record.</p>
+                  <p>${pluralize(metrics.firstAuthorWorks, "first-author work")} in total.</p>
                 </li>
                 <li>
                   <span>Open materials</span>
                   <strong>${pluralize(projects.length, "featured research repository", "featured research repositories")}</strong>
-                  <p>${escapeHtml(projectNames)}; descriptions and activity are refreshed from GitHub.</p>
+                  <p>${escapeHtml(projectNames)}.</p>
                 </li>
               </ul>`;
 }
@@ -863,7 +914,7 @@ ${records.map((record) => {
     const range = [
       formatAffiliationDate(record.startDate),
       formatAffiliationDate(record.endDate) || openEndedLabel
-    ].filter(Boolean).join("-");
+    ].filter(Boolean).join("\u2013");
     const title = [record.role, record.organization].filter(Boolean).join(", ");
     const details = [record.department, record.city, record.country]
       .filter((value, index, values) => value && values.indexOf(value) === index)
@@ -906,37 +957,45 @@ function toBibTeX(publication) {
   return `@${bibType(publication.type)}{${publication.citationKey},\n${fields.join(",\n")}\n}`;
 }
 
-function renderFeaturedNews(item) {
-  return `            <li><time datetime="${escapeAttribute(item.date)}">${escapeHtml(item.date)}</time> ${escapeHtml(item.title)}</li>`;
+function renderNewsItem(item) {
+  const link = item.links?.[0]?.url;
+  const quotedTitle = item.title.match(/"([^"]+)"/)?.[1];
+  let text = escapeHtml(item.title);
+  if (link && quotedTitle) {
+    const anchor = `<a href="${escapeAttribute(link)}" rel="noopener">${escapeHtml(quotedTitle)}</a>`;
+    text = text.replace(`&quot;${escapeHtml(quotedTitle)}&quot;`, () => anchor);
+  }
+  return `            <li><time datetime="${escapeAttribute(item.date)}">${escapeHtml(formatShortDate(item.date))}</time><p>${text}</p></li>`;
 }
 
-function renderNewsLayout(item) {
+function renderNewsLayout(items) {
   return `          <ul class="news-list" aria-label="Latest research news">
-${renderFeaturedNews(item)}
+${items.slice(0, NEWS_ON_PAGE).map(renderNewsItem).join("\n")}
           </ul>`;
 }
 
 function renderHeroSpotlight(publication) {
-  const target = publication.doiUrl || publication.arxiv || `#${publication.id}`;
-  const visual = publication.image
-    ? `<a class="spotlight-image" href="${escapeAttribute(target)}" rel="noopener" aria-label="${escapeAttribute(`Open ${publication.title}`)}">
-                <img src="${escapeAttribute(publication.image)}" alt="${escapeAttribute(publication.imageAlt || `${publication.title} figure from the paper`)}">
-              </a>`
-    : `<a class="spotlight-image spotlight-image-placeholder" href="${escapeAttribute(target)}" rel="noopener"><span>${escapeHtml(typeLabel(publication.type))}</span></a>`;
+  const target = escapeAttribute(publicationTarget(publication));
 
   return `            <article class="hero-spotlight">
-              ${visual}
-              <div>
-                <p class="spotlight-label">Latest paper</p>
-                <h3><a href="${escapeAttribute(target)}" rel="noopener">${escapeHtml(publication.title)}</a></h3>
-                <p>${escapeHtml(publication.venue)}, ${escapeHtml(publication.year)}.</p>
+              <a class="cover" href="${target}" rel="noopener" tabindex="-1">
+                ${renderCover(publication, { lazy: false })}
+              </a>
+              <div class="spotlight-text">
+                <p class="spotlight-label">Recent paper</p>
+                <h2><a href="${target}" rel="noopener">${escapeHtml(publication.title)}</a></h2>
+                <p>${escapeHtml(venueBadge(publication))} ${escapeHtml(publication.year)}</p>
               </div>
             </article>`;
 }
 
-function replaceHeroSpotlight(html, publication) {
-  return html.replace(
-    /            <article class="hero-spotlight">[\s\S]*?            <\/article>/,
+function replaceHeroSpotlight(html, publications) {
+  // A paper found by the daily sync has no cover yet, so show the newest one that does.
+  const publication = publications.find((item) => item.image) || publications[0];
+  return replaceBetween(
+    html,
+    "<!-- SPOTLIGHT_START -->",
+    "<!-- SPOTLIGHT_END -->",
     renderHeroSpotlight(publication)
   );
 }
@@ -950,18 +1009,8 @@ function replaceBetween(html, startMarker, endMarker, replacement) {
   return `${html.slice(0, startIndex + startMarker.length)}\n${replacement}\n              ${html.slice(endIndex)}`;
 }
 
-function replaceNewsLayout(html, item) {
-  const legacyPattern = /          <div class="news-layout">[\s\S]*?          <button class="show-news"[\s\S]*?<\/button>/;
-  if (legacyPattern.test(html)) {
-    return html.replace(legacyPattern, renderNewsLayout(item));
-  }
-
-  const cardPattern = /          <div class="news-layout">[\s\S]*?          <\/div>/;
-  if (cardPattern.test(html)) {
-    return html.replace(cardPattern, renderNewsLayout(item));
-  }
-
-  return html.replace(/          <ul class="news-list"[\s\S]*?          <\/ul>/, renderNewsLayout(item));
+function replaceNewsLayout(html, items) {
+  return html.replace(/          <ul class="news-list"[\s\S]*?          <\/ul>/, () => renderNewsLayout(items));
 }
 
 function replaceProjectLayout(html, projects) {
@@ -1008,7 +1057,7 @@ function replaceSyncLabels(html, syncDate) {
   return html
     .replace(
       /(<p class="last-updated" data-publications-updated>)[^<]*(<\/p>)/,
-      `$1Daily data check · ${label}$2`
+      `$1Updated ${label}$2`
     )
     .replace(
       /(<span data-site-updated>)[^<]*(<\/span>)/,
@@ -1149,12 +1198,15 @@ async function fetchCrossrefPublication(orcidWork) {
 
 function replacePublicationStats(html, publications) {
   const metrics = publicationMetrics(publications);
+  const values = {
+    "data-publication-total": metrics.total,
+    "data-journal-total": metrics.journals,
+    "data-first-author-total": metrics.firstAuthorWorks
+  };
 
-  return html
-    .replace(/(<dt data-publication-total>)[^<]*(<\/dt>)/, `$1${metrics.total}$2`)
-    .replace(/(<strong data-publication-total>)[^<]*(<\/strong>)/, `$1${metrics.total} indexed works$2`)
-    .replace(/(<dt data-first-author-journals>)[^<]*(<\/dt>)/, `$1${metrics.firstAuthorJournals}$2`)
-    .replace(/(<dt data-latest-publication-year>)[^<]*(<\/dt>)/, `$1${metrics.latestYear || "-"}$2`);
+  return Object.entries(values).reduce((result, [attribute, value]) => {
+    return result.replace(new RegExp(`(<strong ${attribute}>)[^<]*`, "g"), (match, openTag) => `${openTag}${value}`);
+  }, html);
 }
 
 async function writeText(filePath, value) {
@@ -1327,11 +1379,11 @@ async function main() {
   nextHtml = replaceVerifiedProfile(nextHtml, profile);
   nextHtml = replaceSyncLabels(nextHtml, syncDate);
   if (publications.length) {
-    nextHtml = replaceHeroSpotlight(nextHtml, publications[0]);
+    nextHtml = replaceHeroSpotlight(nextHtml, publications);
   }
 
   if (news.length) {
-    nextHtml = replaceNewsLayout(nextHtml, news[0]);
+    nextHtml = replaceNewsLayout(nextHtml, news);
   }
 
   await Promise.all([
@@ -1364,6 +1416,13 @@ async function main() {
   console.log(`Synced ${publications.length} publications and ${projects.length} projects from ${sourceParts.join(" + ") || "local data"}.`);
   if (generatedNews.length) {
     console.log(`Added ${generatedNews.length} generated news item(s).`);
+  }
+  const withoutCover = publications.filter((publication) => !publication.image);
+  if (withoutCover.length) {
+    const prefix = process.env.GITHUB_ACTIONS ? "::warning::" : "";
+    withoutCover.forEach((publication) => {
+      console.warn(`${prefix}No cover figure yet: ${publication.title} (doi:${normalizeDoi(publication.doi)})`);
+    });
   }
 }
 
