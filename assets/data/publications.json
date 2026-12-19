@@ -24,12 +24,12 @@
     "dblpUrl": "",
     "id": "pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora",
     "citationKey": "rcar70436202611765269",
-    "code": "",
-    "video": "",
-    "pdf": "",
     "image": "assets/publications/pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora.jpg",
     "imageAlt": "Franka arm sweeping debris toward a dustpan in the cleanup task",
-    "imageSource": "Figure 2"
+    "imageSource": "Figure 2",
+    "code": "",
+    "video": "",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/icca69928.2026.11618058",
@@ -56,12 +56,12 @@
     "dblpUrl": "",
     "id": "pub-asymptotic-optimal-search-for-scalable-multi-agent-linear-temporal-logic",
     "citationKey": "icca69928202611618058",
-    "code": "",
-    "video": "",
-    "pdf": "",
     "image": "assets/publications/pub-asymptotic-optimal-search-for-scalable-multi-agent-linear-temporal-logic.jpg",
     "imageAlt": "Initial search tree and the sub-trees expanded by the asymptotic optimal search algorithm",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "code": "",
+    "video": "",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/icca69928.2026.11618147",
@@ -121,10 +121,10 @@
     "imageAlt": "Task automaton over two executions: stuck when the spoon is missing, and continuing by scooping with a bottle cap",
     "imageSource": "Figure 1",
     "citationKey": "tro20263718074",
+    "project": "https://tamp-ltl.github.io/Affordance_LTL/",
     "code": "",
     "video": "",
-    "pdf": "",
-    "project": "https://tamp-ltl.github.io/Affordance_LTL/"
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/tnnls.2026.3698967",
@@ -149,12 +149,12 @@
     "dblpUrl": "",
     "id": "pub-temporal-logic-guided-universal-task-representations-for-reinforcement-l",
     "citationKey": "tnnls20263698967",
-    "code": "",
-    "video": "",
-    "pdf": "",
     "image": "assets/publications/pub-temporal-logic-guided-universal-task-representations-for-reinforcement-l.jpg",
     "imageAlt": "Four task scenarios: two zone navigation tasks, tabletop cleanup, and dexterous hand manipulation",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "code": "",
+    "video": "",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/tie.2026.3699864",
@@ -181,12 +181,12 @@
     "dblpUrl": "",
     "id": "pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p",
     "citationKey": "tie20263699864",
-    "code": "",
-    "video": "",
-    "pdf": "",
     "image": "assets/publications/pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p.jpg",
     "imageAlt": "Franka arm replanning its trajectory while a person takes an item off the shelf",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "code": "",
+    "video": "",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/lra.2026.3693941",
@@ -216,8 +216,8 @@
     "citationKey": "ZhouLK26",
     "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
     "imageSource": "Figure 1(b)",
-    "pdf": "",
-    "project": "https://ltl-tamp.github.io/DRP/"
+    "project": "https://ltl-tamp.github.io/DRP/",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/tcyb.2026.3668425",
@@ -245,12 +245,12 @@
     "dblpUrl": "https://dblp.org/rec/journals/tcyb/LiZCWKQ26",
     "id": "pub-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation",
     "citationKey": "tcyb20263668425",
-    "code": "",
-    "video": "",
-    "pdf": "",
     "image": "assets/publications/pub-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation.jpg",
     "imageAlt": "Simulated hospital with labelled rooms, where tasks are added and deleted during execution",
-    "imageSource": "Figure 6(i)"
+    "imageSource": "Figure 6(i)",
+    "code": "",
+    "video": "",
+    "pdf": ""
   },
   {
     "key": "doi:10.1016/j.jai.2024.12.005",
@@ -346,9 +346,9 @@
     "image": "assets/publications/pub-local-observation.jpg",
     "code": "#code-placeholder",
     "citationKey": "ZhouWCCWLK25",
-    "pdf": "",
     "imageAlt": "Person and Franka arm working at a shared table, with the tool area and the work area marked",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/iros58592.2024.10801925",
@@ -379,9 +379,9 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "QianZZWCK24",
-    "pdf": "",
     "imageAlt": "Quadruped robot climbing a high step and crossing a narrow beam in simulation",
-    "imageSource": "Figure 6"
+    "imageSource": "Figure 6",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/iros58592.2024.10801732",
@@ -473,9 +473,9 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "ChenZWLK24",
-    "pdf": "",
     "imageAlt": "Indoor arena with three robots and five labelled areas of interest",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/tai.2023.3341833",
@@ -505,9 +505,9 @@
     "video": "https://www.youtube.com/watch?v=biuGoTSoupU",
     "image": "assets/publications/pub-thin-stacked.jpg",
     "citationKey": "ZhouWCCK24",
-    "pdf": "",
     "imageAlt": "Franka gripper picking from a pile of stacked objects",
-    "imageSource": "Figure 1(a)"
+    "imageSource": "Figure 1(a)",
+    "pdf": ""
   },
   {
     "key": "journals/robotica/WangZLLK24",
@@ -570,9 +570,9 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "ZhouCCLKS24",
-    "pdf": "",
     "imageAlt": "Quadruped robot in an office, first heading for the fridge and then for a nearer drink can",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "pdf": ""
   },
   {
     "key": "conf/icdl/WangZZCCCLK23",
