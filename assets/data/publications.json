@@ -86,12 +86,12 @@
     "dblpUrl": "",
     "id": "pub-reactive-planning-for-air-ground-collaboration-based-on-linear-temporal-",
     "citationKey": "icca69928202611618147",
-    "code": "",
-    "video": "",
-    "pdf": "",
     "image": "assets/publications/pub-reactive-planning-for-air-ground-collaboration-based-on-linear-temporal-.jpg",
     "imageAlt": "Quadruped robot exploring a simulated cave, with its local elevation map inset",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "code": "",
+    "video": "",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/tro.2026.3718074",
