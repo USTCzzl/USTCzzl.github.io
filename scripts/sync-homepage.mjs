@@ -28,7 +28,9 @@ const CROSSREF_WORKS_URL = "https://api.crossref.org/works";
 const GITHUB_REPOSITORIES_URL = "https://api.github.com/users/USTCzzl/repos?per_page=100&sort=updated";
 const SITE_URL = "https://ustczzl.github.io/";
 const OWNER_NAME = "Zhangli Zhou";
-const CONTACT_EMAIL = "zzl1215@mail.ustc.edu.cn";
+const CLIENT_NAME = "homepage-sync/1.0";
+// Optional. Crossref and OpenAlex give faster service to clients that name a contact address.
+const CONTACT = process.env.SYNC_CONTACT || "";
 const NEWS_ON_PAGE = 5;
 const args = new Set(process.argv.slice(2));
 const initMode = args.has("--init");
@@ -751,12 +753,12 @@ function publicationTarget(publication) {
   return publication.doiUrl || publication.arxiv || publication.video || publication.code || `#${publication.id}`;
 }
 
-function renderCover(publication, { lazy = true } = {}) {
+function renderCover(publication) {
   if (!publication.image) {
     return `<span class="cover-missing">${escapeHtml(venueBadge(publication))}</span>`;
   }
   const alt = publication.imageAlt || `Figure from ${publication.title}`;
-  return `<img src="${escapeAttribute(publication.image)}" alt="${escapeAttribute(alt)}" width="960" height="640" ${lazy ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'}>`;
+  return `<img src="${escapeAttribute(publication.image)}" alt="${escapeAttribute(alt)}" width="960" height="640" loading="lazy" decoding="async">`;
 }
 
 function renderPublicationCard(publication) {
@@ -797,27 +799,12 @@ function renderPublicationGroups(publications) {
       return "";
     }
     return `            <section class="publication-group" data-publication-group="${group.type}" aria-labelledby="publication-group-${group.type}">
-              <div class="publication-group-heading">
-                <h3 id="publication-group-${group.type}">${group.title}</h3>
-                <span>${items.length}</span>
-              </div>
+              <h3 class="publication-group-heading" id="publication-group-${group.type}">${group.title}</h3>
               <div class="publication-group-list">
 ${items.map(renderPublicationCard).join("\n\n")}
               </div>
             </section>`;
   }).filter(Boolean).join("\n\n");
-}
-
-function publicationMetrics(publications) {
-  const years = publications.map((publication) => publication.year).filter(Boolean);
-  return {
-    total: publications.length,
-    journals: publications.filter((publication) => publication.type === "journal").length,
-    conferences: publications.filter((publication) => publication.type === "conference").length,
-    preprints: publications.filter((publication) => publication.type === "preprint").length,
-    earliestYear: years.length ? Math.min(...years) : null,
-    latestYear: years.length ? Math.max(...years) : null
-  };
 }
 
 function featuredProjectsFromGitHub(repositories, config, previousProjects) {
@@ -891,32 +878,6 @@ ${links.join("\n")}
   }).filter(Boolean).join("\n");
 }
 
-function renderResearchRecord(publications, projects) {
-  const metrics = publicationMetrics(publications);
-  const typeSummary = [
-    pluralize(metrics.journals, "journal article"),
-    pluralize(metrics.conferences, "conference paper"),
-    pluralize(metrics.preprints, "preprint")
-  ].join(", ");
-  const yearRange = metrics.earliestYear && metrics.latestYear
-    ? `${metrics.earliestYear}\u2013${metrics.latestYear}`
-    : "the available record";
-  const projectNames = projects.map((project) => project.name).join(", ");
-
-  return `              <ul class="cv-list">
-                <li>
-                  <span>Publications</span>
-                  <strong>${metrics.total} indexed works</strong>
-                  <p>${escapeHtml(typeSummary)}, ${escapeHtml(yearRange)}.</p>
-                </li>
-                <li>
-                  <span>Open materials</span>
-                  <strong>${pluralize(projects.length, "featured research repository", "featured research repositories")}</strong>
-                  <p>${escapeHtml(projectNames)}.</p>
-                </li>
-              </ul>`;
-}
-
 function formatAffiliationDate(value) {
   if (!value) {
     return "";
@@ -974,15 +935,21 @@ function toBibTeX(publication) {
   return `@${bibType(publication.type)}{${publication.citationKey},\n${fields.join(",\n")}\n}`;
 }
 
+// The stored sentence quotes the paper title. On the page the title becomes the headline,
+// so the sentence below it leaves the title out.
 function renderNewsItem(item) {
   const link = item.links?.[0]?.url;
-  const quotedTitle = item.title.match(/"([^"]+)"/)?.[1];
-  let text = escapeHtml(item.title);
-  if (link && quotedTitle) {
-    const anchor = `<a href="${escapeAttribute(link)}" rel="noopener">${escapeHtml(quotedTitle)}</a>`;
-    text = text.replace(`&quot;${escapeHtml(quotedTitle)}&quot;`, () => anchor);
-  }
-  return `            <li><time datetime="${escapeAttribute(item.date)}">${escapeHtml(formatShortDate(item.date))}</time><p>${text}</p></li>`;
+  const paper = item.title.match(/"([^"]+)"/)?.[1];
+  const headline = link && paper
+    ? `<h3><a href="${escapeAttribute(link)}" rel="noopener">${escapeHtml(paper)}</a></h3>`
+    : "";
+  const sentence = headline
+    ? item.title.replace(/\s*"[^"]+"/, "").replace(/ in \d{4} (?=[A-Z])/, " in ")
+    : item.title;
+  return `            <li>
+              <time datetime="${escapeAttribute(item.date)}">${escapeHtml(formatShortDate(item.date))}</time>
+              <div>${headline}<p>${escapeHtml(sentence)}</p></div>
+            </li>`;
 }
 
 function renderNewsLayout(items) {
@@ -991,29 +958,13 @@ ${items.slice(0, NEWS_ON_PAGE).map(renderNewsItem).join("\n")}
           </ul>`;
 }
 
-function renderHeroSpotlight(publication) {
+function replaceLatestPaper(html, publication) {
   const target = escapeAttribute(publicationTarget(publication));
-
-  return `            <article class="hero-spotlight">
-              <a class="cover" href="${target}" rel="noopener" tabindex="-1">
-                ${renderCover(publication, { lazy: false })}
-              </a>
-              <div class="spotlight-text">
-                <p class="spotlight-label">Recent paper</p>
-                <h2><a href="${target}" rel="noopener">${escapeHtml(publication.title)}</a></h2>
-                <p>${escapeHtml(venueBadge(publication))} ${escapeHtml(publication.year)}</p>
-              </div>
-            </article>`;
-}
-
-function replaceHeroSpotlight(html, publications) {
-  // A paper found by the daily sync has no cover yet, so show the newest one that does.
-  const publication = publications.find((item) => item.image) || publications[0];
   return replaceBetween(
     html,
-    "<!-- SPOTLIGHT_START -->",
-    "<!-- SPOTLIGHT_END -->",
-    renderHeroSpotlight(publication)
+    "<!-- LATEST_PAPER_START -->",
+    "<!-- LATEST_PAPER_END -->",
+    `            <p class="hero-latest"><span>Latest paper</span> <a href="${target}" rel="noopener">${escapeHtml(publication.title)}</a></p>`
   );
 }
 
@@ -1036,15 +987,6 @@ function replaceProjectLayout(html, projects) {
     "<!-- PROJECTS_START -->",
     "<!-- PROJECTS_END -->",
     renderProjects(projects)
-  );
-}
-
-function replaceResearchRecord(html, publications, projects) {
-  return replaceBetween(
-    html,
-    "<!-- RESEARCH_RECORD_START -->",
-    "<!-- RESEARCH_RECORD_END -->",
-    renderResearchRecord(publications, projects)
   );
 }
 
@@ -1162,7 +1104,7 @@ async function fetchDblpXml() {
     const response = await fetch(DBLP_URL, {
       signal: controller.signal,
       headers: {
-        "user-agent": "ustczzl-homepage-sync/1.0 (+https://ustczzl.github.io/)"
+        "user-agent": CLIENT_NAME
       }
     });
     if (!response.ok) {
@@ -1182,7 +1124,7 @@ async function fetchJson(url, headers = {}) {
       const response = await fetch(url, {
         signal: controller.signal,
         headers: {
-          "user-agent": `ustczzl-homepage-sync/1.0 (mailto:${CONTACT_EMAIL})`,
+          "user-agent": CONTACT ? `${CLIENT_NAME} (mailto:${CONTACT})` : CLIENT_NAME,
           ...headers
         }
       });
@@ -1208,18 +1150,6 @@ async function fetchJson(url, headers = {}) {
 async function fetchCrossrefPublication(orcidWork) {
   const payload = await fetchJson(`${CROSSREF_WORKS_URL}/${encodeURIComponent(orcidWork.doi)}`);
   return parseCrossrefWork(payload.message || {}, orcidWork);
-}
-
-function replacePublicationStats(html, publications) {
-  const metrics = publicationMetrics(publications);
-  const values = {
-    "data-publication-total": metrics.total,
-    "data-journal-total": metrics.journals
-  };
-
-  return Object.entries(values).reduce((result, [attribute, value]) => {
-    return result.replace(new RegExp(`(<strong ${attribute}>)[^<]*`, "g"), (match, openTag) => `${openTag}${value}`);
-  }, html);
 }
 
 async function writeText(filePath, value) {
@@ -1302,7 +1232,7 @@ async function main() {
     }
 
     try {
-      const openAlexPayload = await fetchJson(`${OPENALEX_URL}&mailto=${encodeURIComponent(CONTACT_EMAIL)}`);
+      const openAlexPayload = await fetchJson(OPENALEX_URL);
       const openAlexWorks = parseOpenAlexWorks(openAlexPayload);
       workSummarySources.push(openAlexWorks.filter((work) => work.year >= 2024));
       dateSummarySources.push(openAlexWorks);
@@ -1386,7 +1316,6 @@ async function main() {
     "<!-- PUBLICATIONS_END -->",
     renderPublicationGroups(publications)
   );
-  nextHtml = replacePublicationStats(nextHtml, publications);
   nextHtml = replaceProjectLayout(nextHtml, projects);
   if (projectConfig.research) {
     nextHtml = replaceBetween(
@@ -1396,11 +1325,10 @@ async function main() {
       renderResearchTopics(projectConfig.research, publications)
     );
   }
-  nextHtml = replaceResearchRecord(nextHtml, publications, projects);
   nextHtml = replaceVerifiedProfile(nextHtml, profile);
   nextHtml = replaceSyncLabels(nextHtml, syncDate);
   if (publications.length) {
-    nextHtml = replaceHeroSpotlight(nextHtml, publications);
+    nextHtml = replaceLatestPaper(nextHtml, publications[0]);
   }
 
   if (news.length) {
@@ -1423,7 +1351,6 @@ async function main() {
       lastCheckedDate: syncDate,
       timezone: "Asia/Singapore",
       sources: localOnly ? previousSyncStatus.sources || sourceStatus : sourceStatus,
-      publicationMetrics: publicationMetrics(publications),
       featuredProjects: projects.length,
       orcidProfileRecords: {
         employments: profile.employments?.length || 0,

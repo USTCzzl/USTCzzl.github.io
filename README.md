@@ -7,27 +7,34 @@ It replaces the current AcademicPages template front page with a single-page res
 
 - `index.html` - homepage content and SEO metadata
 - `styles.css` - responsive layout and visual system
-- `script.js` - mobile menu, publication search/filter/year controls, BibTeX copy, and visitor map logic
+- `script.js` - navigation, publication search/filter/year controls, BibTeX copy, private paper counts, and visitor statistics
+- `planner-demo.js` - the interactive planning demo in Research: a robot that replans around obstacles while it fetches a key, unlocks a door, and reaches a goal
+- `visitor-map.js` - the dotted world map in Visitors, drawn from an embedded land outline
 - `feed.xml` - RSS feed for research news
 - `assets/data/publications.json` - generated publication data
 - `assets/data/publications.bib` - generated BibTeX export
 - `assets/data/news.json` - editable news source
 - `assets/data/publication-links.json` - one entry per paper, keyed by lowercase DOI: cover image, alt text, figure number, and arXiv/project/code/video links preserved during publication sync
 - `assets/publications/pub-*.jpg` - paper covers, each cropped from a figure in that paper (960 x 640, 3:2)
+- `assets/publications/lead-*.webp` - the complete figure shown with the first selected paper
+- `assets/hero/` - the photograph at the top of the page, in two states, and the link preview image (Open Graph). Both states come from Figure 2 of the RCAR 2026 keypoint paper, aligned so that only the arm moves
+- `assets/fonts/` - a subset of STIX Two Text for headings and paper titles, with its licence (SIL Open Font License 1.1)
 - `assets/data/homepage-config.json` - curated research topics and featured GitHub repositories
 - `assets/data/projects.json` - generated GitHub project metadata
 - `assets/data/profile.json` - generated public ORCID employment and education records
-- `assets/data/sync-status.json` - generated daily source status and research-record metrics
-- `scripts/sync-homepage.mjs` - refreshes publications, projects, research metrics, BibTeX, RSS, homepage statistics, and news
+- `assets/data/sync-status.json` - generated daily source status
+- `scripts/sync-homepage.mjs` - refreshes publications, projects, BibTeX, RSS, and news
 - `scripts/add-news.mjs` - adds an immediate acceptance/news item before DBLP has indexed the paper
 - `.github/workflows/sync-homepage.yml` - GitHub Actions workflow that refreshes verified homepage data every day or on manual dispatch
-- `assets/hero-local-observation.jpg` - robot experiment image used for link previews (Open Graph)
+- `assets/hero-local-observation.jpg` - robot experiment image named in the structured data for search engines
 - `assets/video-*.jpg` - local YouTube cover images for the video cards
 - `robots.txt` and `sitemap.xml` - search engine helpers
 
 ## Deploy
 
 Place these files at the root of the `USTCzzl.github.io` repository and push to GitHub Pages. No build command is required.
+
+To preview the site locally, run `python3 -m http.server 4173` in this folder and open `http://localhost:4173/`. Opening `index.html` directly also works, but browsers then refuse to load the planning demo and the map.
 
 The included GitHub Actions workflow runs `node scripts/sync-homepage.mjs` every day at 00:17 UTC (08:17 Asia/Singapore) and commits the generated page only when data changed. You can also run it manually from the Actions tab.
 
@@ -50,17 +57,31 @@ node scripts/add-news.mjs \
   --link "https://doi.org/..."
 ```
 
-DBLP remains the primary bibliography. ORCID and the ORCID-linked OpenAlex author record discover newer DOI records before DBLP indexes them, and Crossref supplies the canonical metadata. GitHub supplies current metadata for the configured featured repositories. The generated homepage groups journal articles, conference papers, and preprints separately, updates the recent-paper spotlight and the five latest news items, rebuilds the Research record metrics, refreshes project activity, and records the daily source-check date.
+DBLP remains the primary bibliography. ORCID and the ORCID-linked OpenAlex author record discover newer DOI records before DBLP indexes them, and Crossref supplies the canonical metadata. GitHub supplies current metadata for the configured featured repositories. The generated homepage groups journal articles, conference papers, and preprints separately, updates the latest-paper line under the photograph and the five latest news items, refreshes project activity, and records the daily source-check date.
+
+Requests to these services carry no contact address. Crossref and OpenAlex answer faster when a client names one. To opt in, set the environment variable `SYNC_CONTACT` to an email address for the sync step.
 
 ### Research topics
 
 The curated list under `research.topics` in `assets/data/homepage-config.json` controls the six featured links. Verify eligibility before adding a DOI and label. The sync checks that the paper exists and credits Zhangli Zhou. New publications never enter Research automatically.
 
-Keep personal authorship annotations and breakdowns outside this public repository. The site publishes citations in their original order and summarizes publications by type. Run `node scripts/sync-homepage.mjs --local-only` to regenerate the page.
+Keep personal authorship annotations and breakdowns outside this public repository. The site publishes citations in their original order and groups them by type without totals. Run `node scripts/sync-homepage.mjs --local-only` to regenerate the page.
+
+### Private paper counts
+
+Visitors see no paper counts. The owner sees the totals by type and year in the Publications sidebar after opening `https://ustczzl.github.io/#owner=<key>` once in a browser. The page then removes the key from the address bar and remembers it in that browser. "Hide on this device" forgets it.
+
+`script.js` holds only the SHA-256 digest of the key, in `OWNER_DIGEST`. To change the key, choose a new one, replace the digest with the output of this command, and open the new link:
+
+```bash
+printf '%s' 'the-new-key' | shasum -a 256
+```
+
+This hides the numbers from the page, not from someone who counts the public list.
 
 ### Adding a cover for a new paper
 
-A paper found by the daily sync has no cover yet. It appears with a plain venue placeholder, the spotlight keeps showing the newest paper that does have a cover, and the Actions log prints a `No cover figure yet` warning with the DOI. To add one:
+A paper found by the daily sync has no cover yet. It appears with a plain venue placeholder, and the Actions log prints a `No cover figure yet` warning with the DOI. To add one:
 
 1. Crop a representative figure (or one panel of it) from the paper to 3:2, export it at 960 x 640, and save it as `assets/publications/<id>.jpg`. The `<id>` is the paper's `id` in `assets/data/publications.json`. Fill the frame; do not letterbox.
 2. Add an entry to `assets/data/publication-links.json`:
@@ -98,9 +119,9 @@ The map shows the lab and the current visitor's estimated location.
 
 - Primary IP lookup: `https://ipwho.is/`
 - Fallback IP lookup: `https://ipapi.co/json/`
-- Interactive map library: Leaflet 1.9.4 with OpenStreetMap tiles
+- Map: `visitor-map.js` draws it without a map library or tile server. Its land outline derives from OpenStreetMap data, so keep the credit line in the section
 
-The map library and IP lookup load only when the visitor scrolls near the `Visitors` section. The daily publication sync leaves this section intact.
+The map and the IP lookup load only when the visitor scrolls near the `Visitors` section. The daily publication sync leaves this section intact.
 
 ## Data sources used for this draft
 

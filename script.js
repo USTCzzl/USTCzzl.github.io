@@ -1,18 +1,85 @@
+const siteHeader = document.querySelector("[data-header]");
 const navToggle = document.querySelector(".nav-toggle");
 const navLinks = document.querySelector(".nav-links");
 
-if (navToggle && navLinks) {
-  navToggle.addEventListener("click", () => {
-    const isOpen = navLinks.classList.toggle("is-open");
-    navToggle.setAttribute("aria-expanded", String(isOpen));
-  });
+function setMenuOpen(isOpen) {
+  navLinks.classList.toggle("is-open", isOpen);
+  siteHeader.classList.toggle("is-open", isOpen);
+  navToggle.setAttribute("aria-expanded", String(isOpen));
+}
 
+if (navToggle && navLinks) {
+  navToggle.addEventListener("click", () => setMenuOpen(!navLinks.classList.contains("is-open")));
   navLinks.addEventListener("click", (event) => {
     if (event.target.matches("a")) {
-      navLinks.classList.remove("is-open");
-      navToggle.setAttribute("aria-expanded", "false");
+      setMenuOpen(false);
     }
   });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      setMenuOpen(false);
+    }
+  });
+}
+
+// Clear over the top of the photograph, dark over the black bands, light elsewhere.
+const darkBands = Array.from(document.querySelectorAll(".hero, .section-night, .site-footer"));
+
+function updateHeaderTone() {
+  const middle = siteHeader.offsetHeight / 2;
+  const overDark = darkBands.some((band) => {
+    const { top, bottom } = band.getBoundingClientRect();
+    return top <= middle && bottom > middle;
+  });
+  siteHeader.dataset.tone = !overDark ? "light" : window.scrollY > 12 ? "dark" : "top";
+}
+
+// Mark the section being read. The last one is too short to reach the reading line, so the
+// end of the page counts as reading it.
+const navTargets = Array.from(navLinks?.querySelectorAll('a[href^="#"]') ?? [], (link) => {
+  return { link, section: document.querySelector(link.getAttribute("href")) };
+}).filter(({ section }) => section);
+let currentLink = null;
+
+function updateCurrentLink() {
+  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const line = window.innerHeight * 0.4;
+  const reached = navTargets.filter(({ section }) => section.getBoundingClientRect().top <= line);
+  const link = (atEnd ? navTargets : reached).at(-1)?.link ?? null;
+  if (link !== currentLink) {
+    currentLink?.removeAttribute("aria-current");
+    link?.setAttribute("aria-current", "true");
+    currentLink = link;
+  }
+}
+
+function updateHeader() {
+  updateHeaderTone();
+  updateCurrentLink();
+}
+
+if (siteHeader) {
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
+  window.addEventListener("resize", updateHeader);
+}
+
+// The planning demo loads only when a reader gets near it.
+const planner = document.querySelector("[data-planner]");
+if (planner && "IntersectionObserver" in window) {
+  planner.hidden = false;
+  const nearby = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      nearby.disconnect();
+      import("./planner-demo.js")
+        .then(({ startPlannerDemo }) => startPlannerDemo(planner))
+        .catch((error) => {
+          console.warn("Planning demo unavailable:", error);
+          planner.hidden = true;
+        });
+    }
+  }, { rootMargin: "800px 0px" });
+  nearby.observe(document.querySelector("#research"));
 }
 
 const yearTarget = document.querySelector("[data-current-year]");
@@ -25,7 +92,6 @@ const yearSelect = document.querySelector("[data-year-filter]");
 const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
 const publicationCards = Array.from(document.querySelectorAll(".publication-card"));
 const publicationGroups = Array.from(document.querySelectorAll("[data-publication-group]"));
-const countTarget = document.querySelector("[data-publication-count]");
 const emptyMessage = document.querySelector("[data-publication-empty]");
 const clearFiltersButton = document.querySelector("[data-clear-filters]");
 let activeFilter = "all";
@@ -40,14 +106,6 @@ function cardHasType(card, type) {
 
 function cardMatchesFilter(card) {
   return cardHasType(card, activeFilter);
-}
-
-function labelFilterCounts() {
-  filterButtons.forEach((button) => {
-    const total = document.createElement("small");
-    total.textContent = String(publicationCards.filter((card) => cardHasType(card, button.dataset.filter)).length);
-    button.append(" ", total);
-  });
 }
 
 function setActiveFilter(type) {
@@ -116,9 +174,6 @@ function updatePublications() {
     group.classList.toggle("is-hidden", !hasVisibleCard);
   });
 
-  if (countTarget) {
-    countTarget.textContent = String(shown);
-  }
   if (emptyMessage) {
     emptyMessage.hidden = shown > 0;
   }
@@ -162,8 +217,77 @@ if (yearSelect) {
 }
 
 populateYearFilter();
-labelFilterCounts();
 updatePublications();
+
+// Paper counts are for the site owner. They appear only in a browser that has once opened the
+// page with #owner=<key>. This file holds the key's SHA-256 digest, not the key.
+const OWNER_DIGEST = "b3621758013e946e2ed223eb2e45993c8c7d6dbc49a39e18d2c46ea634abc9db";
+const OWNER_STORAGE = "zzl-homepage-owner";
+
+async function sha256(text) {
+  const bytes = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function showOwnerCounts() {
+  const tools = document.querySelector("[data-publication-tools]");
+  if (!tools || tools.querySelector(".owner-note")) {
+    return;
+  }
+
+  const addCount = (element, cards) => {
+    const total = document.createElement("small");
+    total.textContent = ` ${cards.length}`;
+    element.append(total);
+    return total;
+  };
+  const added = filterButtons.map((button) => {
+    return addCount(button, publicationCards.filter((card) => cardHasType(card, button.dataset.filter)));
+  });
+  const yearOptions = Array.from(yearSelect.options).slice(1);
+  yearOptions.forEach((option) => {
+    option.textContent = `${option.value} (${publicationCards.filter((card) => card.dataset.year === option.value).length})`;
+  });
+
+  const note = document.createElement("p");
+  const hide = document.createElement("button");
+  note.className = "owner-note";
+  note.textContent = "Only you can see these counts. ";
+  hide.type = "button";
+  hide.textContent = "Hide on this device";
+  hide.addEventListener("click", () => {
+    window.localStorage.removeItem(OWNER_STORAGE);
+    added.forEach((total) => total.remove());
+    yearOptions.forEach((option) => {
+      option.textContent = option.value;
+    });
+    note.remove();
+  });
+  note.append(hide);
+  tools.querySelector(".filter-group").after(note);
+}
+
+async function checkOwner() {
+  const linkKey = new URLSearchParams(window.location.hash.slice(1)).get("owner");
+  if (linkKey !== null) {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  }
+  try {
+    const key = linkKey ?? window.localStorage.getItem(OWNER_STORAGE);
+    if (key && (await sha256(key)) === OWNER_DIGEST) {
+      window.localStorage.setItem(OWNER_STORAGE, key);
+      showOwnerCounts();
+      if (linkKey !== null) {
+        document.querySelector("#publications").scrollIntoView();
+      }
+    }
+  } catch {
+    // Without storage or Web Crypto the page simply stays in its public form.
+  }
+}
+
+checkOwner();
+window.addEventListener("hashchange", checkOwner);
 
 function fallbackCopy(text) {
   const textarea = document.createElement("textarea");
@@ -272,110 +396,7 @@ async function loadSiteTotals() {
   }
 }
 
-const LEAFLET = {
-  css: {
-    href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-    integrity: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-  },
-  js: {
-    src: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
-    integrity: "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-  }
-};
-
-function loadLeaflet() {
-  const load = (element) => new Promise((resolve, reject) => {
-    element.crossOrigin = "";
-    element.addEventListener("load", resolve);
-    element.addEventListener("error", () => reject(new Error("Leaflet did not load")));
-    document.head.append(element);
-  });
-  return Promise.all([
-    load(Object.assign(document.createElement("link"), { rel: "stylesheet", ...LEAFLET.css })),
-    load(Object.assign(document.createElement("script"), LEAFLET.js))
-  ]);
-}
-
 const LAB_LOCATION = [31.8206, 117.2272];
-let visitorMap;
-let visitorMarker;
-
-function addCircleMarker(map, point) {
-  const marker = L.circleMarker([point.latitude, point.longitude], {
-    radius: point.radius,
-    color: point.color,
-    fillColor: point.color,
-    fillOpacity: point.fillOpacity,
-    weight: 2,
-    opacity: 0.92
-  }).addTo(map);
-
-  marker.bindPopup(`<strong>${point.title}</strong><br>${point.description}`);
-  return marker;
-}
-
-function initializeVisitorMap() {
-  const container = document.querySelector("[data-visitor-map]");
-  if (!container || !window.L) {
-    return null;
-  }
-
-  if (visitorMap) {
-    return visitorMap;
-  }
-
-  visitorMap = L.map(container, {
-    center: [26, 35],
-    zoom: 2,
-    minZoom: 0,
-    zoomSnap: 0.25,
-    maxZoom: 18,
-    worldCopyJump: true,
-    scrollWheelZoom: false
-  });
-
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(visitorMap);
-
-  addCircleMarker(visitorMap, {
-    title: "USTC ICR",
-    description: "Intelligent Control and Robotics group, Hefei, China",
-    latitude: LAB_LOCATION[0],
-    longitude: LAB_LOCATION[1],
-    color: "#0b5394",
-    fillOpacity: 0.85,
-    radius: 8
-  });
-
-  return visitorMap;
-}
-
-function lightCurrentVisitor(visitor) {
-  const map = initializeVisitorMap();
-  if (!map || !Number.isFinite(Number(visitor.latitude)) || !Number.isFinite(Number(visitor.longitude))) {
-    return;
-  }
-
-  if (visitorMarker) {
-    visitorMarker.remove();
-  }
-
-  const label = [visitor.city, visitor.country].filter(Boolean).join(", ") || "Current visitor";
-  visitorMarker = L.circleMarker([visitor.latitude, visitor.longitude], {
-    radius: 8,
-    color: "#a34a20",
-    fillColor: "#a34a20",
-    fillOpacity: 0.85,
-    weight: 2,
-    opacity: 0.92
-  }).addTo(map);
-
-  visitorMarker.bindPopup(`<strong>Current visitor</strong><br>${label}<br><span>${visitor.provider}</span>`);
-
-  map.fitBounds([LAB_LOCATION, [visitor.latitude, visitor.longitude]], { padding: [36, 36], maxZoom: 4 });
-}
 
 function guessVisitorFromTimezone() {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
@@ -391,11 +412,7 @@ function guessVisitorFromTimezone() {
   };
 
   const fallback = knownZones[timezone] || { city: "Hefei", country: "China", latitude: 31.8206, longitude: 117.2272 };
-  return {
-    ...fallback,
-    ip: "",
-    provider: timezone ? `browser timezone (${timezone})` : "fallback estimate"
-  };
+  return { ...fallback, ip: "" };
 }
 
 async function fetchJson(url, options = {}) {
@@ -432,8 +449,7 @@ async function loadVisitorInfo() {
       region: primary.region,
       country: primary.country,
       latitude: primary.latitude,
-      longitude: primary.longitude,
-      provider: "ipwho.is"
+      longitude: primary.longitude
     };
   } catch {
     try {
@@ -444,8 +460,7 @@ async function loadVisitorInfo() {
         region: fallback.region,
         country: fallback.country_name,
         latitude: fallback.latitude,
-        longitude: fallback.longitude,
-        provider: "ipapi.co"
+        longitude: fallback.longitude
       };
     } catch {
       if (statusTarget) {
@@ -457,23 +472,25 @@ async function loadVisitorInfo() {
 }
 
 async function updateVisitorPanel() {
-  const [visitor] = await Promise.all([
-    loadVisitorInfo(),
-    loadLeaflet().then(initializeVisitorMap).catch(() => {
-      const container = document.querySelector("[data-visitor-map]");
-      if (container) {
-        container.hidden = true;
-      }
-    })
-  ]);
+  const container = document.querySelector("[data-visitor-map]");
+  const drawing = import("./visitor-map.js")
+    .then(({ createVisitorMap }) => createVisitorMap(container, LAB_LOCATION))
+    .catch(() => {
+      container.hidden = true;
+      return null;
+    });
 
-  const location = [visitor.city, visitor.country].filter(Boolean).join(", ");
+  const visitor = await loadVisitorInfo();
+  const place = [Number(visitor.latitude), Number(visitor.longitude)];
   setText("[data-visitor-ip]", visitor.ip || "Unavailable");
-  setText("[data-visitor-location]", location || "Unknown");
-  lightCurrentVisitor(visitor);
+  setText("[data-visitor-location]", [visitor.city, visitor.country].filter(Boolean).join(", ") || "Unknown");
+  const map = await drawing;
+  if (map && place.every(Number.isFinite)) {
+    map.showVisitor(place);
+  }
 }
 
-// The map and the IP lookup are third-party requests, so they wait until the section is close.
+// The IP lookup is a third-party request, so it waits until the section is close.
 function startVisitorPanelWhenNear() {
   const section = document.querySelector("#visitors");
   incrementLocalVisits();
