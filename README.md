@@ -9,7 +9,7 @@ It replaces the current AcademicPages template front page with a single-page res
 - `styles.css` - responsive layout and visual system
 - `script.js` - navigation, publication search/filter/year controls, BibTeX copy, private paper counts, and visitor statistics
 - `planner-demo.js` - the interactive planning demo in Research: a robot that replans around obstacles while it fetches a key, unlocks a door, and reaches a goal
-- `visitor-map.js` - the world map in Visitors: land and coastlines, a heat map of all recorded visits, the visitor and the lab with their names, and the route between them. Readers zoom with the buttons, Ctrl or ⌘ and the scroll wheel, a trackpad pinch or two fingers, and pan by dragging
+- `visitor-map.js` - the world map in Visitors: land and coastlines, a heat map of all recorded visits (point at or tap a light to see the city, the number of visits and the last date), continent names that give way to country names as readers zoom in, the visitor and the lab with their names, and the route between them. Below the map the page lists visits by country and the most recent places. Readers zoom with the buttons, Ctrl or ⌘ and the scroll wheel, a trackpad pinch or two fingers, and pan by dragging
 - `cloudflare/visit-counter/` - the Cloudflare Worker that counts visits by city for the heat map
 - `assets/data/visitor-places.json` - a daily copy of the recorded places, used when the counter cannot be reached
 - `assets/data/world-land.js` - the land outline for that map: Natural Earth 1:50m land (public domain), simplified to about 0.08 degrees

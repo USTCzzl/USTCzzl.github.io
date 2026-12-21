@@ -87,7 +87,7 @@ async function record(db, place) {
 
 async function places(db) {
   const { results } = await db
-    .prepare(`SELECT city, country, lat, lon, visits FROM places ORDER BY visits DESC, last_seen DESC LIMIT ${PLACES_SHOWN}`)
+    .prepare(`SELECT city, country, lat, lon, visits, last_seen FROM places ORDER BY visits DESC, last_seen DESC LIMIT ${PLACES_SHOWN}`)
     .all();
   const totals = await db
     .prepare("SELECT COUNT(*) AS places, COALESCE(SUM(visits), 0) AS visits FROM places")

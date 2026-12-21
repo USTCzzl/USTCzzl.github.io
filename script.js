@@ -586,18 +586,58 @@ function describeVisitor(place, where) {
   }
 }
 
+// Taiwan, Hong Kong and Macao count under China in the list by country.
+const countryOf = (code = "") => (["TW", "HK", "MO"].includes(code.toUpperCase()) ? "CN" : code.toUpperCase());
+
+function placeName(place) {
+  const country = countryName(place.country);
+  return [place.city, country].filter((part, k, parts) => part && !(k && parts[0] && part.startsWith(parts[0]))).join(", ") || "Unknown place";
+}
+
+function shortDate(value = "") {
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
 function describePlaces({ places = [], totals } = {}) {
   const target = document.querySelector("[data-visitor-places]");
   if (!target || !places.length) {
     return;
   }
   const count = totals?.places || places.length;
-  const busiest = [...places].sort((a, b) => b.visits - a.visits);
-  const names = [...new Set(busiest.map((place) => place.city).filter(Boolean))].slice(0, 5);
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
-  target.textContent = `Readers from ${count.toLocaleString("en-US")} ${count === 1 ? "place" : "places"} so far` +
-    (list ? `, most often from ${list}.` : ".");
+  const visits = totals?.visits || places.reduce((sum, place) => sum + place.visits, 0);
+  const countries = new Map();
+  places.forEach((place) => {
+    const code = countryOf(place.country);
+    countries.set(code, (countries.get(code) || 0) + place.visits);
+  });
+  target.textContent = `${visits.toLocaleString("en-US")} recorded ${visits === 1 ? "visit" : "visits"} from ` +
+    `${count.toLocaleString("en-US")} ${count === 1 ? "city" : "cities"} in ${countries.size} ${countries.size === 1 ? "country" : "countries"}. ` +
+    "Point at or tap a light on the map to see the place.";
   target.hidden = false;
+
+  const row = (name, figure) => {
+    const item = document.createElement("li");
+    item.append(Object.assign(document.createElement("span"), { textContent: name }), Object.assign(document.createElement("small"), { textContent: figure }));
+    return item;
+  };
+  const most = Math.max(...countries.values());
+  const byCountry = [...countries].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([code, total]) => {
+    const item = row(countryName(code) || "Unknown", `${total.toLocaleString("en-US")} ${total === 1 ? "visit" : "visits"}`);
+    const bar = document.createElement("i");
+    bar.style.width = `${Math.max(3, (total / most) * 100)}%`;
+    item.append(bar);
+    return item;
+  });
+  const recent = [...places]
+    .filter((place) => place.last_seen)
+    .sort((a, b) => b.last_seen.localeCompare(a.last_seen) || b.visits - a.visits)
+    .slice(0, 8)
+    .map((place) => row(placeName(place), shortDate(place.last_seen)));
+  document.querySelector("[data-visitor-countries]")?.replaceChildren(...byCountry);
+  document.querySelector("[data-visitor-recent]")?.replaceChildren(...recent);
+  const tables = document.querySelector("[data-visitor-tables]");
+  if (tables) tables.hidden = !byCountry.length;
 }
 
 async function updateVisitorPanel() {
@@ -630,7 +670,7 @@ async function updateVisitorPanel() {
   const map = await drawing;
   const showPlaces = (recorded) => {
     describePlaces(recorded);
-    map?.showPlaces(recorded.places || []);
+    map?.showPlaces((recorded.places || []).map((place) => ({ ...place, label: placeName(place) })));
   };
   if (Array.isArray(early?.places)) {
     showPlaces(early);

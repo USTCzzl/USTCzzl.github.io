@@ -11,6 +11,31 @@ const SOUTH = -58;
 const MAX_ZOOM = 12; // readers can zoom in to about a province
 const LAB_NAME = "Hefei";
 
+// Place names on the map. Continents show when the whole world is in view, countries once the
+// reader zooms in. Countries are listed from largest to smallest, so a big name wins a clash.
+// No borders are drawn and no region of China is named as a country.
+const CONTINENTS = [
+  ["North America", 47, -102], ["South America", -14, -59], ["Europe", 54, 16],
+  ["Africa", 5, 20], ["Asia", 49, 92], ["Oceania", -25, 134]
+];
+const COUNTRIES = [
+  ["Russia", 61, 98], ["Canada", 59, -108], ["China", 35, 103], ["United States", 39.5, -99],
+  ["Brazil", -10, -53], ["Australia", -25, 134], ["India", 22, 79], ["Argentina", -35, -65],
+  ["Kazakhstan", 48, 67], ["Algeria", 28, 2.6], ["DR Congo", -3, 23.5], ["Greenland", 72, -40],
+  ["Saudi Arabia", 24, 45], ["Mexico", 23.5, -102], ["Indonesia", -2, 117], ["Sudan", 15.5, 30],
+  ["Libya", 27, 17], ["Iran", 32.5, 54], ["Mongolia", 46.5, 103], ["Peru", -9.5, -75],
+  ["Egypt", 26.5, 30], ["Ethiopia", 8.6, 39.6], ["South Africa", -29, 24.5], ["Colombia", 4, -73],
+  ["Pakistan", 29.5, 69.5], ["Turkey", 39, 35], ["Chile", -30, -71], ["Myanmar", 21, 96],
+  ["Afghanistan", 33.8, 66], ["Ukraine", 49, 31.3], ["France", 46.6, 2.4], ["Kenya", 0.3, 37.9],
+  ["Spain", 40.2, -3.6], ["Thailand", 15.5, 101], ["Sweden", 62.5, 16], ["Iraq", 33, 43.7],
+  ["Japan", 36.5, 138.5], ["Germany", 51, 10.4], ["Finland", 63.5, 26.5], ["Norway", 64, 11.5],
+  ["Poland", 52, 19.4], ["Italy", 42.8, 12.5], ["Philippines", 12.5, 122], ["Malaysia", 3.8, 102],
+  ["Vietnam", 15.8, 106.5], ["Nigeria", 9.5, 8.3], ["New Zealand", -41.5, 172.5],
+  ["United Kingdom", 53.5, -2], ["Nepal", 28.3, 84], ["Bangladesh", 23.8, 90.3],
+  ["South Korea", 36.3, 127.8], ["North Korea", 40.3, 127.2], ["Netherlands", 52.2, 5.6],
+  ["Switzerland", 46.8, 8.2], ["Sri Lanka", 7.8, 80.7], ["Singapore", 1.35, 103.8]
+];
+
 // Miller projection, in degrees: x is longitude, y grows northwards.
 const millerY = (latitude) => (1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * latitude * RADIANS))) / RADIANS;
 const TOP = millerY(NORTH);
@@ -236,6 +261,33 @@ export function createVisitorMap(container, lab) {
       g.lineWidth = 0.9 / k;
       g.stroke(paths.coast);
     }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paintNames(g);
+  }
+
+  // Continent names at world scale, country names closer in; a name that would overlap is left out.
+  function paintNames(g) {
+    // The zoom buttons sit in the top right corner, so no name goes there.
+    const taken = [[size.width - 64, 0, size.width, 150]];
+    const world = view.zoom < 2;
+    const names = world ? CONTINENTS : COUNTRIES;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = world ? `600 11px ${font}` : `500 ${view.zoom > 5 ? 13 : 11}px ${font}`;
+    if ("letterSpacing" in g) g.letterSpacing = world ? "3px" : "0.5px";
+    g.fillStyle = world ? "rgba(225, 233, 240, 0.34)" : "rgba(225, 233, 240, 0.5)";
+    for (const [name, lat, lon] of names) {
+      const text = world ? name.toUpperCase() : name;
+      const [x, y] = toScreen([lon, lat]);
+      const half = g.measureText(text).width / 2 + 4;
+      const box = [x - half, y - 9, x + half, y + 9];
+      if (box[2] < 0 || box[0] > size.width || box[3] < 0 || box[1] > size.height) continue;
+      if (taken.some((t) => box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3])) continue;
+      taken.push(box);
+      g.fillText(text, x, y);
+    }
+    if ("letterSpacing" in g) g.letterSpacing = "0px";
+    g.textAlign = "start";
   }
 
   // Every recorded place adds a soft spot; where spots overlap the map glows brighter.
@@ -509,6 +561,45 @@ export function createVisitorMap(container, lab) {
     goTo(autoView(), 700);
   });
 
+  // A note for the place under the pointer: where, how many visits, and when the last one was.
+  const tip = document.createElement("div");
+  tip.className = "map-tip";
+  tip.hidden = true;
+  const day = (value) => {
+    const date = new Date(`${value}T12:00:00Z`);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  };
+  function placeAt(px, py, reach) {
+    let found = null;
+    let best = reach;
+    for (const place of places) {
+      const [x, y] = toScreen([place.lon, place.lat]);
+      const d = Math.hypot(x - px, y - py);
+      if (d < best) {
+        best = d;
+        found = { place, x, y };
+      }
+    }
+    return found;
+  }
+  function showTip(found) {
+    if (!found) {
+      tip.hidden = true;
+      return;
+    }
+    const { place, x, y } = found;
+    const title = Object.assign(document.createElement("strong"), { textContent: place.label || "Unknown place" });
+    const visits = `${place.visits.toLocaleString("en-US")} ${place.visits === 1 ? "visit" : "visits"}`;
+    const detail = Object.assign(document.createElement("span"), { textContent: place.last ? `${visits} · last on ${day(place.last)}` : visits });
+    tip.replaceChildren(title, detail);
+    tip.hidden = false;
+    const top = y - tip.offsetHeight - 14 < 8 ? y + 14 : y - tip.offsetHeight - 14;
+    // Keep clear of the zoom buttons in the top right corner.
+    const right = top < controls.offsetTop + controls.offsetHeight + 6 ? controls.offsetLeft - 8 : size.width - 8;
+    const left = Math.min(right - tip.offsetWidth, Math.max(8, x - tip.offsetWidth / 2));
+    tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  }
+
   const hint = document.createElement("p");
   hint.className = "map-hint";
   hint.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "Hold ⌘ and scroll to zoom" : "Hold Ctrl and scroll to zoom";
@@ -540,13 +631,28 @@ export function createVisitorMap(container, lab) {
     const box = canvas.getBoundingClientRect();
     return [event.clientX - box.left, event.clientY - box.top];
   };
+  let travelled = 0;
   canvas.addEventListener("pointerdown", (event) => {
     canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, local(event));
     canvas.classList.add("is-dragging");
+    travelled = 0;
+    tip.hidden = true;
+    canvas.style.cursor = "";
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (!pointers.has(event.pointerId)) return;
+    if (!pointers.has(event.pointerId)) {
+      if (event.pointerType === "mouse") {
+        const found = placeAt(...local(event), 12);
+        showTip(found);
+        canvas.style.cursor = found ? "pointer" : "";
+      }
+      return;
+    }
+    const [px, py] = pointers.get(event.pointerId);
+    const [nx, ny] = local(event);
+    travelled += Math.hypot(nx - px, ny - py);
+    if (travelled < 4) return;
     const before = [...pointers.values()];
     pointers.set(event.pointerId, local(event));
     const after = [...pointers.values()];
@@ -567,11 +673,16 @@ export function createVisitorMap(container, lab) {
   const release = (event) => {
     pointers.delete(event.pointerId);
     if (!pointers.size) canvas.classList.remove("is-dragging");
+    // A tap, not a drag, opens the note for the place under the finger.
+    if (event.type === "pointerup" && travelled < 4) showTip(placeAt(...local(event), event.pointerType === "mouse" ? 12 : 22));
   };
+  canvas.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse" && !pointers.size) tip.hidden = true;
+  });
   canvas.addEventListener("pointerup", release);
   canvas.addEventListener("pointercancel", release);
 
-  container.append(canvas, controls, hint);
+  container.append(canvas, controls, hint, tip);
   resize();
   new ResizeObserver(resize).observe(container);
   new IntersectionObserver((entries) => {
@@ -591,7 +702,13 @@ export function createVisitorMap(container, lab) {
     },
     showPlaces(list) {
       places = list
-        .map((p) => ({ lat: Number(p.lat), lon: Number(p.lon), visits: Math.max(1, Number(p.visits) || 1) }))
+        .map((p) => ({
+          lat: Number(p.lat),
+          lon: Number(p.lon),
+          visits: Math.max(1, Number(p.visits) || 1),
+          label: String(p.label || p.city || ""),
+          last: String(p.last_seen || "")
+        }))
         .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
       heatKey = "";
       pending = true;

@@ -1557,6 +1557,79 @@ select {
   font-size: 19px;
 }
 
+.visitor-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 64px;
+  margin-top: 36px;
+}
+
+.visitor-tables h3 {
+  padding-bottom: 12px;
+  color: var(--on-night-2);
+  border-bottom: 1px solid var(--night-line);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.visitor-tables li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--night-line);
+  font-size: 15px;
+}
+
+.visitor-tables li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visitor-tables small {
+  color: var(--on-night-2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A thin bar under each country, as long as its share of visits */
+.visitor-countries i {
+  grid-column: 1 / -1;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--you), #ffd29a);
+  opacity: 0.85;
+}
+
+.map-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(8, 18, 26, 0.96);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.4);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.map-tip strong {
+  display: block;
+  color: #fff;
+  font-weight: 600;
+}
+
+.map-tip span {
+  color: var(--on-night-2);
+  font-size: 12px;
+}
+
 .visitor-notes {
   margin-top: 28px;
   color: var(--on-night-2);
@@ -2050,6 +2123,10 @@ select {
   .visitor-stats {
     gap: 16px;
     margin-top: 40px;
+  }
+
+  .visitor-tables {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .visitor-stats dt {
