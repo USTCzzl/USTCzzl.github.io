@@ -543,7 +543,7 @@ async function updateVisitorPanel() {
   }
   const map = await drawing;
   if (map && where.every(Number.isFinite)) {
-    map.showVisitor(where);
+    map.showVisitor(where, visitor.city || visitor.country || "");
   }
 }
 

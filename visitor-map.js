@@ -1,53 +1,51 @@
-// A world map made of dots, with the reader and the lab joined by a great circle and a light
-// travelling along it.
-// It needs no tile server or map library. Land outline derived from OpenStreetMap data.
+// A map of the world on a cylindrical (Miller) projection: land and coastlines, the reader and
+// the lab with their names, and the shortest route between them with a light running along it.
+// The view moves so that both places and the whole route are in sight.
+// Land outline: Natural Earth (public domain). No country borders are drawn.
 
-const COLS = 150;
-const ROWS = 74;
-const MERIDIAN = 11; // keeps the Bering Strait at the edge of the map
-const LAND =
-  "AAAAAAAD///4AAGAIAAAAAAAAAAAAAAF33//AHAAADAAAAAAAAAAAAAA5kC//AAAAwD8AAAAAAAAAAAADBQA/+AAACAf4AAAAAAA" +
-  "AAAAAD9vwf+AAACH//88AAAAAAAAP977vw/8AB8A/////9wAAAAAAf///94/gAD/n+/////+AAAAAD////zo8DgHe///////9gAA" +
-  "AAB////QwcAAPf///////+IAAAAH//34GA4AAe///////98AAAAADg//4HQAAAfP//////2wAAAAADA//4PwAAMH///////BwAAA" +
-  "AAIA//+PwAAGMf//////A4AAAAAAB////4AAaf///////wwAAAAAAAf///4AAHf///////4AAAAAAAA///9IAAB////////wAAAA" +
-  "AAAAf/3+cAAD////////4AAAAAAAA////AAAD/9e/////wAAAAAAAA//36AAAB98O/////zAAAAAAAB//vwAAAfF4O/////CAAAA" +
-  "AAAB///gAAAOJ//f////gAAAAAAAB///AAAAeA3+f///1CAAAAAAAB//+AAAAMaX/v///+jAAAAAAAB//+AAAAL4B/////4vAAAA" +
-  "AAAA//8AAAAP4Af////+MAAAAAAAA//wAAAA/+4/////+IAAAAAAAAP/QAAAAf////////AAAAAAAAAvwQAAAB////f///+AAAAA" +
-  "AAAAXwIAAAB////n///+AAAAAAAAAfgAAAAD////of//9AAAAAAAAADgYAAAD///v+H//8AAAAAAAAAHiIAAAH///v+H8/QAAAAA" +
-  "AAAAD2BgAAD///38B8fQAAAAAAAAAD8AAAAD///34DwfAAAAAAAAAAAPAAAAD///7wBwHggAAAAAAAAAHAAAAH////ABgHggAAAA" +
-  "AAAAABAAAAD///+AAwFwYAAAAAAAAABH4AAD////gAgBgQAAAAAAAAAA/8AAB////wAIEAIAAAAAAAAAAP8AAB////gAQAAIAAAA" +
-  "AAAAAAP/gAAQf//gAAJDAAAAAAAAAAAP/gAAAP//AAAOGAAAAAAAAAAAP/wAAAH/+AAADPAAAAAAAAAAAf/4AAAP/8AAAHOBAAAA" +
-  "AAAAAAf/+AAAH/8AAABmw4AAAAAAAAA///AAAH/4AAABAg+AAAAAAAAAf//wAAD/4AAAAgAPQAAAAAAAAf//wAAD/4AAAAcAPEAA" +
-  "AAAAAAP//wAAD/4AAAAAoAhAAAAAAAAP//gAAD/4AAAAAAAAAAAAAAAAH//gAAD/8AAAAADkAAAAAAAAAH//AAAH/4gAAAAPMAAA" +
-  "AAAAAAB//gAAH/5gAAAAf2AAAAAAAAAB//AAAH/jgAAAA/8AAAAAAAAAA//AAAD/hgAAAB//AAAAAAAAAA//AAAD/jAAAAH/+AAA" +
-  "AAAAAAA/+AAAB/jAAAAH//AAAAAAAAAA/4AAAD/AAAAAP//AAAAAAAAAA/4AAAB/AAAAAH//gAAAAAAAAA/4AAAB+AAAAAP//AAA" +
-  "AAAAAAA/4AAAA+AAAAAH//AAAAAAAAAA/wAAAB8AAAAAPH+AAAAAAAAAAfwAAAAgAAAAAMD8AAAAAAAAAA/AAAAAAAAAAAAB4AgA" +
-  "AAAAAAA/gAAAAAAAAAAABwAQAAAAAAAA+AAAAAAAAAAAAAAAgAAAAAAAAcAAAAAAAAAAAAAwDAAAAAAAAAcAAAAAAAAAAAAAAEAA" +
-  "AAAAAAAcAAAAAAAAAAAAAAIAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAA" +
-  "AAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAA=";
+import LAND from "./assets/data/world-land.js";
 
-// Natural Earth projection
 const RADIANS = Math.PI / 180;
-const widthAt = (p) => 0.8707 - 0.131979 * p ** 2 - 0.013791 * p ** 4 + 0.003971 * p ** 10 - 0.001529 * p ** 12;
-const heightAt = (p) => p * (1.007226 + 0.015085 * p ** 2 - 0.044475 * p ** 6 + 0.028874 * p ** 8 - 0.005916 * p ** 10);
-const WIDTH = 0.8707 * 2 * Math.PI;
-const STEP = WIDTH / COLS;
-const ROW_STEP = STEP * 0.866;
-const TOP = heightAt(81 * RADIANS);
-// The drawing leaves out open ocean at both sides and keeps room above for Arctic routes.
-const SIDE = WIDTH * 0.03;
-const HEADROOM = ROW_STEP * 2;
-const VIEW_WIDTH = WIDTH - SIDE * 2;
-const VIEW_HEIGHT = ROWS * ROW_STEP + HEADROOM;
+const NORTH = 80; // latitudes shown
+const SOUTH = -58;
+const MAX_ZOOM = 4; // at most a quarter of the world across
+const LAB_NAME = "Hefei";
 
-function project([latitude, longitude]) {
-  const shifted = (longitude - MERIDIAN) * RADIANS;
-  const lambda = Math.atan2(Math.sin(shifted), Math.cos(shifted));
-  const phi = latitude * RADIANS;
-  return [lambda * widthAt(phi) + WIDTH / 2 - SIDE, TOP - heightAt(phi) + ROW_STEP / 2 + HEADROOM];
+// Miller projection, in degrees: x is longitude, y grows northwards.
+const millerY = (latitude) => (1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * latitude * RADIANS))) / RADIANS;
+const TOP = millerY(NORTH);
+const BOTTOM = millerY(SOUTH);
+
+function landPaths() {
+  const fill = new Path2D();
+  const coast = new Path2D();
+  for (const ring of LAND.split(";")) {
+    const values = ring.split(",").map(Number);
+    let [lon, lat] = [0, 0];
+    const points = [];
+    for (let k = 0; k < values.length; k += 2) {
+      lon += values[k];
+      lat += values[k + 1];
+      points.push([lon / 50, millerY(lat / 50)]);
+    }
+    // An island that straddles the 180th meridian is kept in one piece.
+    for (let k = 1; k < points.length; k += 1) {
+      points[k][0] += 360 * Math.round((points[k - 1][0] - points[k][0]) / 360);
+    }
+    points.forEach(([x, y], k) => (k ? fill.lineTo(x, y) : fill.moveTo(x, y)));
+    fill.closePath();
+    // The data cuts Russia along the 180th meridian. The cut is not a coast, so it is not stroked.
+    points.forEach(([x, y], k) => {
+      const [px] = points[(k || points.length) - 1];
+      const cut = Math.abs(x) > 179.9 && Math.abs(px) > 179.9;
+      if (k === 0 || cut) coast.moveTo(x, y);
+      else coast.lineTo(x, y);
+    });
+  }
+  return { fill, coast };
 }
 
-// The shortest route as one line, or as two when it leaves the map over the Pacific or the Arctic.
+// Points along the great circle, with longitudes kept continuous so the line never jumps.
 function greatCircle(from, to, pieces = 120) {
   const toVector = ([latitude, longitude]) => {
     const [phi, lambda] = [latitude * RADIANS, longitude * RADIANS];
@@ -55,237 +53,288 @@ function greatCircle(from, to, pieces = 120) {
   };
   const [a, b] = [toVector(from), toVector(to)];
   const angle = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
-  const lines = [[]];
-  for (let k = 0; k <= pieces && angle > 0.01; k += 1) {
+  if (angle < 0.004) return [];
+  const points = [];
+  for (let k = 0; k <= pieces; k += 1) {
     const [s, t] = [Math.sin((1 - k / pieces) * angle), Math.sin((k / pieces) * angle)];
     const [x, y, z] = a.map((value, axis) => (value * s + b[axis] * t) / Math.sin(angle));
     const latitude = Math.atan2(z, Math.hypot(x, y)) / RADIANS;
-    const point = project([latitude, Math.atan2(y, x) / RADIANS]);
-    const previous = lines.at(-1).at(-1);
-    const offMap = latitude > 78;
-    if (previous && (offMap || Math.abs(point[0] - previous[0]) > WIDTH / 2)) {
-      lines.push([]);
-    }
-    if (!offMap) {
-      lines.at(-1).push(point);
-    }
+    let longitude = Math.atan2(y, x) / RADIANS;
+    const previous = points[points.length - 1];
+    if (previous) longitude += 360 * Math.round((previous[0] - longitude) / 360);
+    points.push([longitude, latitude]);
   }
-  return lines.filter((line) => line.length > 1);
+  return points;
 }
 
 export function createVisitorMap(container, lab) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
-  const land = document.createElement("canvas");
+  const layer = document.createElement("canvas");
+  const layerCtx = layer.getContext("2d");
   const css = getComputedStyle(container);
-  const color = Object.fromEntries(["land", "you", "lab"].map((name) => [name, css.getPropertyValue(`--map-${name}`).trim()]));
-  const bits = Uint8Array.from(atob(LAND), (character) => character.charCodeAt(0));
+  const color = Object.fromEntries(
+    ["ocean", "land", "coast", "grid", "you", "lab"].map((name) => [name, css.getPropertyValue(`--map-${name}`).trim()])
+  );
+  const font = css.fontFamily;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let view = { width: 0, height: 0, scale: 1, dpr: 1 };
-  let visitor = null;
-  let route = [];
-  let glow = []; // how visible the travelling light is at each point of the route
-  let start = 0;
-  let waiting = false;
+  const paths = landPaths();
+
+  let size = { width: 0, height: 0, dpr: 1 };
+  let view = { lon: lab[1], y: (TOP + BOTTOM) / 2, zoom: 1 };
+  let move = null; // { from, to, start }
+  let visitor = null; // { place, name }
+  let route = []; // [[lon, lat], ...]
+  let routeStart = Infinity;
+  let pending = false;
   let onScreen = false;
   let frame = 0;
+  let layerView = "";
 
-  function paintLand() {
+  const minZoom = () => Math.max(1, (360 * size.height) / (size.width * (TOP - BOTTOM)));
+  const scale = (v = view) => (v.zoom * size.width) / 360;
+  const clampY = (v) => {
+    const half = size.height / 2 / scale(v);
+    return { ...v, y: Math.min(TOP - half, Math.max(BOTTOM + half, v.y)) };
+  };
+  const toScreen = ([lon, lat], v = view) => {
+    const k = scale(v);
+    const x = lon - v.lon - 360 * Math.round((lon - v.lon) / 360);
+    return [x * k + size.width / 2, (v.y - millerY(lat)) * k + size.height / 2];
+  };
+
+  // The view that holds the reader, the lab and the route between them.
+  function fit(points) {
+    const center = (Math.min(...points.map((p) => p[0])) + Math.max(...points.map((p) => p[0]))) / 2;
+    const xs = points.map(([lon]) => lon - center);
+    const ys = points.filter(([, lat]) => lat < NORTH).map(([, lat]) => millerY(lat));
+    const spanX = Math.max(...xs) - Math.min(...xs) + 70;
+    const spanY = Math.max(...ys) - Math.min(...ys) + 34;
+    const zoom = Math.min(MAX_ZOOM, Math.max(minZoom(), Math.min(360 / spanX, (360 * size.height) / (size.width * spanY))));
+    return clampY({ lon: center, y: (Math.max(...ys) + Math.min(...ys)) / 2, zoom });
+  }
+
+  function resize() {
     const width = container.clientWidth;
-    const scale = width / VIEW_WIDTH;
-    const height = VIEW_HEIGHT * scale;
+    const height = container.clientHeight;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    view = { width, height, scale, dpr };
-    [canvas, land].forEach((target) => {
+    size = { width, height, dpr };
+    [canvas, layer].forEach((target) => {
       target.width = Math.round(width * dpr);
       target.height = Math.round(height * dpr);
     });
-    canvas.style.height = `${height}px`;
-
-    const g = land.getContext("2d");
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = color.land;
-    const radius = Math.max(0.7, STEP * scale * 0.25);
-    // Four shades, fixed per dot, give the land a fine grain.
-    [0.09, 0.13, 0.17, 0.22].forEach((alpha, shade) => {
-      g.globalAlpha = alpha;
-      g.beginPath();
-      for (let cell = 0; cell < COLS * ROWS; cell += 1) {
-        if (!(bits[cell >> 3] & (128 >> (cell & 7))) || ((Math.imul(cell + 7, 2654435761) >>> 13) & 3) !== shade) {
-          continue;
-        }
-        const row = Math.floor(cell / COLS);
-        const x = (((cell % COLS) + (row % 2 ? 0.75 : 0.25)) * STEP - SIDE) * scale;
-        const y = ((row + 0.5) * ROW_STEP + HEADROOM) * scale;
-        g.moveTo(x + radius, y);
-        g.arc(x, y, radius, 0, Math.PI * 2);
-      }
-      g.fill();
-    });
+    if (visitor && !move) view = fit(visitor.points);
+    else view = clampY({ ...view, zoom: Math.max(view.zoom, minZoom()) });
+    layerView = "";
+    draw();
   }
 
-  const toPixels = (place) => project(place).map((value) => value * view.scale);
+  function paintLayer() {
+    const key = `${view.lon.toFixed(3)} ${view.y.toFixed(3)} ${view.zoom.toFixed(4)} ${size.width}x${size.height}`;
+    if (key === layerView) return;
+    layerView = key;
+    const { width, height, dpr } = size;
+    const k = scale();
+    const g = layerCtx;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = color.ocean;
+    g.fillRect(0, 0, width, height);
 
-  function marker([x, y], fill, size, now, phase) {
+    // A graticule every 30 degrees.
+    g.strokeStyle = color.grid;
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let lon = Math.ceil((view.lon - 200) / 30) * 30; lon <= view.lon + 200; lon += 30) {
+      const [x] = toScreen([lon, 0]);
+      g.moveTo(Math.round(x) + 0.5, 0);
+      g.lineTo(Math.round(x) + 0.5, height);
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      const [, y] = toScreen([view.lon, lat]);
+      g.moveTo(0, Math.round(y) + 0.5);
+      g.lineTo(width, Math.round(y) + 0.5);
+    }
+    g.stroke();
+
+    // Land, drawn three times so that the world wraps around at the edges.
+    for (const shift of [-360, 0, 360]) {
+      g.setTransform(k * dpr, 0, 0, -k * dpr, (width / 2 + (shift - view.lon) * k) * dpr, (height / 2 + view.y * k) * dpr);
+      g.fillStyle = color.land;
+      g.fill(paths.fill);
+      g.strokeStyle = color.coast;
+      g.lineWidth = 0.9 / k;
+      g.stroke(paths.coast);
+    }
+  }
+
+  function marker([x, y], fill, dot, now, phase) {
     ctx.save();
     ctx.fillStyle = fill;
     ctx.shadowColor = fill;
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 14;
     ctx.beginPath();
-    ctx.arc(x, y, 4.5 * size, 0, Math.PI * 2);
+    ctx.arc(x, y, 4.5 * dot, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     ctx.strokeStyle = fill;
     ctx.lineWidth = 1.2;
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = 0.55;
     ctx.beginPath();
-    ctx.arc(x, y, 9.5 * size, 0, Math.PI * 2);
+    ctx.arc(x, y, 9.5 * dot, 0, Math.PI * 2);
     ctx.stroke();
     if (!still) {
       const t = ((now / 1000 + phase) % 2.6) / 2.6;
       ctx.globalAlpha = 0.45 * (1 - t);
       ctx.beginPath();
-      ctx.arc(x, y, (9.5 + 20 * t) * size, 0, Math.PI * 2);
+      ctx.arc(x, y, (9.5 + 18 * t) * dot, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
 
-  function drawRoute(now) {
-    const grown = still ? 1 : Math.min(1, Math.max(0, (now - start) / 1600));
-    let left = Math.ceil(glow.length * grown);
-    route.forEach((line, index) => {
-      const points = line.slice(0, Math.max(0, left)).map((point) => point.map((value) => value * view.scale));
-      left -= line.length;
-      if (points.length < 2) {
-        return;
-      }
-      const [first, last] = [line[0], line[line.length - 1]].map((point) => point.map((value) => value * view.scale));
-      const paint = ctx.createLinearGradient(...first, ...last);
-      if (route.length === 1) {
-        paint.addColorStop(0, color.you);
-        paint.addColorStop(1, color.lab);
-      } else if (index === 0) {
-        // A route over the Pacific or the Arctic fades out at one edge and returns at the other.
-        paint.addColorStop(0, color.you);
-        paint.addColorStop(0.7, color.you);
-        paint.addColorStop(1, `${color.you}00`);
-      } else {
-        paint.addColorStop(0, `${color.lab}00`);
-        paint.addColorStop(0.3, color.lab);
-        paint.addColorStop(1, color.lab);
-      }
-      ctx.strokeStyle = paint;
-      ctx.lineWidth = 1.4;
-      ctx.globalAlpha = 0.8;
-      ctx.beginPath();
-      points.forEach(([x, y]) => ctx.lineTo(x, y));
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    });
+  function label(text, [x, y], side, fill) {
+    ctx.font = `600 ${size.width < 600 ? 12 : 13}px ${font}`;
+    const width = ctx.measureText(text).width;
+    let left = side === "right" ? x + 14 : x - 14 - width;
+    if (left + width > size.width - 8) left = x - 14 - width;
+    if (left < 8) left = x + 14;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = color.ocean;
+    ctx.fillStyle = fill;
+    ctx.textBaseline = "middle";
+    ctx.strokeText(text, left, y);
+    ctx.fillText(text, left, y);
+  }
 
-    // Once the line is drawn, a light runs from the reader to the lab every few seconds.
-    if (still || grown < 1) {
-      return;
-    }
-    const travel = ((now - start - 1600) % 4200) / 2800;
-    if (travel > 1) {
-      return;
-    }
-    const flat = route.flat();
-    const head = travel * (flat.length - 1);
+  function drawRoute(now) {
+    const grown = still ? 1 : Math.min(1, Math.max(0, (now - routeStart) / 1500));
+    const shown = route.slice(0, Math.ceil(route.length * grown)).map((point) => toScreen(point));
+    if (shown.length < 2) return;
+    const [first, last] = [toScreen(route[0]), toScreen(route[route.length - 1])];
+    const paint = ctx.createLinearGradient(...first, ...last);
+    paint.addColorStop(0, color.you);
+    paint.addColorStop(1, color.lab);
+    ctx.strokeStyle = paint;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    shown.forEach(([x, y], k) => {
+      const offMap = route[k][1] > NORTH;
+      if (k === 0 || offMap || route[k - 1][1] > NORTH) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // A light runs from the reader to the lab every few seconds.
+    if (still || grown < 1) return;
+    const travel = ((now - routeStart - 1500) % 4200) / 2800;
+    if (travel > 1) return;
+    const head = Math.floor(travel * (route.length - 1));
     ctx.save();
-    ctx.fillStyle = "#ffffff";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#ffffff";
     ctx.shadowColor = color.lab;
-    ctx.shadowBlur = 10;
-    for (let k = 0; k < 16; k += 1) {
-      const n = Math.floor(head) - k;
-      if (n < 0 || (k > 0 && Math.abs(flat[n + 1][0] - flat[n][0]) > WIDTH / 2)) {
-        break;
-      }
-      const [x, y] = flat[n].map((value) => value * view.scale);
-      ctx.globalAlpha = glow[n] * (1 - k / 16) * 0.9;
+    ctx.shadowBlur = 8;
+    // A short comet tail that fades towards the reader.
+    for (let k = 0; k < 18 && head - k > 0; k += 1) {
+      if (route[head - k][1] > NORTH) break;
+      ctx.globalAlpha = (1 - k / 18) ** 1.6;
+      ctx.lineWidth = 2.6 - k * 0.1;
       ctx.beginPath();
-      ctx.arc(x, y, Math.max(0.6, 2.2 - k * 0.1), 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(...toScreen(route[head - k]));
+      ctx.lineTo(...toScreen(route[head - k - 1]));
+      ctx.stroke();
     }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(...toScreen(route[head]), 2.4, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
   function draw(now = performance.now()) {
-    const { dpr, width } = view;
+    if (!size.width) return;
+    if (move) {
+      const t = Math.min(1, (now - move.start) / 1500);
+      const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      const { from, to } = move;
+      const turn = to.lon - from.lon - 360 * Math.round((to.lon - from.lon) / 360);
+      view = clampY({
+        lon: from.lon + turn * e,
+        y: from.y + (to.y - from.y) * e,
+        zoom: from.zoom * (to.zoom / from.zoom) ** e
+      });
+      if (t >= 1) {
+        view = to;
+        move = null;
+        routeStart = now;
+      }
+    }
+    paintLayer();
+    const { width, dpr } = size;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(land, 0, 0);
+    ctx.drawImage(layer, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const size = width < 600 ? 0.75 : 1;
-    const labSpot = toPixels(lab);
-    const visitorSpot = visitor && toPixels(visitor);
-    if (visitorSpot && Math.hypot(visitorSpot[0] - labSpot[0], visitorSpot[1] - labSpot[1]) < 22 * size) {
-      // A reader close to the lab shares its spot.
-      marker(labSpot, color.lab, size, now, 0);
+    const dot = width < 600 ? 0.8 : 1;
+    const labSpot = toScreen([lab[1], lab[0]]);
+    const youSpot = visitor && !move && !pending ? toScreen([visitor.place[1], visitor.place[0]]) : null;
+    if (youSpot && Math.hypot(youSpot[0] - labSpot[0], youSpot[1] - labSpot[1]) < 20) {
+      // A reader in or near Hefei shares the lab's spot: one dot with both rings.
+      marker(labSpot, color.lab, dot, now, 0);
       ctx.strokeStyle = color.you;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(...labSpot, 15 * size, 0, Math.PI * 2);
+      ctx.arc(...labSpot, 15 * dot, 0, Math.PI * 2);
       ctx.stroke();
+      label(visitor.name && visitor.name !== LAB_NAME ? `${visitor.name} · ${LAB_NAME}` : LAB_NAME, labSpot, "right", "#ffffff");
       return;
     }
-    if (route.length && !waiting) {
-      drawRoute(now);
-    }
-    marker(labSpot, color.lab, size, now, 0);
-    if (visitorSpot && !waiting) {
-      marker(visitorSpot, color.you, size, now, 1.3);
+    if (youSpot && route.length) drawRoute(now);
+    marker(labSpot, color.lab, dot, now, 0);
+    const youLeft = youSpot && youSpot[0] < labSpot[0];
+    label(LAB_NAME, labSpot, youLeft ? "right" : "left", "#ffffff");
+    if (youSpot) {
+      marker(youSpot, color.you, dot, now, 1.3);
+      if (visitor.name) label(visitor.name, youSpot, youLeft ? "left" : "right", "#ffffff");
     }
   }
 
   function tick(now) {
     frame = 0;
-    if (waiting) {
-      waiting = false;
-      start = now;
+    if (pending) {
+      pending = false;
+      if (still) {
+        view = fit(visitor.points);
+        routeStart = -Infinity;
+      } else {
+        move = { from: view, to: fit(visitor.points), start: now };
+      }
     }
     draw(now);
-    if (onScreen && !still) {
-      frame = requestAnimationFrame(tick);
-    }
+    if (onScreen && !still) frame = requestAnimationFrame(tick);
   }
 
   function wake() {
-    if (!frame && onScreen) {
-      frame = requestAnimationFrame(tick);
-    }
+    if (!frame && onScreen) frame = requestAnimationFrame(tick);
   }
 
   container.append(canvas);
-  paintLand();
-  draw();
-  new ResizeObserver(() => {
-    paintLand();
-    draw();
-  }).observe(container);
+  resize();
+  new ResizeObserver(resize).observe(container);
   new IntersectionObserver((entries) => {
     onScreen = entries[entries.length - 1].isIntersecting;
     wake();
   }, { threshold: 0.25 }).observe(container);
 
   return {
-    showVisitor(place) {
-      visitor = place;
+    showVisitor(place, name = "") {
       route = greatCircle(place, lab);
-      glow = route.flatMap((line, index) => line.map((_, k) => {
-        const t = k / Math.max(1, line.length - 1);
-        if (route.length === 1) {
-          return 1;
-        }
-        return index === 0 ? Math.min(1, (1 - t) / 0.3) : Math.min(1, t / 0.3);
-      }));
-      waiting = !still;
-      if (still) {
-        draw();
-      }
+      // The route starts at the reader and ends at the lab, with continuous longitudes.
+      const points = route.length ? route : [[place[1], place[0]], [lab[1], lab[0]]];
+      visitor = { place, name, points };
+      pending = true;
       wake();
     }
   };

@@ -1470,16 +1470,24 @@ select {
 }
 
 .visitor-map {
-  --map-land: #ffffff;
+  --map-ocean: #08121a;
+  --map-land: #223140;
+  --map-coast: #4b6072;
+  --map-grid: rgba(255, 255, 255, 0.05);
   --map-you: #ec9a5e;
   --map-lab: #4cb4e2;
   aspect-ratio: 2.1423;
-  margin-top: 40px;
+  overflow: hidden;
+  margin-top: 48px;
+  border-radius: 10px;
+  background: var(--map-ocean);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
 .visitor-map canvas {
   display: block;
   width: 100%;
+  height: 100%;
 }
 
 .visitor-notes {
@@ -1982,7 +1990,8 @@ select {
   }
 
   .visitor-map {
-    margin: 44px -20px 0;
+    aspect-ratio: 1.45;
+    margin-top: 40px;
   }
 
   .contact-grid {

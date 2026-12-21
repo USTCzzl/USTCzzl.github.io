@@ -9,7 +9,8 @@ It replaces the current AcademicPages template front page with a single-page res
 - `styles.css` - responsive layout and visual system
 - `script.js` - navigation, publication search/filter/year controls, BibTeX copy, private paper counts, and visitor statistics
 - `planner-demo.js` - the interactive planning demo in Research: a robot that replans around obstacles while it fetches a key, unlocks a door, and reaches a goal
-- `visitor-map.js` - the dotted world map in Visitors, drawn from an embedded land outline
+- `visitor-map.js` - the world map in Visitors: land and coastlines, the visitor and the lab with their names, and the route between them
+- `assets/data/world-land.js` - the land outline for that map: Natural Earth 1:50m land (public domain), simplified to about 0.08 degrees
 - `feed.xml` - RSS feed for research news
 - `assets/data/publications.json` - generated publication data
 - `assets/data/publications.bib` - generated BibTeX export
@@ -115,11 +116,11 @@ On `https://ustczzl.github.io/`, each page load makes one asynchronous request t
 
 The browser stores a one-year expiry for the new-visitor flag after a successful request. Clearing or disabling local storage, blocking the request or switching devices can affect the estimates. The separate browser view count continues to use `zzl-homepage-local-visits`. Local previews skip the public counter. If the service is unavailable, the site displays “Unavailable” and the local count and map work independently. The old Glitch badge has no history stored in this repository.
 
-The Visitors band names the visitor's estimated location and its distance from the lab, and draws both on a dotted world map.
+The Visitors band names the visitor's estimated location and its distance from the lab, and draws both on a map that pans and zooms to show the route.
 
 - Primary IP lookup: `https://ipwho.is/`
 - Fallback IP lookup: `https://ipapi.co/json/`
-- Map: `visitor-map.js` draws it without a map library or tile server. Its land outline derives from OpenStreetMap data, so keep the credit line in the section
+- Map: `visitor-map.js` draws it without a map library or tile server. It shows land and coastlines only. Country borders are left out on purpose, because maps published in China must show borders in the officially approved way
 
 The map and the IP lookup load only when the visitor scrolls near the `Visitors` section. The daily publication sync leaves this section intact.
 
