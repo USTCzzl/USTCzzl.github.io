@@ -9,7 +9,9 @@ It replaces the current AcademicPages template front page with a single-page res
 - `styles.css` - responsive layout and visual system
 - `script.js` - navigation, publication search/filter/year controls, BibTeX copy, private paper counts, and visitor statistics
 - `planner-demo.js` - the interactive planning demo in Research: a robot that replans around obstacles while it fetches a key, unlocks a door, and reaches a goal
-- `visitor-map.js` - the world map in Visitors: land and coastlines, the visitor and the lab with their names, and the route between them
+- `visitor-map.js` - the world map in Visitors: land and coastlines, a heat map of all recorded visits, the visitor and the lab with their names, and the route between them. Readers zoom with the buttons, Ctrl or ⌘ and the scroll wheel, a trackpad pinch or two fingers, and pan by dragging
+- `cloudflare/visit-counter/` - the Cloudflare Worker that counts visits by city for the heat map
+- `assets/data/visitor-places.json` - a daily copy of the recorded places, used when the counter cannot be reached
 - `assets/data/world-land.js` - the land outline for that map: Natural Earth 1:50m land (public domain), simplified to about 0.08 degrees
 - `feed.xml` - RSS feed for research news
 - `assets/data/publications.json` - generated publication data
@@ -123,6 +125,21 @@ The Visitors band names the visitor's estimated location and its distance from t
 - Map: `visitor-map.js` draws it without a map library or tile server. It shows land and coastlines only. Country borders are left out on purpose, because maps published in China must show borders in the officially approved way
 
 The map and the IP lookup load only when the visitor scrolls near the `Visitors` section. The daily publication sync leaves this section intact.
+
+## Visit map (Cloudflare Worker)
+
+The heat map needs somewhere to remember past visits, so a small Cloudflare Worker (`cloudflare/visit-counter/worker.js`) keeps one row per city in a D1 database: city, country code, a position rounded to 0.1 degree, and the number of visits. It never stores IP addresses. Cloudflare supplies the location, so no lookup service is involved. A browser counts at most once every six hours, and only page loads of `https://ustczzl.github.io/` count.
+
+Deploy once, from `cloudflare/visit-counter`:
+
+```bash
+npx wrangler login
+npx wrangler d1 create homepage-visits
+npx wrangler d1 execute homepage-visits --remote --file schema.sql
+npx wrangler deploy
+```
+
+Put the `database_id` printed by the second command into `wrangler.toml` before running the last two, then put the Worker address printed by `wrangler deploy` into `VISIT_COUNTER` in `script.js`. Until then the page shows only the current visitor. The daily sync copies the recorded places to `assets/data/visitor-places.json`, which the page uses when the counter cannot be reached.
 
 ## Data sources used for this draft
 

@@ -423,6 +423,68 @@ async function loadSiteTotals() {
 
 const LAB_LOCATION = [31.8206, 117.2272];
 
+// The Cloudflare Worker in cloudflare/visit-counter. It counts visits by city (never by IP) and
+// returns every recorded place for the heat map. Empty until the Worker is deployed.
+const VISIT_COUNTER = "";
+const VISIT_MARK = "zzl-homepage-visit-counted-until";
+
+// Country names as visitors in China expect them.
+function countryName(code = "", name = "") {
+  const named = { TW: "Taiwan, China", HK: "Hong Kong, China", MO: "Macao, China" }[code.toUpperCase()];
+  if (named) return named;
+  try {
+    return name || (code ? new Intl.DisplayNames(["en"], { type: "region" }).of(code.toUpperCase()) : "");
+  } catch {
+    return name;
+  }
+}
+
+// One request per page load, made at once so that every visit counts, not only the readers who
+// scroll down. A browser counts at most once every six hours.
+function contactCounter() {
+  if (!VISIT_COUNTER) {
+    return Promise.resolve(null);
+  }
+  let count = false;
+  try {
+    count = window.location.origin === "https://ustczzl.github.io" && !(Number(window.localStorage.getItem(VISIT_MARK)) > Date.now());
+  } catch {
+    // Without storage the visit is not counted, but the map still loads.
+  }
+  return fetchJson(`${VISIT_COUNTER}/visit`, {
+    method: "POST",
+    credentials: "omit",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ count })
+  }).then((reply) => {
+    if (count) {
+      try {
+        window.localStorage.setItem(VISIT_MARK, String(Date.now() + 6 * 3600 * 1000));
+      } catch {
+        // ignore
+      }
+    }
+    return reply;
+  }).catch(() => null);
+}
+
+const counterReply = contactCounter();
+
+// If the counter cannot be reached, the copy saved by the daily sync still shows past visits.
+async function recordedPlaces(reply) {
+  if (Array.isArray(reply?.places)) {
+    return reply;
+  }
+  if (!VISIT_COUNTER) {
+    return { places: [] };
+  }
+  try {
+    return await fetchJson("assets/data/visitor-places.json");
+  } catch {
+    return { places: [] };
+  }
+}
+
 function guessVisitorFromTimezone() {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
   const knownZones = {
@@ -472,7 +534,7 @@ async function loadVisitorInfo() {
       ip: primary.ip,
       city: primary.city,
       region: primary.region,
-      country: primary.country,
+      country: countryName(primary.country_code, primary.country),
       latitude: primary.latitude,
       longitude: primary.longitude
     };
@@ -483,7 +545,7 @@ async function loadVisitorInfo() {
         ip: fallback.ip,
         city: fallback.city,
         region: fallback.region,
-        country: fallback.country_name,
+        country: countryName(fallback.country_code, fallback.country_name),
         latitude: fallback.latitude,
         longitude: fallback.longitude
       };
@@ -525,6 +587,20 @@ function describeVisitor(place, where) {
   }
 }
 
+function describePlaces({ places = [], totals } = {}) {
+  const target = document.querySelector("[data-visitor-places]");
+  if (!target || !places.length) {
+    return;
+  }
+  const count = totals?.places || places.length;
+  const busiest = [...places].sort((a, b) => b.visits - a.visits);
+  const names = [...new Set(busiest.map((place) => place.city).filter(Boolean))].slice(0, 5);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+  target.textContent = `Readers from ${count.toLocaleString("en-US")} ${count === 1 ? "place" : "places"} so far` +
+    (list ? `, most often from ${list}.` : ".");
+  target.hidden = false;
+}
+
 async function updateVisitorPanel() {
   const container = document.querySelector("[data-visitor-map]");
   const drawing = import("./visitor-map.js")
@@ -534,16 +610,30 @@ async function updateVisitorPanel() {
       return null;
     });
 
-  const visitor = await loadVisitorInfo();
+  const reply = await counterReply;
+  const visitor = reply?.you
+    ? {
+        ip: reply.you.ip,
+        city: reply.you.city,
+        country: countryName(reply.you.country),
+        latitude: reply.you.lat,
+        longitude: reply.you.lon
+      }
+    : await loadVisitorInfo();
   const where = [Number(visitor.latitude), Number(visitor.longitude)];
-  describeVisitor([visitor.city, visitor.country].filter(Boolean).join(", "), where);
+  describeVisitor([visitor.city, visitor.country].filter((part, k, parts) => part && !(k && parts[0] && part.startsWith(parts[0]))).join(", "), where);
   const status = document.querySelector("[data-visitor-status]");
   if (status && visitor.ip) {
     status.replaceChildren("Estimated from your IP address, ", Object.assign(document.createElement("span"), { textContent: visitor.ip }), ".");
   }
+  const recorded = await recordedPlaces(reply);
+  describePlaces(recorded);
   const map = await drawing;
-  if (map && where.every(Number.isFinite)) {
-    map.showVisitor(where, visitor.city || visitor.country || "");
+  if (map) {
+    map.showPlaces(recorded.places || []);
+    if (where.every(Number.isFinite)) {
+      map.showVisitor(where, visitor.city || visitor.country || "");
+    }
   }
 }
 

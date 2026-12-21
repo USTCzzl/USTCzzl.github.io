@@ -1,6 +1,6 @@
-// A map of the world on a cylindrical (Miller) projection: land and coastlines, the reader and
-// the lab with their names, and the shortest route between them with a light running along it.
-// The view moves so that both places and the whole route are in sight.
+// A map of the world on a cylindrical (Miller) projection: land and coastlines, a heat map of all
+// recorded visits, the reader and the lab with their names, and the shortest route between them
+// with a light running along it. Readers can zoom and pan; until they do, the view follows the data.
 // Land outline: Natural Earth (public domain). No country borders are drawn.
 
 import LAND from "./assets/data/world-land.js";
@@ -8,7 +8,7 @@ import LAND from "./assets/data/world-land.js";
 const RADIANS = Math.PI / 180;
 const NORTH = 80; // latitudes shown
 const SOUTH = -58;
-const MAX_ZOOM = 4; // at most a quarter of the world across
+const MAX_ZOOM = 12; // readers can zoom in to about a province
 const LAB_NAME = "Hefei";
 
 // Miller projection, in degrees: x is longitude, y grows northwards.
@@ -19,6 +19,7 @@ const BOTTOM = millerY(SOUTH);
 function landPaths() {
   const fill = new Path2D();
   const coast = new Path2D();
+  let [west, east] = [Infinity, -Infinity];
   for (const ring of LAND.split(";")) {
     const values = ring.split(",").map(Number);
     let [lon, lat] = [0, 0];
@@ -32,7 +33,12 @@ function landPaths() {
     for (let k = 1; k < points.length; k += 1) {
       points[k][0] += 360 * Math.round((points[k - 1][0] - points[k][0]) / 360);
     }
-    points.forEach(([x, y], k) => (k ? fill.lineTo(x, y) : fill.moveTo(x, y)));
+    points.forEach(([x, y], k) => {
+      west = Math.min(west, x);
+      east = Math.max(east, x);
+      if (k) fill.lineTo(x, y);
+      else fill.moveTo(x, y);
+    });
     fill.closePath();
     // The data cuts Russia along the 180th meridian. The cut is not a coast, so it is not stroked.
     points.forEach(([x, y], k) => {
@@ -42,7 +48,7 @@ function landPaths() {
       else coast.lineTo(x, y);
     });
   }
-  return { fill, coast };
+  return { fill, coast, west, east };
 }
 
 // Points along the great circle, with longitudes kept continuous so the line never jumps.
@@ -72,6 +78,8 @@ export function createVisitorMap(container, lab) {
   const ctx = canvas.getContext("2d");
   const layer = document.createElement("canvas");
   const layerCtx = layer.getContext("2d");
+  const heat = document.createElement("canvas"); // a quarter of the resolution, then smoothed up
+  const heatCtx = heat.getContext("2d", { willReadFrequently: true });
   const css = getComputedStyle(container);
   const color = Object.fromEntries(
     ["ocean", "land", "coast", "grid", "you", "lab"].map((name) => [name, css.getPropertyValue(`--map-${name}`).trim()])
@@ -79,23 +87,28 @@ export function createVisitorMap(container, lab) {
   const font = css.fontFamily;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const paths = landPaths();
+  const ramp = heatRamp();
 
   let size = { width: 0, height: 0, dpr: 1 };
   let view = { lon: lab[1], y: (TOP + BOTTOM) / 2, zoom: 1 };
-  let move = null; // { from, to, start }
-  let visitor = null; // { place, name }
+  let move = null; // { from, to, start, duration }
+  let auto = true; // the view follows the data until the reader moves the map
+  let visitor = null; // { place, name, points }
   let route = []; // [[lon, lat], ...]
+  let places = []; // all recorded visits: [{ lat, lon, visits }]
   let routeStart = Infinity;
   let pending = false;
   let onScreen = false;
   let frame = 0;
-  let layerView = "";
+  let layerKey = "";
+  let heatKey = "";
 
   const minZoom = () => Math.max(1, (360 * size.height) / (size.width * (TOP - BOTTOM)));
   const scale = (v = view) => (v.zoom * size.width) / 360;
   const clampY = (v) => {
     const half = size.height / 2 / scale(v);
-    return { ...v, y: Math.min(TOP - half, Math.max(BOTTOM + half, v.y)) };
+    const lon = ((((v.lon + 180) % 360) + 360) % 360) - 180;
+    return { ...v, lon, y: Math.min(TOP - half, Math.max(BOTTOM + half, v.y)) };
   };
   const toScreen = ([lon, lat], v = view) => {
     const k = scale(v);
@@ -110,8 +123,61 @@ export function createVisitorMap(container, lab) {
     const ys = points.filter(([, lat]) => lat < NORTH).map(([, lat]) => millerY(lat));
     const spanX = Math.max(...xs) - Math.min(...xs) + 70;
     const spanY = Math.max(...ys) - Math.min(...ys) + 34;
-    const zoom = Math.min(MAX_ZOOM, Math.max(minZoom(), Math.min(360 / spanX, (360 * size.height) / (size.width * spanY))));
+    const zoom = Math.min(4, Math.max(minZoom(), Math.min(360 / spanX, (360 * size.height) / (size.width * spanY))));
     return clampY({ lon: center, y: (Math.max(...ys) + Math.min(...ys)) / 2, zoom });
+  }
+
+  // With many visits the map zooms out as far as it can. Where the whole world fits, the widest
+  // empty ocean becomes the seam; on a narrow screen the view turns to where most readers are.
+  function autoView() {
+    if (places.length > 1) {
+      const zoom = minZoom();
+      const span = 360 / zoom;
+      const weighted = [
+        ...places.map((p) => [p.lon, Math.log1p(p.visits)]),
+        [lab[1], 8],
+        ...(visitor ? [[visitor.place[1], 4]] : [])
+      ];
+      let lon;
+      if (span >= 359) {
+        const lons = weighted.map(([x]) => ((((x + 180) % 360) + 360) % 360) - 180).sort((a, b) => a - b);
+        let seam = lons[0] + 360;
+        let widest = seam - lons[lons.length - 1];
+        lons.forEach((x, k) => {
+          if (k && x - lons[k - 1] > widest) {
+            widest = x - lons[k - 1];
+            seam = x;
+          }
+        });
+        lon = seam - widest / 2 + 180;
+      } else {
+        let best = -1;
+        for (let center = -180; center < 180; center += 5) {
+          const score = weighted.reduce((sum, [x, weight]) => {
+            const offset = Math.abs(x - center - 360 * Math.round((x - center) / 360));
+            return sum + (offset < span / 2 - 30 ? weight : 0);
+          }, 0);
+          if (score > best) {
+            best = score;
+            lon = center;
+          }
+        }
+      }
+      return clampY({ lon, y: (TOP + BOTTOM) / 2, zoom });
+    }
+    if (visitor) return fit(visitor.points);
+    return clampY({ lon: lab[1], y: (TOP + BOTTOM) / 2, zoom: minZoom() });
+  }
+
+  function goTo(target, duration = 1500) {
+    if (still || !onScreen) {
+      view = target;
+      routeStart = performance.now();
+      draw();
+      return;
+    }
+    move = { from: view, to: target, start: performance.now(), duration };
+    wake();
   }
 
   function resize() {
@@ -123,16 +189,19 @@ export function createVisitorMap(container, lab) {
       target.width = Math.round(width * dpr);
       target.height = Math.round(height * dpr);
     });
-    if (visitor && !move) view = fit(visitor.points);
-    else view = clampY({ ...view, zoom: Math.max(view.zoom, minZoom()) });
-    layerView = "";
+    heat.width = Math.ceil(width / 4);
+    heat.height = Math.ceil(height / 4);
+    view = auto && !pending ? autoView() : clampY({ ...view, zoom: Math.max(view.zoom, minZoom()) });
+    layerKey = heatKey = "";
     draw();
   }
 
+  const viewKey = () => `${view.lon.toFixed(4)} ${view.y.toFixed(4)} ${view.zoom.toFixed(5)} ${size.width}x${size.height}`;
+
   function paintLayer() {
-    const key = `${view.lon.toFixed(3)} ${view.y.toFixed(3)} ${view.zoom.toFixed(4)} ${size.width}x${size.height}`;
-    if (key === layerView) return;
-    layerView = key;
+    const key = viewKey();
+    if (key === layerKey) return;
+    layerKey = key;
     const { width, height, dpr } = size;
     const k = scale();
     const g = layerCtx;
@@ -156,8 +225,10 @@ export function createVisitorMap(container, lab) {
     }
     g.stroke();
 
-    // Land, drawn three times so that the world wraps around at the edges.
-    for (const shift of [-360, 0, 360]) {
+    // Land, drawn again one world to either side where the map wraps around.
+    const half = width / 2 / k;
+    for (const shift of [-720, -360, 0, 360, 720]) {
+      if (shift + paths.east < view.lon - half || shift + paths.west > view.lon + half) continue;
       g.setTransform(k * dpr, 0, 0, -k * dpr, (width / 2 + (shift - view.lon) * k) * dpr, (height / 2 + view.y * k) * dpr);
       g.fillStyle = color.land;
       g.fill(paths.fill);
@@ -165,6 +236,43 @@ export function createVisitorMap(container, lab) {
       g.lineWidth = 0.9 / k;
       g.stroke(paths.coast);
     }
+  }
+
+  // Every recorded place adds a soft spot; where spots overlap the map glows brighter.
+  function paintHeat() {
+    const key = `${viewKey()} ${places.length}`;
+    if (key === heatKey) return;
+    heatKey = key;
+    const w = heat.width;
+    const h = heat.height;
+    heatCtx.setTransform(1, 0, 0, 1, 0, 0);
+    heatCtx.globalCompositeOperation = "source-over";
+    heatCtx.clearRect(0, 0, w, h);
+    if (!places.length) return;
+    heatCtx.globalCompositeOperation = "lighter";
+    const most = Math.log1p(Math.max(...places.map((p) => p.visits)));
+    const radius = Math.min(16, 4.5 * Math.min(1, Math.sqrt(size.width / 1000)) + 2 * Math.log2(view.zoom / minZoom()));
+    for (const place of places) {
+      const [sx, sy] = toScreen([place.lon, place.lat]);
+      const [x, y] = [sx / 4, sy / 4];
+      if (x < -radius || y < -radius || x > w + radius || y > h + radius) continue;
+      const weight = 0.25 + 0.55 * (Math.log1p(place.visits) / most);
+      const spot = heatCtx.createRadialGradient(x, y, 0, x, y, radius);
+      spot.addColorStop(0, `rgba(255, 255, 255, ${weight})`);
+      spot.addColorStop(1, "rgba(255, 255, 255, 0)");
+      heatCtx.fillStyle = spot;
+      heatCtx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+    const image = heatCtx.getImageData(0, 0, w, h);
+    const data = image.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const n = data[i + 3] * 4;
+      data[i] = ramp[n];
+      data[i + 1] = ramp[n + 1];
+      data[i + 2] = ramp[n + 2];
+      data[i + 3] = ramp[n + 3];
+    }
+    heatCtx.putImageData(image, 0, 0);
   }
 
   function marker([x, y], fill, dot, now, phase) {
@@ -196,7 +304,8 @@ export function createVisitorMap(container, lab) {
     ctx.font = `600 ${size.width < 600 ? 12 : 13}px ${font}`;
     const width = ctx.measureText(text).width;
     let left = side === "right" ? x + 14 : x - 14 - width;
-    if (left + width > size.width - 8) left = x - 14 - width;
+    const right = size.width - (y < 150 ? 64 : 8); // keep clear of the zoom buttons
+    if (left + width > right) left = x - 14 - width;
     if (left < 8) left = x + 14;
     ctx.lineJoin = "round";
     ctx.lineWidth = 4;
@@ -207,22 +316,37 @@ export function createVisitorMap(container, lab) {
     ctx.fillText(text, left, y);
   }
 
+  // Screen points of the route, split where it leaves one edge of the view and enters the other.
+  function routePieces(points) {
+    const pieces = [[]];
+    points.forEach((point, k) => {
+      const [x, y] = toScreen(point);
+      const last = pieces[pieces.length - 1];
+      const previous = last[last.length - 1];
+      if (point[1] > NORTH || (previous && Math.abs(x - previous[0]) > size.width / 2)) {
+        if (last.length) pieces.push([]);
+        if (point[1] > NORTH) return;
+      }
+      pieces[pieces.length - 1].push([x, y, k]);
+    });
+    return pieces.filter((piece) => piece.length > 1);
+  }
+
   function drawRoute(now) {
     const grown = still ? 1 : Math.min(1, Math.max(0, (now - routeStart) / 1500));
-    const shown = route.slice(0, Math.ceil(route.length * grown)).map((point) => toScreen(point));
-    if (shown.length < 2) return;
+    const shown = route.slice(0, Math.ceil(route.length * grown));
     const [first, last] = [toScreen(route[0]), toScreen(route[route.length - 1])];
-    const paint = ctx.createLinearGradient(...first, ...last);
-    paint.addColorStop(0, color.you);
-    paint.addColorStop(1, color.lab);
-    ctx.strokeStyle = paint;
+    const paint = Math.hypot(last[0] - first[0], last[1] - first[1]) < size.width / 2
+      ? ctx.createLinearGradient(...first, ...last)
+      : null;
+    paint?.addColorStop(0, color.you);
+    paint?.addColorStop(1, color.lab);
+    ctx.strokeStyle = paint || color.lab;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    shown.forEach(([x, y], k) => {
-      const offMap = route[k][1] > NORTH;
-      if (k === 0 || offMap || route[k - 1][1] > NORTH) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
+    for (const piece of routePieces(shown)) {
+      piece.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    }
     ctx.stroke();
 
     // A light runs from the reader to the lab every few seconds.
@@ -230,33 +354,36 @@ export function createVisitorMap(container, lab) {
     const travel = ((now - routeStart - 1500) % 4200) / 2800;
     if (travel > 1) return;
     const head = Math.floor(travel * (route.length - 1));
+    const tail = routePieces(route.slice(Math.max(0, head - 18), head + 1)).pop() || [];
     ctx.save();
     ctx.lineCap = "round";
     ctx.strokeStyle = "#ffffff";
     ctx.shadowColor = color.lab;
     ctx.shadowBlur = 8;
-    // A short comet tail that fades towards the reader.
-    for (let k = 0; k < 18 && head - k > 0; k += 1) {
-      if (route[head - k][1] > NORTH) break;
-      ctx.globalAlpha = (1 - k / 18) ** 1.6;
-      ctx.lineWidth = 2.6 - k * 0.1;
+    for (let k = tail.length - 1; k > 0; k -= 1) {
+      const age = tail.length - 1 - k;
+      ctx.globalAlpha = (1 - age / 18) ** 1.6;
+      ctx.lineWidth = 2.6 - age * 0.1;
       ctx.beginPath();
-      ctx.moveTo(...toScreen(route[head - k]));
-      ctx.lineTo(...toScreen(route[head - k - 1]));
+      ctx.moveTo(tail[k][0], tail[k][1]);
+      ctx.lineTo(tail[k - 1][0], tail[k - 1][1]);
       ctx.stroke();
     }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(...toScreen(route[head]), 2.4, 0, Math.PI * 2);
-    ctx.fill();
+    const end = tail[tail.length - 1];
+    if (end && end[2] === head) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(end[0], end[1], 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
   function draw(now = performance.now()) {
     if (!size.width) return;
     if (move) {
-      const t = Math.min(1, (now - move.start) / 1500);
+      const t = Math.min(1, (now - move.start) / move.duration);
       const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
       const { from, to } = move;
       const turn = to.lon - from.lon - 360 * Math.round((to.lon - from.lon) / 360);
@@ -268,18 +395,34 @@ export function createVisitorMap(container, lab) {
       if (t >= 1) {
         view = to;
         move = null;
-        routeStart = now;
+        if (routeStart === Infinity) routeStart = now;
       }
     }
     paintLayer();
+    paintHeat();
     const { width, dpr } = size;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(layer, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (places.length) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(heat, 0, 0, heat.width * 4, heat.height * 4);
+      // Each place also gets a small point of light.
+      ctx.fillStyle = "rgba(255, 236, 214, 0.9)";
+      ctx.beginPath();
+      for (const place of places) {
+        const [x, y] = toScreen([place.lon, place.lat]);
+        if (x < -4 || y < -4 || x > width + 4 || y > size.height + 4) continue;
+        ctx.moveTo(x + 1.3, y);
+        ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
 
     const dot = width < 600 ? 0.8 : 1;
     const labSpot = toScreen([lab[1], lab[0]]);
-    const youSpot = visitor && !move && !pending ? toScreen([visitor.place[1], visitor.place[0]]) : null;
+    const ready = visitor && !pending && routeStart !== Infinity;
+    const youSpot = ready ? toScreen([visitor.place[1], visitor.place[0]]) : null;
     if (youSpot && Math.hypot(youSpot[0] - labSpot[0], youSpot[1] - labSpot[1]) < 20) {
       // A reader in or near Hefei shares the lab's spot: one dot with both rings.
       marker(labSpot, color.lab, dot, now, 0);
@@ -303,24 +446,132 @@ export function createVisitorMap(container, lab) {
 
   function tick(now) {
     frame = 0;
-    if (pending) {
+    if (pending && onScreen) {
       pending = false;
-      if (still) {
-        view = fit(visitor.points);
-        routeStart = -Infinity;
-      } else {
-        move = { from: view, to: fit(visitor.points), start: now };
-      }
+      if (auto) goTo(autoView());
+      else routeStart = now;
     }
     draw(now);
-    if (onScreen && !still) frame = requestAnimationFrame(tick);
+    if (onScreen && (!still || move)) frame = requestAnimationFrame(tick);
   }
 
   function wake() {
     if (!frame && onScreen) frame = requestAnimationFrame(tick);
   }
 
-  container.append(canvas);
+  // --- zoom and pan -------------------------------------------------------
+
+  function takeOver() {
+    auto = false;
+    move = null;
+    pending = false;
+    if (routeStart === Infinity) routeStart = performance.now();
+  }
+
+  function zoomAt(px, py, factor, duration = 0) {
+    const k = scale();
+    const geoX = view.lon + (px - size.width / 2) / k;
+    const geoY = view.y - (py - size.height / 2) / k;
+    const zoom = Math.min(MAX_ZOOM, Math.max(minZoom(), view.zoom * factor));
+    const next = zoom * size.width / 360;
+    const target = clampY({ lon: geoX - (px - size.width / 2) / next, y: geoY + (py - size.height / 2) / next, zoom });
+    if (duration) {
+      goTo(target, duration);
+    } else {
+      view = target;
+      draw();
+    }
+  }
+
+  const controls = document.createElement("div");
+  controls.className = "map-controls";
+  const button = (text, name, action) => {
+    const element = Object.assign(document.createElement("button"), { type: "button", textContent: text });
+    if (!text) {
+      // Four corners pointing outwards: back to the whole picture.
+      element.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
+    }
+    element.setAttribute("aria-label", name);
+    element.title = name;
+    element.addEventListener("click", action);
+    controls.append(element);
+  };
+  button("+", "Zoom in", () => {
+    takeOver();
+    zoomAt(size.width / 2, size.height / 2, 2, 350);
+  });
+  button("−", "Zoom out", () => {
+    takeOver();
+    zoomAt(size.width / 2, size.height / 2, 0.5, 350);
+  });
+  button("", "Show everything", () => {
+    auto = true;
+    goTo(autoView(), 700);
+  });
+
+  const hint = document.createElement("p");
+  hint.className = "map-hint";
+  hint.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "Hold ⌘ and scroll to zoom" : "Hold Ctrl and scroll to zoom";
+  let hintTimer = 0;
+
+  // A plain scroll keeps scrolling the page; with Ctrl or ⌘ (or a trackpad pinch) it zooms.
+  canvas.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey && !event.metaKey) {
+      hint.classList.add("is-shown");
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => hint.classList.remove("is-shown"), 1300);
+      return;
+    }
+    event.preventDefault();
+    takeOver();
+    const box = canvas.getBoundingClientRect();
+    zoomAt(event.clientX - box.left, event.clientY - box.top, Math.exp(-event.deltaY * 0.0022));
+  }, { passive: false });
+
+  canvas.addEventListener("dblclick", (event) => {
+    takeOver();
+    const box = canvas.getBoundingClientRect();
+    zoomAt(event.clientX - box.left, event.clientY - box.top, event.shiftKey ? 0.5 : 2, 350);
+  });
+
+  // Drag with one pointer to pan, pinch with two to zoom.
+  const pointers = new Map();
+  const local = (event) => {
+    const box = canvas.getBoundingClientRect();
+    return [event.clientX - box.left, event.clientY - box.top];
+  };
+  canvas.addEventListener("pointerdown", (event) => {
+    canvas.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, local(event));
+    canvas.classList.add("is-dragging");
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    const before = [...pointers.values()];
+    pointers.set(event.pointerId, local(event));
+    const after = [...pointers.values()];
+    takeOver();
+    const k = scale();
+    if (after.length === 1) {
+      const [[x0, y0], [x1, y1]] = [before[0], after[0]];
+      view = clampY({ ...view, lon: view.lon - (x1 - x0) / k, y: view.y + (y1 - y0) / k });
+    } else if (after.length === 2) {
+      const middle = (points) => [(points[0][0] + points[1][0]) / 2, (points[0][1] + points[1][1]) / 2];
+      const spread = (points) => Math.hypot(points[0][0] - points[1][0], points[0][1] - points[1][1]) || 1;
+      const [m0, m1] = [middle(before), middle(after)];
+      view = clampY({ ...view, lon: view.lon - (m1[0] - m0[0]) / k, y: view.y + (m1[1] - m0[1]) / k });
+      zoomAt(m1[0], m1[1], spread(after) / spread(before));
+    }
+    draw();
+  });
+  const release = (event) => {
+    pointers.delete(event.pointerId);
+    if (!pointers.size) canvas.classList.remove("is-dragging");
+  };
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+
+  container.append(canvas, controls, hint);
   resize();
   new ResizeObserver(resize).observe(container);
   new IntersectionObserver((entries) => {
@@ -334,8 +585,34 @@ export function createVisitorMap(container, lab) {
       // The route starts at the reader and ends at the lab, with continuous longitudes.
       const points = route.length ? route : [[place[1], place[0]], [lab[1], lab[0]]];
       visitor = { place, name, points };
+      routeStart = Infinity;
+      pending = true;
+      wake();
+    },
+    showPlaces(list) {
+      places = list
+        .map((p) => ({ lat: Number(p.lat), lon: Number(p.lon), visits: Math.max(1, Number(p.visits) || 1) }))
+        .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+      heatKey = "";
       pending = true;
       wake();
     }
   };
+}
+
+// The colours of the glow, from faint to brightest, as 256 RGBA entries.
+function heatRamp() {
+  const strip = document.createElement("canvas");
+  strip.width = 256;
+  strip.height = 1;
+  const g = strip.getContext("2d", { willReadFrequently: true });
+  const paint = g.createLinearGradient(0, 0, 256, 0);
+  paint.addColorStop(0, "rgba(160, 60, 30, 0)");
+  paint.addColorStop(0.18, "rgba(200, 84, 42, 0.32)");
+  paint.addColorStop(0.45, "rgba(236, 154, 94, 0.62)");
+  paint.addColorStop(0.75, "rgba(255, 210, 150, 0.85)");
+  paint.addColorStop(1, "rgba(255, 248, 232, 0.95)");
+  g.fillStyle = paint;
+  g.fillRect(0, 0, 256, 1);
+  return g.getImageData(0, 0, 256, 1).data;
 }

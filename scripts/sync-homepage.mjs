@@ -18,6 +18,8 @@ const PROFILE_PATH = path.join(DATA_DIR, "profile.json");
 const SYNC_STATUS_PATH = path.join(DATA_DIR, "sync-status.json");
 const FEED_PATH = path.join(ROOT_DIR, "feed.xml");
 const SITEMAP_PATH = path.join(ROOT_DIR, "sitemap.xml");
+const SCRIPT_PATH = path.join(ROOT_DIR, "script.js");
+const VISITOR_PLACES_PATH = path.join(DATA_DIR, "visitor-places.json");
 
 const DBLP_URL = "https://dblp.org/pid/314/6823.xml";
 const ORCID_URL = "https://pub.orcid.org/v3.0/0000-0002-4995-4732/works";
@@ -1152,6 +1154,22 @@ async function fetchCrossrefPublication(orcidWork) {
   return parseCrossrefWork(payload.message || {}, orcidWork);
 }
 
+// Keep a daily copy of the visit map, so the page can show it when the counter is unreachable.
+async function saveVisitorPlaces() {
+  const script = await fs.readFile(SCRIPT_PATH, "utf8");
+  const counter = script.match(/const VISIT_COUNTER = "([^"]*)";/)?.[1];
+  if (!counter) {
+    return;
+  }
+  try {
+    const { places = [], totals = {} } = await fetchJson(`${counter}/places`);
+    await writeText(VISITOR_PLACES_PATH, `${JSON.stringify({ places, totals }, null, 2)}\n`);
+    console.log(`Saved ${places.length} visitor places.`);
+  } catch (error) {
+    console.warn(`Visit counter unavailable: ${error.message}`);
+  }
+}
+
 async function writeText(filePath, value) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, value, "utf8");
@@ -1360,6 +1378,10 @@ async function main() {
     writeText(FEED_PATH, renderFeed(news)),
     writeText(SITEMAP_PATH, renderSitemap(syncDate))
   ]);
+
+  if (!localOnly) {
+    await saveVisitorPlaces();
+  }
 
   console.log(`Synced ${publications.length} publications and ${projects.length} projects from ${sourceParts.join(" + ") || "local data"}.`);
   if (generatedNews.length) {
