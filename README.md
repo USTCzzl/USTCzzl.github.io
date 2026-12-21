@@ -115,7 +115,7 @@ On `https://ustczzl.github.io/`, each page load makes one asynchronous request t
 
 The browser stores a one-year expiry for the new-visitor flag after a successful request. Clearing or disabling local storage, blocking the request or switching devices can affect the estimates. The separate browser view count continues to use `zzl-homepage-local-visits`. Local previews skip the public counter. If the service is unavailable, the site displays “Unavailable” and the local count and map work independently. The old Glitch badge has no history stored in this repository.
 
-The map shows the lab and the current visitor's estimated location.
+The Visitors band names the visitor's estimated location and its distance from the lab, and draws both on a dotted world map.
 
 - Primary IP lookup: `https://ipwho.is/`
 - Fallback IP lookup: `https://ipapi.co/json/`

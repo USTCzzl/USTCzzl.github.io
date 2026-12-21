@@ -1,4 +1,5 @@
-// A world map made of dots, with the reader and the lab joined by a great circle.
+// A world map made of dots, with the reader and the lab joined by a great circle and a light
+// travelling along it.
 // It needs no tile server or map library. Land outline derived from OpenStreetMap data.
 
 const COLS = 150;
@@ -75,122 +76,217 @@ function greatCircle(from, to, pieces = 120) {
 export function createVisitorMap(container, lab) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
+  const land = document.createElement("canvas");
   const css = getComputedStyle(container);
-  const color = Object.fromEntries(["dot", "accent", "rust"].map((name) => [name, css.getPropertyValue(`--${name}`).trim()]));
+  const color = Object.fromEntries(["land", "you", "lab"].map((name) => [name, css.getPropertyValue(`--map-${name}`).trim()]));
   const bits = Uint8Array.from(atob(LAND), (character) => character.charCodeAt(0));
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let view = { width: 0, height: 0, scale: 1, dpr: 1 };
   let visitor = null;
   let route = [];
-  let drawn = 1;
+  let glow = []; // how visible the travelling light is at each point of the route
+  let start = 0;
+  let waiting = false;
+  let onScreen = false;
+  let frame = 0;
 
-  function marker([x, y], fill, size, ring = 10.5) {
-    ctx.beginPath();
-    ctx.arc(x, y, 5.5 * size, 0, Math.PI * 2);
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x, y, ring * size, 0, Math.PI * 2);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = fill;
-    ctx.stroke();
-  }
-
-  function drawRoute(scale) {
-    let left = Math.ceil(route.flat().length * drawn);
-    route.forEach((line, index) => {
-      const points = line.slice(0, Math.max(0, left)).map((point) => point.map((value) => value * scale));
-      left -= line.length;
-      ctx.strokeStyle = color.accent;
-      if (route.length > 1) {
-        // Fade the end that leaves the map.
-        const inward = index === 0 ? line.slice(-16).reverse() : line.slice(0, 16);
-        const [end, inside] = [inward[0], inward.at(-1)].map((point) => point.map((value) => value * scale));
-        const fade = ctx.createLinearGradient(...end, ...inside);
-        fade.addColorStop(0, `${color.accent}00`);
-        fade.addColorStop(1, color.accent);
-        ctx.strokeStyle = fade;
-      }
-      ctx.beginPath();
-      points.forEach(([x, y]) => ctx.lineTo(x, y));
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-    });
-  }
-
-  function draw() {
+  function paintLand() {
     const width = container.clientWidth;
     const scale = width / VIEW_WIDTH;
     const height = VIEW_HEIGHT * scale;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    view = { width, height, scale, dpr };
+    [canvas, land].forEach((target) => {
+      target.width = Math.round(width * dpr);
+      target.height = Math.round(height * dpr);
+    });
     canvas.style.height = `${height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.fillStyle = color.dot;
-    ctx.beginPath();
-    const radius = Math.max(0.75, STEP * scale * 0.3);
-    for (let cell = 0; cell < COLS * ROWS; cell += 1) {
-      if (bits[cell >> 3] & (128 >> (cell & 7))) {
+    const g = land.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = color.land;
+    const radius = Math.max(0.7, STEP * scale * 0.25);
+    // Four shades, fixed per dot, give the land a fine grain.
+    [0.09, 0.13, 0.17, 0.22].forEach((alpha, shade) => {
+      g.globalAlpha = alpha;
+      g.beginPath();
+      for (let cell = 0; cell < COLS * ROWS; cell += 1) {
+        if (!(bits[cell >> 3] & (128 >> (cell & 7))) || ((Math.imul(cell + 7, 2654435761) >>> 13) & 3) !== shade) {
+          continue;
+        }
         const row = Math.floor(cell / COLS);
         const x = (((cell % COLS) + (row % 2 ? 0.75 : 0.25)) * STEP - SIDE) * scale;
         const y = ((row + 0.5) * ROW_STEP + HEADROOM) * scale;
-        ctx.moveTo(x + radius, y);
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        g.moveTo(x + radius, y);
+        g.arc(x, y, radius, 0, Math.PI * 2);
       }
-    }
-    ctx.fill();
+      g.fill();
+    });
+  }
 
-    const toPixels = (place) => project(place).map((value) => value * scale);
+  const toPixels = (place) => project(place).map((value) => value * view.scale);
+
+  function marker([x, y], fill, size, now, phase) {
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.shadowColor = fill;
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5 * size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = fill;
+    ctx.lineWidth = 1.2;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.arc(x, y, 9.5 * size, 0, Math.PI * 2);
+    ctx.stroke();
+    if (!still) {
+      const t = ((now / 1000 + phase) % 2.6) / 2.6;
+      ctx.globalAlpha = 0.45 * (1 - t);
+      ctx.beginPath();
+      ctx.arc(x, y, (9.5 + 20 * t) * size, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawRoute(now) {
+    const grown = still ? 1 : Math.min(1, Math.max(0, (now - start) / 1600));
+    let left = Math.ceil(glow.length * grown);
+    route.forEach((line, index) => {
+      const points = line.slice(0, Math.max(0, left)).map((point) => point.map((value) => value * view.scale));
+      left -= line.length;
+      if (points.length < 2) {
+        return;
+      }
+      const [first, last] = [line[0], line[line.length - 1]].map((point) => point.map((value) => value * view.scale));
+      const paint = ctx.createLinearGradient(...first, ...last);
+      if (route.length === 1) {
+        paint.addColorStop(0, color.you);
+        paint.addColorStop(1, color.lab);
+      } else if (index === 0) {
+        // A route over the Pacific or the Arctic fades out at one edge and returns at the other.
+        paint.addColorStop(0, color.you);
+        paint.addColorStop(0.7, color.you);
+        paint.addColorStop(1, `${color.you}00`);
+      } else {
+        paint.addColorStop(0, `${color.lab}00`);
+        paint.addColorStop(0.3, color.lab);
+        paint.addColorStop(1, color.lab);
+      }
+      ctx.strokeStyle = paint;
+      ctx.lineWidth = 1.4;
+      ctx.globalAlpha = 0.8;
+      ctx.beginPath();
+      points.forEach(([x, y]) => ctx.lineTo(x, y));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+
+    // Once the line is drawn, a light runs from the reader to the lab every few seconds.
+    if (still || grown < 1) {
+      return;
+    }
+    const travel = ((now - start - 1600) % 4200) / 2800;
+    if (travel > 1) {
+      return;
+    }
+    const flat = route.flat();
+    const head = travel * (flat.length - 1);
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = color.lab;
+    ctx.shadowBlur = 10;
+    for (let k = 0; k < 16; k += 1) {
+      const n = Math.floor(head) - k;
+      if (n < 0 || (k > 0 && Math.abs(flat[n + 1][0] - flat[n][0]) > WIDTH / 2)) {
+        break;
+      }
+      const [x, y] = flat[n].map((value) => value * view.scale);
+      ctx.globalAlpha = glow[n] * (1 - k / 16) * 0.9;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(0.6, 2.2 - k * 0.1), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function draw(now = performance.now()) {
+    const { dpr, width } = view;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(land, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     const size = width < 600 ? 0.75 : 1;
     const labSpot = toPixels(lab);
     const visitorSpot = visitor && toPixels(visitor);
-    if (visitorSpot && Math.hypot(visitorSpot[0] - labSpot[0], visitorSpot[1] - labSpot[1]) < 21 * size) {
-      // A reader close to the lab shares its spot: one dot with both rings.
-      marker(labSpot, color.accent, size, 16);
-      marker(labSpot, color.rust, size);
+    if (visitorSpot && Math.hypot(visitorSpot[0] - labSpot[0], visitorSpot[1] - labSpot[1]) < 22 * size) {
+      // A reader close to the lab shares its spot.
+      marker(labSpot, color.lab, size, now, 0);
+      ctx.strokeStyle = color.you;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(...labSpot, 15 * size, 0, Math.PI * 2);
+      ctx.stroke();
       return;
     }
-    drawRoute(scale);
-    marker(labSpot, color.accent, size);
-    if (visitorSpot) {
-      marker(visitorSpot, color.rust, size);
+    if (route.length && !waiting) {
+      drawRoute(now);
+    }
+    marker(labSpot, color.lab, size, now, 0);
+    if (visitorSpot && !waiting) {
+      marker(visitorSpot, color.you, size, now, 1.3);
+    }
+  }
+
+  function tick(now) {
+    frame = 0;
+    if (waiting) {
+      waiting = false;
+      start = now;
+    }
+    draw(now);
+    if (onScreen && !still) {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  function wake() {
+    if (!frame && onScreen) {
+      frame = requestAnimationFrame(tick);
     }
   }
 
   container.append(canvas);
+  paintLand();
   draw();
-  new ResizeObserver(draw).observe(container);
-
-  // The route grows from the reader to the lab once the map is on screen.
-  function growRoute() {
-    const start = performance.now();
-    const step = (now) => {
-      drawn = Math.min(1, Math.max(0, (now - start) / 1400));
-      draw();
-      if (drawn < 1) {
-        requestAnimationFrame(step);
-      }
-    };
-    requestAnimationFrame(step);
-  }
+  new ResizeObserver(() => {
+    paintLand();
+    draw();
+  }).observe(container);
+  new IntersectionObserver((entries) => {
+    onScreen = entries[entries.length - 1].isIntersecting;
+    wake();
+  }, { threshold: 0.25 }).observe(container);
 
   return {
     showVisitor(place) {
       visitor = place;
       route = greatCircle(place, lab);
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        draw();
-        return;
-      }
-      drawn = 0;
-      draw();
-      const arrival = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          arrival.disconnect();
-          growRoute();
+      glow = route.flatMap((line, index) => line.map((_, k) => {
+        const t = k / Math.max(1, line.length - 1);
+        if (route.length === 1) {
+          return 1;
         }
-      }, { threshold: 0.4 });
-      arrival.observe(container);
+        return index === 0 ? Math.min(1, (1 - t) / 0.3) : Math.min(1, t / 0.3);
+      }));
+      waiting = !still;
+      if (still) {
+        draw();
+      }
+      wake();
     }
   };
 }

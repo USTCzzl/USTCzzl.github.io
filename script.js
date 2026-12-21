@@ -334,15 +334,44 @@ function setText(selector, value) {
   }
 }
 
+// Numbers count up once, when the reader reaches them.
+function showCount(selector, value) {
+  const target = document.querySelector(selector);
+  if (!target) {
+    return;
+  }
+  const format = (number) => Math.round(number).toLocaleString("en-US");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    target.textContent = format(value);
+    return;
+  }
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) {
+      return;
+    }
+    seen.disconnect();
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 1400);
+      target.textContent = format(value * (1 - (1 - t) ** 3));
+      if (t < 1) {
+        requestAnimationFrame(step);
+      }
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.8 });
+  seen.observe(target);
+}
+
 function incrementLocalVisits() {
   const key = "zzl-homepage-local-visits";
   try {
     const previous = Number(window.localStorage.getItem(key));
     const visits = Number.isSafeInteger(previous) && previous >= 0 ? previous + 1 : 1;
     window.localStorage.setItem(key, String(visits));
-    setText("[data-local-visits]", visits.toLocaleString("en-US"));
+    showCount("[data-local-visits]", visits);
   } catch {
-    setText("[data-local-visits]", "Unavailable");
+    // Without storage the count stays a dash.
   }
 }
 
@@ -353,8 +382,6 @@ async function loadSiteTotals() {
     return;
   }
 
-  setText("[data-site-views]", "Loading");
-  setText("[data-site-visitors]", "Loading");
   const marker = "zzl-homepage-vercount-until";
   const now = Date.now();
   let isNewUv = true;
@@ -379,12 +406,10 @@ async function loadSiteTotals() {
         !Number.isSafeInteger(visitors) || visitors < 0) {
       throw new Error("Invalid visitor totals");
     }
-    setText("[data-site-views]", views.toLocaleString("en-US"));
-    setText("[data-site-visitors]", visitors.toLocaleString("en-US"));
+    showCount("[data-site-views]", views);
+    showCount("[data-site-visitors]", visitors);
   } catch {
-    setText("[data-site-views]", "Unavailable");
-    setText("[data-site-visitors]", "Unavailable");
-    return;
+    return; // the totals stay dashes
   }
 
   if (isNewUv) {
@@ -464,10 +489,39 @@ async function loadVisitorInfo() {
       };
     } catch {
       if (statusTarget) {
-        statusTarget.textContent = "IP lookup is unavailable right now, so your location is estimated from the browser timezone.";
+        statusTarget.textContent = "The IP lookup is unavailable right now, so your location is a guess from your time zone.";
       }
       return guessVisitorFromTimezone();
     }
+  }
+}
+
+function kilometres([lat1, lon1], [lat2, lon2]) {
+  const r = Math.PI / 180;
+  const h = Math.sin(((lat2 - lat1) * r) / 2) ** 2 +
+    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+// "You are reading this in Phoenix, United States, about 11,950 km from our lab in Hefei."
+// Built from text nodes, because the place names come from a third-party service.
+function describeVisitor(place, where) {
+  const lead = document.querySelector("[data-visitor-lead]");
+  if (!lead) {
+    return;
+  }
+  const span = (className, text) => Object.assign(document.createElement("span"), { className, textContent: text });
+  if (!place) {
+    return;
+  }
+  const distance = where.every(Number.isFinite) ? kilometres(where, LAB_LOCATION) : NaN;
+  if (distance < 40) {
+    lead.replaceChildren("You are reading this in ", span("is-you", place), ", right next to our lab.");
+  } else if (Number.isFinite(distance)) {
+    const rounded = (Math.round(distance / 10) * 10).toLocaleString("en-US");
+    lead.replaceChildren("You are reading this in ", span("is-you", place), `, about ${rounded} km from our lab in `, span("is-lab", "Hefei"), ".");
+  } else {
+    lead.replaceChildren("You are reading this in ", span("is-you", place), ". Our lab is in ", span("is-lab", "Hefei"), ".");
   }
 }
 
@@ -481,12 +535,15 @@ async function updateVisitorPanel() {
     });
 
   const visitor = await loadVisitorInfo();
-  const place = [Number(visitor.latitude), Number(visitor.longitude)];
-  setText("[data-visitor-ip]", visitor.ip || "Unavailable");
-  setText("[data-visitor-location]", [visitor.city, visitor.country].filter(Boolean).join(", ") || "Unknown");
+  const where = [Number(visitor.latitude), Number(visitor.longitude)];
+  describeVisitor([visitor.city, visitor.country].filter(Boolean).join(", "), where);
+  const status = document.querySelector("[data-visitor-status]");
+  if (status && visitor.ip) {
+    status.replaceChildren("Estimated from your IP address, ", Object.assign(document.createElement("span"), { textContent: visitor.ip }), ".");
+  }
   const map = await drawing;
-  if (map && place.every(Number.isFinite)) {
-    map.showVisitor(place);
+  if (map && where.every(Number.isFinite)) {
+    map.showVisitor(where);
   }
 }
 

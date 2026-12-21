@@ -916,25 +916,24 @@
         </div>
       </section>
 
-      <section class="section section-wash" id="visitors" aria-labelledby="visitors-title">
+      <section class="section section-night visitors" id="visitors" aria-labelledby="visitors-title">
         <div class="wrap section-grid">
           <div class="section-head">
             <h2 class="display" id="visitors-title">Visitors</h2>
-            <p>Site totals are provided by <a href="https://www.vercount.one/" rel="noopener">Vercount</a>. Visitor counts are estimates.</p>
-            <p data-visitor-status>The map estimates your location from your IP address.</p>
-            <p>Land outline © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</p>
           </div>
-          <div class="visitor-panel">
+          <div>
+            <p class="visitor-lead" data-visitor-lead>Every visit is drawn as a line to our lab in <span class="is-lab">Hefei</span>.</p>
+            <p class="visitor-meta" data-visitor-status>Your location is estimated from your IP address.</p>
             <dl class="visitor-stats">
-              <div><dt>Total page views</dt><dd data-site-views>Live site only</dd></div>
-              <div><dt>Unique visitors</dt><dd data-site-visitors>Live site only</dd></div>
-              <div><dt>Views in this browser</dt><dd data-local-visits>—</dd></div>
-              <div class="is-visitor"><dt>You are visiting from</dt><dd data-visitor-location>Locating</dd></div>
-              <div class="is-lab"><dt>The lab</dt><dd>USTC, Hefei, China</dd></div>
-              <div><dt>Your IP</dt><dd data-visitor-ip>Locating</dd></div>
+              <div><dt>Page views</dt><dd data-site-views>—</dd></div>
+              <div><dt>Unique visitors</dt><dd data-site-visitors>—</dd></div>
+              <div><dt>Your visits</dt><dd data-local-visits>—</dd></div>
             </dl>
-            <div class="visitor-map" data-visitor-map role="img" aria-label="World map with a line from your estimated location to the lab in Hefei"></div>
           </div>
+        </div>
+        <div class="wrap">
+          <div class="visitor-map" data-visitor-map role="img" aria-label="World map with a line from your estimated location to the lab in Hefei"></div>
+          <p class="visitor-notes">Totals from <a href="https://www.vercount.one/" rel="noopener">Vercount</a> are estimates. Land outline © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</p>
         </div>
       </section>
     </main>
