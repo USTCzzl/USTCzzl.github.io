@@ -3,8 +3,9 @@ name = "homepage-visits"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+preview_urls = false
 
 [[d1_databases]]
 binding = "DB"
 database_name = "homepage-visits"
-database_id = "fill-in-after-d1-create"
+database_id = "7b051872-6d3d-466b-bbe9-079e96a66827"

@@ -425,7 +425,7 @@ const LAB_LOCATION = [31.8206, 117.2272];
 
 // The Cloudflare Worker in cloudflare/visit-counter. It counts visits by city (never by IP) and
 // returns every recorded place for the heat map. Empty until the Worker is deployed.
-const VISIT_COUNTER = "";
+const VISIT_COUNTER = "https://homepage-visits.ustczzl.workers.dev";
 const VISIT_MARK = "zzl-homepage-visit-counted-until";
 
 // Country names as visitors in China expect them.
@@ -454,9 +454,10 @@ function contactCounter() {
   return fetchJson(`${VISIT_COUNTER}/visit`, {
     method: "POST",
     credentials: "omit",
+    keepalive: true, // the visit still counts if the reader leaves before the reply
     headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({ count })
-  }).then((reply) => {
+  }, 15000).then((reply) => {
     if (count) {
       try {
         window.localStorage.setItem(VISIT_MARK, String(Date.now() + 6 * 3600 * 1000));
@@ -470,11 +471,9 @@ function contactCounter() {
 
 const counterReply = contactCounter();
 
-// If the counter cannot be reached, the copy saved by the daily sync still shows past visits.
-async function recordedPlaces(reply) {
-  if (Array.isArray(reply?.places)) {
-    return reply;
-  }
+// The copy of past visits saved by the daily sync. It is on this site, so it arrives at once,
+// and it is all there is when the counter cannot be reached.
+async function savedPlaces() {
   if (!VISIT_COUNTER) {
     return { places: [] };
   }
@@ -502,9 +501,9 @@ function guessVisitorFromTimezone() {
   return { ...fallback, ip: "" };
 }
 
-async function fetchJson(url, options = {}) {
+async function fetchJson(url, options = {}, wait = 6500) {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 6500);
+  const timeout = window.setTimeout(() => controller.abort(), wait);
 
   try {
     const response = await fetch(url, {
@@ -610,14 +609,15 @@ async function updateVisitorPanel() {
       return null;
     });
 
-  const reply = await counterReply;
-  const visitor = reply?.you
+  // The counter answers with the reader's place too. If it is slow, the IP lookup steps in.
+  const early = await Promise.race([counterReply, new Promise((resolve) => setTimeout(resolve, 2500))]);
+  const visitor = early?.you
     ? {
-        ip: reply.you.ip,
-        city: reply.you.city,
-        country: countryName(reply.you.country),
-        latitude: reply.you.lat,
-        longitude: reply.you.lon
+        ip: early.you.ip,
+        city: early.you.city,
+        country: countryName(early.you.country),
+        latitude: early.you.lat,
+        longitude: early.you.lon
       }
     : await loadVisitorInfo();
   const where = [Number(visitor.latitude), Number(visitor.longitude)];
@@ -626,14 +626,20 @@ async function updateVisitorPanel() {
   if (status && visitor.ip) {
     status.replaceChildren("Estimated from your IP address, ", Object.assign(document.createElement("span"), { textContent: visitor.ip }), ".");
   }
-  const recorded = await recordedPlaces(reply);
-  describePlaces(recorded);
+
   const map = await drawing;
-  if (map) {
-    map.showPlaces(recorded.places || []);
-    if (where.every(Number.isFinite)) {
-      map.showVisitor(where, visitor.city || visitor.country || "");
-    }
+  const showPlaces = (recorded) => {
+    describePlaces(recorded);
+    map?.showPlaces(recorded.places || []);
+  };
+  if (Array.isArray(early?.places)) {
+    showPlaces(early);
+  } else {
+    showPlaces(await savedPlaces());
+    counterReply.then((reply) => Array.isArray(reply?.places) && showPlaces(reply));
+  }
+  if (map && where.every(Number.isFinite)) {
+    map.showVisitor(where, visitor.city || visitor.country || "");
   }
 }
 

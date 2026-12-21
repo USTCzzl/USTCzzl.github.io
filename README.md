@@ -139,7 +139,7 @@ npx wrangler d1 execute homepage-visits --remote --file schema.sql
 npx wrangler deploy
 ```
 
-Put the `database_id` printed by the second command into `wrangler.toml` before running the last two, then put the Worker address printed by `wrangler deploy` into `VISIT_COUNTER` in `script.js`. Until then the page shows only the current visitor. The daily sync copies the recorded places to `assets/data/visitor-places.json`, which the page uses when the counter cannot be reached.
+Put the `database_id` printed by the second command into `wrangler.toml` before running the last two, then put the Worker address printed by `wrangler deploy` into `VISIT_COUNTER` in `script.js`. The counter runs at `https://homepage-visits.ustczzl.workers.dev`. The daily sync copies the recorded places to `assets/data/visitor-places.json`, which the page uses when the counter cannot be reached.
 
 ## Data sources used for this draft
 
