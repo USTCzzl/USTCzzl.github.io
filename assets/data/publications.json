@@ -277,12 +277,12 @@
     "dblpUrl": "",
     "id": "pub-reinforcement-learning-with-soft-temporal-logic-constraints-using-limit-",
     "citationKey": "jjai202412005",
-    "code": "",
-    "video": "",
-    "pdf": "",
     "image": "assets/publications/pub-reinforcement-learning-with-soft-temporal-logic-constraints-using-limit-.jpg",
     "imageAlt": "Learned trajectory in a grid world where high-risk cells surround Base 2",
-    "imageSource": "Figure 5(b)"
+    "imageSource": "Figure 5(b)",
+    "code": "",
+    "video": "",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/tase.2024.3418409",
@@ -441,9 +441,9 @@
     "code": "#code-placeholder",
     "video": "#video-placeholder",
     "citationKey": "ChenZLK24",
-    "pdf": "",
     "imageAlt": "Quadruped robot detecting a backpack on its way between two target areas",
-    "imageSource": "Figure 1(b)"
+    "imageSource": "Figure 1(b)",
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/lra.2024.3401166",
