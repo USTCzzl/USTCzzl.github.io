@@ -6,66 +6,73 @@
     <description>Research updates, accepted papers, code, and demo news from Zhangli Zhou.</description>
     <item>
       <title>Congratulations to Yuan Qiao and collaborators on publishing &quot;Semantic Keypoint-Based Task Planning and Execution Under Spatio-Temporal Logic Constraints&quot; in 2026 IEEE International Conference on Real-time Computing and Robotics (RCAR).</title>
-      <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2026-11-16-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora</guid>
+      <link>https://doi.org/10.1109/rcar70436.2026.11765269</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-11-16-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
       <description>Semantic Keypoint-Based Task Planning and Execution Under Spatio-Temporal Logic Constraints has been published in 2026 IEEE International Conference on Real-time Computing and Robotics (RCAR).</description>
     </item>
     <item>
-      <title>Congratulations to Zhangli Zhou and collaborators on publishing &quot;Asymptotic Optimal Search for Scalable Multi-Agent Linear Temporal Logic Task Planning&quot; in 2026 IEEE 20th International Conference on Control and Automation (ICCA).</title>
-      <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2026-08-04-asymptotic-optimal-search-for-scalable-multi-agent-linear-temporal-logic</guid>
+      <title>Our paper &quot;Asymptotic Optimal Search for Scalable Multi-Agent Linear Temporal Logic Task Planning&quot; is out in IEEE 20th International Conference on Control and Automation (ICCA), with Ziyang Chen, Lin Li, Hao Li, and Zhen Kan.</title>
+      <link>https://doi.org/10.1109/icca69928.2026.11618058</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-08-04-asymptotic-optimal-search-for-scalable-multi-agent-linear-temporal-logic</guid>
       <pubDate>Tue, 04 Aug 2026 00:00:00 GMT</pubDate>
       <description>Asymptotic Optimal Search for Scalable Multi-Agent Linear Temporal Logic Task Planning has been published in 2026 IEEE 20th International Conference on Control and Automation (ICCA).</description>
     </item>
     <item>
-      <title>Congratulations to Zhangli Zhou and collaborators on publishing &quot;Reactive Planning for Air-Ground Collaboration Based on Linear Temporal Logic&quot; in 2026 IEEE 20th International Conference on Control and Automation (ICCA).</title>
-      <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2026-08-04-reactive-planning-for-air-ground-collaboration-based-on-linear-temporal-</guid>
+      <title>Our paper &quot;Reactive Planning for Air-Ground Collaboration Based on Linear Temporal Logic&quot; is out in IEEE 20th International Conference on Control and Automation (ICCA), with Hao Li and Zhen Kan.</title>
+      <link>https://doi.org/10.1109/icca69928.2026.11618147</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-08-04-reactive-planning-for-air-ground-collaboration-based-on-linear-temporal-</guid>
       <pubDate>Tue, 04 Aug 2026 00:00:00 GMT</pubDate>
       <description>Reactive Planning for Air-Ground Collaboration Based on Linear Temporal Logic has been published in 2026 IEEE 20th International Conference on Control and Automation (ICCA).</description>
     </item>
     <item>
-      <title>Congratulations to Zhangli Zhou and collaborators on publishing &quot;From Ambiguous Language to Verifiable Plans: Integrating Formal Synthesis and Dynamic Affordance Reasoning&quot; in IEEE Transactions on Robotics.</title>
-      <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2026-07-29-from-ambiguous-language-to-verifiable-plans-integrating-formal-synthesis</guid>
+      <title>Our paper &quot;From Ambiguous Language to Verifiable Plans: Integrating Formal Synthesis and Dynamic Affordance Reasoning&quot; is out in IEEE Transactions on Robotics, with Changmao Chen, Hao Li, Yuan Qiao, and Zhen Kan.</title>
+      <link>https://doi.org/10.1109/tro.2026.3718074</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-07-29-from-ambiguous-language-to-verifiable-plans-integrating-formal-synthesis</guid>
       <pubDate>Wed, 29 Jul 2026 00:00:00 GMT</pubDate>
       <description>From Ambiguous Language to Verifiable Plans: Integrating Formal Synthesis and Dynamic Affordance Reasoning has been published in IEEE Transactions on Robotics.</description>
     </item>
     <item>
-      <title>Congratulations to Hao Zhang and collaborators on publishing &quot;Temporal Logic Guided Universal Task Representations for Reinforcement Learning&quot; in IEEE Transactions on Neural Networks and Learning Systems.</title>
+      <title>I started as an Associate Researcher in the Intelligent Control and Robotics Group at USTC.</title>
       <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2026-06-18-temporal-logic-guided-universal-task-representations-for-reinforcement-l</guid>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-07-associate-researcher</guid>
+      <pubDate>Wed, 01 Jul 2026 00:00:00 GMT</pubDate>
+      <description>Zhangli Zhou is now an Associate Researcher at the University of Science and Technology of China.</description>
+    </item>
+    <item>
+      <title>Congratulations to Hao Zhang and collaborators on publishing &quot;Temporal Logic Guided Universal Task Representations for Reinforcement Learning&quot; in IEEE Transactions on Neural Networks and Learning Systems.</title>
+      <link>https://doi.org/10.1109/tnnls.2026.3698967</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-06-18-temporal-logic-guided-universal-task-representations-for-reinforcement-l</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 GMT</pubDate>
       <description>Temporal Logic Guided Universal Task Representations for Reinforcement Learning has been published in IEEE Transactions on Neural Networks and Learning Systems.</description>
     </item>
     <item>
       <title>Congratulations to Hao Li and collaborators on publishing &quot;Relaxed Temporal Logic Motion Planning via Graphs of Convex Sets Under Partial Task Infeasibility&quot; in IEEE Transactions on Industrial Electronics.</title>
-      <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2026-06-17-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p</guid>
+      <link>https://doi.org/10.1109/tie.2026.3699864</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-06-17-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p</guid>
       <pubDate>Wed, 17 Jun 2026 00:00:00 GMT</pubDate>
       <description>Relaxed Temporal Logic Motion Planning via Graphs of Convex Sets Under Partial Task Infeasibility has been published in IEEE Transactions on Industrial Electronics.</description>
     </item>
     <item>
       <title>Congratulations to Lin Li and collaborators on publishing &quot;A Formal Framework for Reactive Heterogeneous Multirobot Task Allocation in Uncertain Semantic Environments&quot; in IEEE Transactions on Cybernetics.</title>
-      <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2026-03-18-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation</guid>
+      <link>https://doi.org/10.1109/tcyb.2026.3668425</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-03-18-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation</guid>
       <pubDate>Wed, 18 Mar 2026 00:00:00 GMT</pubDate>
       <description>A Formal Framework for Reactive Heterogeneous Multirobot Task Allocation in Uncertain Semantic Environments has been published in IEEE Transactions on Cybernetics.</description>
     </item>
     <item>
-      <title>Congratulations to Mingyu Cai and collaborators on publishing &quot;Reinforcement learning with soft temporal logic constraints using limit-deterministic generalized Büchi automaton&quot; in Journal of Automation and Intelligence.</title>
-      <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2024-12-31-reinforcement-learning-with-soft-temporal-logic-constraints-using-limit-</guid>
-      <pubDate>Tue, 31 Dec 2024 00:00:00 GMT</pubDate>
-      <description>Reinforcement learning with soft temporal logic constraints using limit-deterministic generalized Büchi automaton has been published in Journal of Automation and Intelligence.</description>
-    </item>
-    <item>
-      <title>Congratulations to Zhangli Zhou and collaborators on having the paper &quot;Dual Reactive Planning for Heterogeneous Robots With Evolving Capabilities in Unknown Environments&quot; accepted by IEEE Robotics and Automation Letters (RA-L).</title>
-      <link>https://ustczzl.github.io/#news</link>
-      <guid>https://ustczzl.github.io/news-2026-ral-dual-reactive</guid>
+      <title>Our paper &quot;Dual Reactive Planning for Heterogeneous Robots With Evolving Capabilities in Unknown Environments&quot; is out in IEEE Robotics and Automation Letters, with Hao Li and Zhen Kan.</title>
+      <link>https://doi.org/10.1109/LRA.2026.3693941</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2026-ral-dual-reactive</guid>
       <pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
       <description>Dual Reactive Planning for Heterogeneous Robots With Evolving Capabilities in Unknown Environments has been accepted by IEEE Robotics and Automation Letters (RA-L).</description>
+    </item>
+    <item>
+      <title>Congratulations to Mingyu Cai and collaborators on publishing &quot;Reinforcement learning with soft temporal logic constraints using limit-deterministic generalized Büchi automaton&quot; in Journal of Automation and Intelligence.</title>
+      <link>https://doi.org/10.1016/j.jai.2024.12.005</link>
+      <guid isPermaLink="false">https://ustczzl.github.io/news-2024-12-31-reinforcement-learning-with-soft-temporal-logic-constraints-using-limit-</guid>
+      <pubDate>Tue, 31 Dec 2024 00:00:00 GMT</pubDate>
+      <description>Reinforcement learning with soft temporal logic constraints using limit-deterministic generalized Büchi automaton has been published in Journal of Automation and Intelligence.</description>
     </item>
   </channel>
 </rss>

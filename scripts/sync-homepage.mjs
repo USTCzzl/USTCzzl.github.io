@@ -169,6 +169,20 @@ function formatShortDate(value = "") {
   }).format(new Date(`${value.slice(0, 10)}T12:00:00Z`));
 }
 
+// "Nov 2026". A date without a month stays as it is.
+function formatMonth(value = "") {
+  if (!/^\d{4}-\d{2}/.test(value)) {
+    return value;
+  }
+  return new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC", year: "numeric" })
+    .format(new Date(`${value.slice(0, 7)}-15T12:00:00Z`));
+}
+
+// "A", "A and B", "A, B, and C"
+function joinNames(names) {
+  return names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
 function pluralize(count, singular, plural = `${singular}s`) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
@@ -337,7 +351,8 @@ function parseOrcidAffiliations(payload, summaryKey) {
         return [year, month, day].filter(Boolean).join("-");
       };
       records.push({
-        role: cleanText(summary["role-title"] || summary["department-name"] || ""),
+        // "Ph.D." keeps its last point, so this does not go through cleanText.
+        role: normalizeSpace(summary["role-title"] || summary["department-name"] || ""),
         department: cleanText(summary["department-name"] || ""),
         organization: cleanText(summary.organization.name),
         city: cleanText(summary.organization.address?.city || ""),
@@ -760,7 +775,10 @@ function renderCover(publication) {
     return `<span class="cover-missing">${escapeHtml(venueBadge(publication))}</span>`;
   }
   const alt = publication.imageAlt || `Figure from ${publication.title}`;
-  return `<img src="${escapeAttribute(publication.image)}" alt="${escapeAttribute(alt)}" width="960" height="640" loading="lazy" decoding="async">`;
+  // The list shows covers at up to 252 px. A lighter copy next to the original serves that.
+  const light = publication.image.replace(/\.\w+$/, "-560.webp");
+  const [src, width, height] = existsSync(path.join(ROOT_DIR, light)) ? [light, 560, 373] : [publication.image, 960, 640];
+  return `<img src="${escapeAttribute(src)}" alt="${escapeAttribute(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">`;
 }
 
 function renderPublicationCard(publication) {
@@ -822,7 +840,7 @@ function featuredProjectsFromGitHub(repositories, config, previousProjects) {
     const previous = previousByName.get(entry.name.toLowerCase()) || {};
     return {
       name: repository?.name || previous.name || entry.name,
-      description: repository?.description || previous.description || entry.fallbackDescription || "",
+      description: entry.description || repository?.description || previous.description || "",
       url: repository?.html_url || previous.url || `https://github.com/${config.githubUsername}/${entry.name}`,
       stars: repository?.stargazers_count ?? previous.stars ?? 0,
       forks: repository?.forks_count ?? previous.forks ?? 0,
@@ -835,8 +853,9 @@ function featuredProjectsFromGitHub(repositories, config, previousProjects) {
 function renderProjectCard(project) {
   const updatedDate = project.updatedAt ? project.updatedAt.slice(0, 10) : "";
   const metadata = [
-    project.stars ? pluralize(project.stars, "star") : "",
-    project.forks ? pluralize(project.forks, "fork") : "",
+    // One or two stars say less than none.
+    project.stars >= 10 ? pluralize(project.stars, "star") : "",
+    project.stars >= 10 && project.forks ? pluralize(project.forks, "fork") : "",
     updatedDate ? `Updated ${formatShortDate(updatedDate)}` : ""
   ].filter(Boolean).join(" · ");
 
@@ -880,32 +899,24 @@ ${links.join("\n")}
   }).filter(Boolean).join("\n");
 }
 
-function formatAffiliationDate(value) {
-  if (!value) {
-    return "";
-  }
-  const [year, month] = value.split("-");
-  return month ? `${year}.${Number.parseInt(month, 10)}` : year;
-}
-
-function renderAffiliations(records, openEndedLabel) {
-  return `              <ul class="cv-list">
-${records.map((record) => {
-    const range = [
-      formatAffiliationDate(record.startDate),
-      formatAffiliationDate(record.endDate) || openEndedLabel
-    ].filter(Boolean).join("\u2013");
-    const title = [record.role, record.organization].filter(Boolean).join(", ");
-    const details = [record.department, record.city, record.country]
-      .filter((value, index, values) => value && values.indexOf(value) === index)
+// The CV is one line from the first degree to the present position.
+function renderCareer({ employments = [], educations = [] }) {
+  const degrees = educations.map((record) => ({ ...record, format: (date = "") => date.slice(0, 4) }));
+  const positions = employments.map((record) => ({ ...record, format: formatMonth }));
+  const items = [...degrees, ...positions].sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
+  return `          <ol class="career">
+${items.map((record) => {
+    const range = [record.format(record.startDate), record.format(record.endDate) || "present"].filter(Boolean).join("\u2013");
+    const place = [record.department, record.organization]
+      .filter((value, index, values) => value && value !== record.role && values.indexOf(value) === index)
       .join(", ");
-    return `                <li>
-                  <span>${escapeHtml(range)}</span>
-                  <strong>${escapeHtml(title)}</strong>
-                  <p>${escapeHtml(details || record.organization)}.</p>
-                </li>`;
+    return `            <li>
+              <span>${escapeHtml(range)}</span>
+              <strong>${escapeHtml(record.role || record.organization)}</strong>
+              <p>${escapeHtml(place)}</p>
+            </li>`;
   }).join("\n")}
-              </ul>`;
+          </ol>`;
 }
 
 function cleanBibValue(value = "") {
@@ -942,15 +953,17 @@ function toBibTeX(publication) {
 function renderNewsItem(item) {
   const link = item.links?.[0]?.url;
   const paper = item.title.match(/"([^"]+)"/)?.[1];
-  const headline = link && paper
-    ? `<h3><a href="${escapeAttribute(link)}" rel="noopener">${escapeHtml(paper)}</a></h3>`
-    : "";
-  const sentence = headline
-    ? item.title.replace(/\s*"[^"]+"/, "").replace(/ in \d{4} (?=[A-Z])/, " in ")
-    : item.title;
+  const time = `<time datetime="${escapeAttribute(item.date.slice(0, 7))}">${escapeHtml(formatMonth(item.date))}</time>`;
+  if (!link || !paper) {
+    return `            <li>
+              ${time}
+              <div><h3>${escapeHtml(item.title)}</h3></div>
+            </li>`;
+  }
+  const sentence = item.title.replace(/\s*"[^"]+"/, "").replace(/ in \d{4} (?=[A-Z])/, " in ");
   return `            <li>
-              <time datetime="${escapeAttribute(item.date)}">${escapeHtml(formatShortDate(item.date))}</time>
-              <div>${headline}<p>${escapeHtml(sentence)}</p></div>
+              ${time}
+              <div><h3><a href="${escapeAttribute(link)}" rel="noopener">${escapeHtml(paper)}</a></h3><p>${escapeHtml(sentence)}</p></div>
             </li>`;
 }
 
@@ -993,24 +1006,11 @@ function replaceProjectLayout(html, projects) {
 }
 
 function replaceVerifiedProfile(html, profile) {
-  let nextHtml = html;
-  if (profile.employments?.length) {
-    nextHtml = replaceBetween(
-      nextHtml,
-      "<!-- EXPERIENCE_START -->",
-      "<!-- EXPERIENCE_END -->",
-      renderAffiliations(profile.employments, "present")
-    );
+  // Both lists have to be public on ORCID, otherwise the line would lose half of its states.
+  if (!profile.employments?.length || !profile.educations?.length) {
+    return html;
   }
-  if (profile.educations?.length) {
-    nextHtml = replaceBetween(
-      nextHtml,
-      "<!-- EDUCATION_START -->",
-      "<!-- EDUCATION_END -->",
-      renderAffiliations(profile.educations, "present")
-    );
-  }
-  return nextHtml;
+  return replaceBetween(html, "<!-- CAREER_START -->", "<!-- CAREER_END -->", renderCareer(profile));
 }
 
 function replaceSyncLabels(html, syncDate) {
@@ -1038,11 +1038,11 @@ function dateToRss(dateValue) {
 
 function renderFeed(newsItems) {
   const items = newsItems.map((item) => {
-    const url = `${SITE_URL}#news`;
+    const url = item.links?.[0]?.url || `${SITE_URL}#news`;
     return `    <item>
       <title>${escapeHtml(item.title)}</title>
-      <link>${url}</link>
-      <guid>${SITE_URL}${escapeHtml(item.id)}</guid>
+      <link>${escapeHtml(url)}</link>
+      <guid isPermaLink="false">${SITE_URL}${escapeHtml(item.id)}</guid>
       <pubDate>${dateToRss(item.date)}</pubDate>
       <description>${escapeHtml(item.summary)}</description>
     </item>`;
@@ -1075,8 +1075,12 @@ function renderSitemap(syncDate) {
 
 function publicationNews(publication) {
   const person = publication.authors[0] || OWNER_NAME;
-  const venue = publication.venue || "a new venue";
-  const title = `Congratulations to ${person} and collaborators on publishing "${publication.title}" in ${venue}.`;
+  const venue = (publication.venue || "a new venue").replace(/^\d{4} /, "");
+  const others = joinNames(publication.authors.filter((author) => author !== OWNER_NAME));
+  // On one's own page one does not congratulate oneself.
+  const title = person === OWNER_NAME
+    ? `Our paper "${publication.title}" is out in ${venue}${others ? `, with ${others}` : ""}.`
+    : `Congratulations to ${person} and collaborators on publishing "${publication.title}" in ${venue}.`;
   const links = [
     publication.doiUrl ? { label: "DOI", url: publication.doiUrl } : null,
     publication.code ? { label: "Code", url: publication.code } : null,

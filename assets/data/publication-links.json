@@ -42,7 +42,8 @@
     "project": "https://ltl-tamp.github.io/DRP/",
     "image": "assets/publications/pub-dual-reactive.jpg",
     "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
-    "imageSource": "Figure 1(b)"
+    "imageSource": "Figure 1(b)",
+    "code": "https://github.com/USTCzzl/double_reactive"
   },
   "doi:10.1109/tcyb.2026.3668425": {
     "id": "pub-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation",

@@ -1,7 +1,7 @@
 [
   {
     "name": "DHRNet-MP-PC",
-    "description": "Code for improved grasping of thin and stacked objects with DHRNet and multiview perception-based trajectory control.",
+    "description": "Grasping thin and stacked objects with DHRNet and multi-view trajectory control.",
     "url": "https://github.com/USTCzzl/DHRNet-MP-PC",
     "stars": 1,
     "forks": 0,
@@ -10,7 +10,7 @@
   },
   {
     "name": "HRG_Net",
-    "description": "high resolution network for robotic grasping",
+    "description": "High-resolution network for robotic grasping.",
     "url": "https://github.com/USTCzzl/HRG_Net",
     "stars": 20,
     "forks": 4,
@@ -19,7 +19,7 @@
   },
   {
     "name": "double_reactive",
-    "description": "Repository related to dual reactive planning for heterogeneous robots in unknown environments.",
+    "description": "Dual reactive planning for heterogeneous robots in unknown environments.",
     "url": "https://github.com/USTCzzl/double_reactive",
     "stars": 0,
     "forks": 0,
@@ -28,7 +28,7 @@
   },
   {
     "name": "Task-and-Motion-Planning",
-    "description": "Notes in Robot Task and Motion Planning",
+    "description": "Notes on robot task and motion planning.",
     "url": "https://github.com/USTCzzl/Task-and-Motion-Planning",
     "stars": 1,
     "forks": 0,

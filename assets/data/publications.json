@@ -210,7 +210,7 @@
     "arxiv": "",
     "dblpUrl": "https://dblp.org/rec/journals/ral/ZhouLK26",
     "id": "pub-dual-reactive",
-    "code": "#code-placeholder",
+    "code": "https://github.com/USTCzzl/double_reactive",
     "image": "assets/publications/pub-dual-reactive.jpg",
     "video": "#video-placeholder",
     "citationKey": "ZhouLK26",

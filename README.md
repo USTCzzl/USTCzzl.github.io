@@ -1,15 +1,14 @@
 # Zhangli Zhou Academic Homepage
 
-This is a static GitHub Pages homepage draft for `https://ustczzl.github.io/`.
-It replaces the current AcademicPages template front page with a single-page research profile focused on papers, videos, code, CV, and contact links.
+This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pages: research, selected papers, videos, news, publications, code, CV, visitors, and contact.
 
 ## Files
 
 - `index.html` - homepage content and SEO metadata
 - `styles.css` - responsive layout and visual system
-- `script.js` - navigation, publication search/filter/year controls, BibTeX copy, private paper counts, and visitor statistics
+- `script.js` - navigation, the two states of the hero, the video player, publication search/filter/year controls, BibTeX copy, private paper counts, and visitor statistics
 - `planner-demo.js` - the interactive planning demo in Research: a robot that replans around obstacles while it fetches a key, unlocks a door, and reaches a goal
-- `visitor-map.js` - the world map in Visitors: land and coastlines, a heat map of all recorded visits (point at or tap a light to see the city, the number of visits and the last date), continent names that give way to country names as readers zoom in, the visitor and the lab with their names, and the route between them. Below the map the page lists visits by country and the most recent places. Readers zoom with the buttons, Ctrl or ⌘ and the scroll wheel, a trackpad pinch or two fingers, and pan by dragging
+- `visitor-map.js` - the world map in Visitors: land and coastlines, a heat map of all recorded visits (point at or tap a light to see the city, the number of visits and the last date), continent names that give way to country names as readers zoom in, the visitor and the lab with their names, and the route between them. On wide screens the map fills the band and the text stands over the empty Pacific; `--map-west` in `styles.css` is the longitude at the left edge. Below the map the page lists visits by country and the most recent places. Readers zoom with the buttons, Ctrl or ⌘ and the scroll wheel, a trackpad pinch or two fingers, and pan by dragging
 - `cloudflare/visit-counter/` - the Cloudflare Worker that counts visits by city for the heat map
 - `assets/data/visitor-places.json` - a daily copy of the recorded places, used when the counter cannot be reached
 - `assets/data/world-land.js` - the land outline for that map: Natural Earth 1:50m land (public domain), simplified to about 0.08 degrees
@@ -19,6 +18,7 @@ It replaces the current AcademicPages template front page with a single-page res
 - `assets/data/news.json` - editable news source
 - `assets/data/publication-links.json` - one entry per paper, keyed by lowercase DOI: cover image, alt text, figure number, and arXiv/project/code/video links preserved during publication sync
 - `assets/publications/pub-*.jpg` - paper covers, each cropped from a figure in that paper (960 x 640, 3:2)
+- `assets/publications/pub-*-560.webp` - lighter copies of the same covers for the publication list
 - `assets/publications/lead-*.webp` - the complete figure shown with the first selected paper
 - `assets/hero/` - the photograph at the top of the page, in two states, and the link preview image (Open Graph). Both states come from Figure 2 of the RCAR 2026 keypoint paper, aligned so that only the arm moves
 - `assets/fonts/` - a subset of STIX Two Text for headings and paper titles, with its licence (SIL Open Font License 1.1)
@@ -30,7 +30,8 @@ It replaces the current AcademicPages template front page with a single-page res
 - `scripts/add-news.mjs` - adds an immediate acceptance/news item before DBLP has indexed the paper
 - `.github/workflows/sync-homepage.yml` - GitHub Actions workflow that refreshes verified homepage data every day or on manual dispatch
 - `assets/hero-local-observation.jpg` - robot experiment image named in the structured data for search engines
-- `assets/video-*.jpg` - local YouTube cover images for the video cards
+- `assets/video-*.jpg` - the earlier YouTube covers. The page now shows photographs from the papers instead
+- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` - the ZZ seal as browser and phone icons
 - `robots.txt` and `sitemap.xml` - search engine helpers
 
 ## Deploy
@@ -40,6 +41,19 @@ Place these files at the root of the `USTCzzl.github.io` repository and push to 
 To preview the site locally, run `python3 -m http.server 4173` in this folder and open `http://localhost:4173/`. Opening `index.html` directly also works, but browsers then refuse to load the planning demo and the map.
 
 The included GitHub Actions workflow runs `node scripts/sync-homepage.mjs` every day at 00:17 UTC (08:17 Asia/Singapore) and commits the generated page only when data changed. You can also run it manually from the Actions tab.
+
+## How the page is composed
+
+The page opens dark, turns light for reading, turns dark for the videos, and closes on the dark visitor map.
+
+- **Opening.** On the first visit in a browser tab, only the blue status light on the robot is on. Then the lights come up. `html.is-opened`, set in the head of `index.html`, skips this on later loads. To see it again, open a new tab.
+- **Hero.** The two photographs are two states of one task, "Reach the debris" and "Sweep it up". They alternate. Pointing at a state in the caption, or tapping it, holds its photograph. On wide screens the hero stays in place and the page rises over it like a curtain.
+- **Chinese name.** The three characters are outlines in `index.html`, taken from FandolSong-Regular (GPL with font exception), so no Chinese font has to load.
+- **Selected papers.** Each paper opens with one plain sentence, `<p class="claim">`, above its title. Edit these sentences directly in `index.html`.
+- **Videos.** Clicking a video opens a player on the page (`youtube-nocookie.com`). Nothing is loaded from YouTube before that. To change a video, edit `data-video` and the link in the `#videos` section.
+- **CV.** Five states on one line, from the first degree to the present position, between the `CAREER_START` and `CAREER_END` comments.
+- **Publications on phones.** The list starts with the first eight papers and a "Show all papers" button. Search, filters and links to a paper reach all of them.
+- **Reduced motion.** Readers who ask their system for less motion get the finished page without any of these movements.
 
 ## Homepage sync workflow
 
@@ -99,17 +113,18 @@ A paper found by the daily sync has no cover yet. It appears with a plain venue 
 }
 ```
 
-3. Run `node scripts/sync-homepage.mjs --local-only` to rebuild the page without any network requests.
+3. For a lighter page, save a 560 x 373 WebP copy next to it as `assets/publications/pub-the-paper-title-560.webp`. The list uses it if it is there, and the JPG otherwise.
+4. Run `node scripts/sync-homepage.mjs --local-only` to rebuild the page without any network requests.
 
 The script never borrows an image from another paper. Edit paper cards through these files and the templates in `scripts/sync-homepage.mjs`, because the daily sync regenerates that part of `index.html`. The Selected papers section is plain HTML and can be edited directly.
 
-Experience and education are refreshed from public ORCID records when those lists contain entries. ORCID currently returns no public employment or education entries, so the existing verified CV text is preserved. Research themes, contact details, and selected demo videos remain manually maintained because no current public source can update them reliably without risking false profile information.
+The CV line is rebuilt from ORCID once both the employment and the education list there are public. ORCID currently returns no public entries, so the CV text in `index.html` stays as it is and can be edited directly. Research themes, contact details, and selected demo videos remain manually maintained because no current public source can update them reliably without risking false profile information.
 
 ## Suggested next edits
 
 - Add PDF files under `assets/papers/` and link them from `assets/data/publication-links.json`.
 - Add `assets/Zhangli_Zhou_CV.pdf` and change the CV text link into a download link.
-- Replace or reorder demo video cover images once the final YouTube list is chosen.
+- Put the original video files on the site itself, so that the videos also play where YouTube is blocked.
 - Keep the appointment title and education entries current if they change; automated sources do not currently provide these verified fields.
 
 ## Visitor analytics

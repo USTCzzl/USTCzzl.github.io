@@ -101,9 +101,13 @@ function greatCircle(from, to, pieces = 120) {
 
 export function createVisitorMap(container, lab) {
   const canvas = document.createElement("canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "World map. The places are also listed below it.");
   const ctx = canvas.getContext("2d");
   const layer = document.createElement("canvas");
   const layerCtx = layer.getContext("2d");
+  const controls = document.createElement("div");
+  controls.className = "map-controls";
   const heat = document.createElement("canvas"); // a quarter of the resolution, then smoothed up
   const heatCtx = heat.getContext("2d", { willReadFrequently: true });
   const css = getComputedStyle(container);
@@ -156,6 +160,13 @@ export function createVisitorMap(container, lab) {
   // With many visits the map zooms out as far as it can. Where the whole world fits, the widest
   // empty ocean becomes the seam; on a narrow screen the view turns to where most readers are.
   function autoView() {
+    // The closing scene shows the whole world, turned to a fixed longitude: the layout names the
+    // one at the left edge, so that the text lies over the empty Pacific.
+    const west = parseFloat(css.getPropertyValue("--map-west"));
+    if (Number.isFinite(west)) {
+      const zoom = minZoom();
+      return clampY({ lon: west + 180 / zoom, y: (TOP + BOTTOM) / 2, zoom });
+    }
     if (places.length > 1) {
       const zoom = minZoom();
       const span = 360 / zoom;
@@ -209,7 +220,7 @@ export function createVisitorMap(container, lab) {
   function resize() {
     const width = container.clientWidth;
     const height = container.clientHeight;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1, 3200 / Math.max(1, width));
     size = { width, height, dpr };
     [canvas, layer].forEach((target) => {
       target.width = Math.round(width * dpr);
@@ -267,9 +278,15 @@ export function createVisitorMap(container, lab) {
   }
 
   // Continent names at world scale, country names closer in; a name that would overlap is left out.
+  const buttonArea = () => [
+    controls.offsetLeft - 10,
+    controls.offsetTop - 10,
+    controls.offsetLeft + controls.offsetWidth + 10,
+    controls.offsetTop + controls.offsetHeight + 10
+  ];
+
   function paintNames(g) {
-    // The zoom buttons sit in the top right corner, so no name goes there.
-    const taken = [[size.width - 64, 0, size.width, 150]];
+    const taken = [buttonArea()]; // no name goes behind the zoom buttons
     const world = view.zoom < 2;
     const names = world ? CONTINENTS : COUNTRIES;
     g.textAlign = "center";
@@ -360,7 +377,8 @@ export function createVisitorMap(container, lab) {
     ctx.font = `600 ${size.width < 600 ? 12 : 13}px ${font}`;
     const width = ctx.measureText(text).width;
     let left = side === "right" ? x + 14 : x - 14 - width;
-    const right = size.width - (y < 150 ? 64 : 8); // keep clear of the zoom buttons
+    const [buttons, above, , below] = buttonArea();
+    const right = y > above && y < below ? buttons : size.width - 8;
     if (left + width > right) left = x - 14 - width;
     if (left < 8) left = x + 14;
     ctx.lineJoin = "round";
@@ -540,8 +558,6 @@ export function createVisitorMap(container, lab) {
     }
   }
 
-  const controls = document.createElement("div");
-  controls.className = "map-controls";
   const button = (text, name, action) => {
     const element = Object.assign(document.createElement("button"), { type: "button", textContent: text });
     if (!text) {
@@ -600,8 +616,8 @@ export function createVisitorMap(container, lab) {
     tip.replaceChildren(title, detail);
     tip.hidden = false;
     const top = y - tip.offsetHeight - 14 < 8 ? y + 14 : y - tip.offsetHeight - 14;
-    // Keep clear of the zoom buttons in the top right corner.
-    const right = top < controls.offsetTop + controls.offsetHeight + 6 ? controls.offsetLeft - 8 : size.width - 8;
+    const [buttons, above, , below] = buttonArea();
+    const right = top + tip.offsetHeight > above && top < below ? buttons : size.width - 8;
     const left = Math.min(right - tip.offsetWidth, Math.max(8, x - tip.offsetWidth / 2));
     tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
   }

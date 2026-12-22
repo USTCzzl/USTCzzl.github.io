@@ -22,17 +22,58 @@ if (navToggle && navLinks) {
   });
 }
 
-// Clear over the top of the photograph, dark over the black bands, light elsewhere.
-const darkBands = Array.from(document.querySelectorAll(".hero, .section-night, .site-footer"));
+// The page can grow while it scrolls to a section, for example when the reader's place arrives.
+// Once the scroll is over, go the rest of the way, unless the reader has taken over.
+let destination = null;
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  destination = link && document.getElementById(link.hash.slice(1));
+});
+["wheel", "touchstart", "keydown"].forEach((type) => {
+  window.addEventListener(type, () => {
+    destination = null;
+  }, { passive: true });
+});
+window.addEventListener("scrollend", () => {
+  destination?.scrollIntoView();
+  destination = null;
+});
+
+// Clear over the top of the photograph, dark over the black bands, light elsewhere. The hero stays
+// in place while the page rises over it, so the last band to reach the header is the one on top.
+const hero = document.querySelector(".hero");
+const bands = Array.from(document.querySelectorAll("main > section, .site-footer"));
 
 function updateHeaderTone() {
   const middle = siteHeader.offsetHeight / 2;
-  const overDark = darkBands.some((band) => {
-    const { top, bottom } = band.getBoundingClientRect();
-    return top <= middle && bottom > middle;
-  });
-  siteHeader.dataset.tone = !overDark ? "light" : window.scrollY > 12 ? "dark" : "top";
+  const band = bands.filter((item) => item.getBoundingClientRect().top <= middle).pop() || bands[0];
+  const dark = band.matches(".hero, .section-night, .site-footer");
+  siteHeader.dataset.tone = !dark ? "light" : window.scrollY > 12 ? "dark" : "top";
+  hero.classList.toggle("is-covered", bands[1].getBoundingClientRect().top <= 0);
 }
+
+// Pointing at a state in the caption holds its photograph; a tap holds it until the next tap.
+hero.querySelectorAll("[data-hero-state]").forEach((step) => {
+  const state = step.dataset.heroState;
+  const hold = () => {
+    hero.dataset.hold = state;
+  };
+  const release = () => {
+    delete hero.dataset.hold;
+  };
+  step.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && hold());
+  step.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && release());
+  step.addEventListener("focus", () => step.matches(":focus-visible") && hold());
+  step.addEventListener("blur", release);
+  step.addEventListener("click", () => (hero.dataset.hold === state && !step.matches(":hover") ? release() : hold()));
+});
+
+// The hero is still there under the page. If the keyboard reaches it, bring it back into view.
+hero.addEventListener("focusin", () => {
+  if (hero.classList.contains("is-covered")) {
+    window.scrollTo({ top: 0 });
+  }
+});
 
 // Mark the section being read. The last one is too short to reach the reading line, so the
 // end of the page counts as reading it.
@@ -156,6 +197,27 @@ function populateYearFilter() {
   });
 }
 
+// On a phone the list opens with the first papers and a button for the rest. Anything that looks
+// for a paper opens the whole list.
+const FIRST_PAPERS = 8;
+const publicationList = document.querySelector("[data-publications]");
+const moreButton = document.querySelector("[data-publication-more]");
+
+function foldPublications() {
+  publicationCards.forEach((card, index) => card.classList.toggle("is-extra", index >= FIRST_PAPERS));
+  publicationGroups.forEach((group) => group.classList.toggle("is-extra", !group.querySelector(".publication-card:not(.is-extra)")));
+  publicationList?.classList.toggle("is-folded", publicationCards.length > FIRST_PAPERS + 2);
+}
+
+function unfoldPublications() {
+  publicationList?.classList.remove("is-folded");
+}
+
+moreButton?.addEventListener("click", () => {
+  unfoldPublications();
+  publicationCards[FIRST_PAPERS]?.querySelector("h4 a")?.focus({ preventScroll: true });
+});
+
 function updatePublications() {
   const query = normalize(searchInput ? searchInput.value : "");
   let shown = 0;
@@ -180,7 +242,10 @@ function updatePublications() {
 }
 
 filterButtons.forEach((button) => {
-  button.addEventListener("click", () => setActiveFilter(button.dataset.filter));
+  button.addEventListener("click", () => {
+    unfoldPublications();
+    setActiveFilter(button.dataset.filter);
+  });
 });
 
 function clearFilters() {
@@ -197,27 +262,69 @@ if (clearFiltersButton) {
   clearFiltersButton.addEventListener("click", clearFilters);
 }
 
-// A link to a paper must work even when the current filters hide it.
+// A link to a paper must work even when the current filters or the short list hide it.
 function revealTargetPaper() {
   const target = publicationCards.find((card) => `#${card.id}` === window.location.hash);
-  if (target && target.classList.contains("is-hidden")) {
-    clearFilters();
-    target.scrollIntoView();
+  if (!target) {
+    return;
   }
+  if (target.classList.contains("is-hidden")) {
+    clearFilters();
+  }
+  unfoldPublications();
+  target.scrollIntoView();
 }
 
 window.addEventListener("hashchange", revealTargetPaper);
 
 if (searchInput) {
-  searchInput.addEventListener("input", updatePublications);
+  searchInput.addEventListener("input", () => {
+    unfoldPublications();
+    updatePublications();
+  });
 }
 
 if (yearSelect) {
-  yearSelect.addEventListener("change", updatePublications);
+  yearSelect.addEventListener("change", () => {
+    unfoldPublications();
+    updatePublications();
+  });
 }
 
 populateYearFilter();
+foldPublications();
+if (publicationCards.some((card) => `#${card.id}` === window.location.hash)) {
+  unfoldPublications();
+}
 updatePublications();
+
+// Videos play on the page. YouTube is contacted only once a reader presses play.
+const player = document.querySelector("[data-player]");
+if (player?.showModal) {
+  const frame = player.querySelector("[data-player-frame]");
+  document.querySelectorAll("[data-video]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) {
+        return;
+      }
+      event.preventDefault();
+      const title = link.closest(".video-card").querySelector("h3").textContent;
+      const film = document.createElement("iframe");
+      film.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0&playsinline=1`;
+      film.title = title;
+      film.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      film.allowFullscreen = true;
+      film.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.replaceChildren(film);
+      player.querySelector("[data-player-title]").textContent = title;
+      player.querySelector("[data-player-link]").href = link.href;
+      player.showModal();
+    });
+  });
+  player.querySelector("[data-player-close]").addEventListener("click", () => player.close());
+  player.addEventListener("click", (event) => event.target === player && player.close());
+  player.addEventListener("close", () => frame.replaceChildren());
+}
 
 // Paper counts are for the site owner. They appear only in a browser that has once opened the
 // page with #owner=<key>. This file holds the key's SHA-256 digest, not the key.
@@ -567,8 +674,6 @@ async function fetchJson(url, options = {}, wait = 6500) {
 }
 
 async function loadVisitorInfo() {
-  const statusTarget = document.querySelector("[data-visitor-status]");
-
   try {
     const primary = await fetchJson("https://ipwho.is/");
     if (!primary || primary.success === false) {
@@ -598,9 +703,6 @@ async function loadVisitorInfo() {
         longitude: fallback.longitude
       };
     } catch {
-      if (statusTarget) {
-        statusTarget.textContent = "The IP lookup is unavailable right now, so your location is a guess from your time zone.";
-      }
       return visitorFromClock();
     }
   }
@@ -635,6 +737,22 @@ function describeVisitor(place, where) {
   }
 }
 
+// Where the sentence above comes from.
+function describeSource({ ip, via }) {
+  const status = document.querySelector("[data-visitor-status]");
+  if (!status) {
+    return;
+  }
+  const address = Object.assign(document.createElement("span"), { textContent: ip });
+  if (!ip) {
+    status.textContent = "The IP lookup is unavailable right now, so your location is a guess from your time zone.";
+  } else if (via) {
+    status.replaceChildren("Estimated from your time zone, because your IP address, ", address, `, belongs to a network in ${via}.`);
+  } else {
+    status.replaceChildren("Estimated from your IP address, ", address, ".");
+  }
+}
+
 // Taiwan, Hong Kong and Macao count under China in the list by country.
 const countryOf = (code = "") => (["TW", "HK", "MO"].includes(code.toUpperCase()) ? "CN" : code.toUpperCase());
 
@@ -651,19 +769,19 @@ function shortDate(value = "") {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
-// The lists sit above the contact details. When they grow, a reader who is already looking at
-// the contact details keeps them where they were.
-function describePlaces(recorded) {
+// The visitor section sits above the contact details. When its text grows, a reader who is
+// already looking at the contact details keeps them where they were.
+function changeAboveContact(change) {
   const contact = document.querySelector("#contact");
   const before = contact.getBoundingClientRect().top;
-  writePlaces(recorded);
+  change();
   const moved = contact.getBoundingClientRect().top - before;
-  if (moved && before < window.innerHeight) {
+  if (moved && before < window.innerHeight * 0.65) {
     window.scrollBy({ top: moved, behavior: "instant" });
   }
 }
 
-function writePlaces({ places = [], totals } = {}) {
+function describePlaces({ places = [], totals } = {}) {
   const target = document.querySelector("[data-visitor-places]");
   const tables = document.querySelector("[data-visitor-tables]");
   if (!target || !tables || !places.length) {
@@ -671,9 +789,9 @@ function writePlaces({ places = [], totals } = {}) {
   }
   document.querySelector("[data-visitor-haze]")?.toggleAttribute("hidden", !places.some((place) => place.approx));
   target.hidden = false;
-  tables.hidden = places.length < 4; // a table of one or two rows says less than the map does
+  tables.hidden = places.length < 4; // a list of one or two places says less than the map does
   if (tables.hidden) {
-    target.textContent = "Each reader adds a light to the map. Point at or tap one to see the place.";
+    target.textContent = "The lights are the places this page has been read from. Point at or tap one to see its name.";
     return;
   }
   const count = places.filter((place) => !place.approx).length;
@@ -688,24 +806,20 @@ function writePlaces({ places = [], totals } = {}) {
     `${count ? `${some(count, "city", "cities")} in ` : ""}${some(countries.size, "country", "countries")}. ` +
     "Point at or tap a light on the map to see the place.";
 
-  const row = (name, figure) => {
-    const item = document.createElement("li");
-    item.append(Object.assign(document.createElement("span"), { textContent: name }), Object.assign(document.createElement("small"), { textContent: figure }));
+  const entry = (name, figure) => {
+    const item = document.createElement("span");
+    item.append(name, Object.assign(document.createElement("small"), { textContent: figure }));
     return item;
   };
-  const most = Math.max(...countries.values());
-  const byCountry = [...countries].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([code, total]) => {
-    const item = row(countryName(code) || "Unknown", `${total.toLocaleString("en-US")} ${total === 1 ? "visit" : "visits"}`);
-    const bar = document.createElement("i");
-    bar.style.width = `${Math.max(3, (total / most) * 100)}%`;
-    item.append(bar);
-    return item;
-  });
+  const byCountry = [...countries]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([code, total]) => entry(countryName(code) || "Unknown", total.toLocaleString("en-US")));
   const recent = [...places]
     .filter((place) => place.last_seen)
     .sort((a, b) => b.last_seen.localeCompare(a.last_seen) || b.visits - a.visits)
-    .slice(0, 8)
-    .map((place) => row(placeName(place), shortDate(place.last_seen)));
+    .slice(0, 6)
+    .map((place) => entry(place.approx ? placeName(place) : place.city || placeName(place), shortDate(place.last_seen)));
   document.querySelector("[data-visitor-countries]")?.replaceChildren(...byCountry);
   document.querySelector("[data-visitor-recent]")?.replaceChildren(...recent);
 }
@@ -733,20 +847,17 @@ async function updateVisitorPanel() {
       }
     : await loadVisitorInfo();
   const where = [Number(visitor.latitude), Number(visitor.longitude)];
-  describeVisitor([visitor.city, visitor.country].filter((part, k, parts) => part && !(k && parts[0] && part.startsWith(parts[0]))).join(", "), where);
-  const status = document.querySelector("[data-visitor-status]");
-  if (status && visitor.ip) {
-    const ip = Object.assign(document.createElement("span"), { textContent: visitor.ip });
-    if (visitor.via) {
-      status.replaceChildren("Estimated from your time zone, because your IP address, ", ip, `, belongs to a network in ${visitor.via}.`);
-    } else {
-      status.replaceChildren("Estimated from your IP address, ", ip, ".");
-    }
-  }
+  const place = [visitor.city, visitor.country]
+    .filter((part, k, parts) => part && !(k && parts[0] && part.startsWith(parts[0])))
+    .join(", ");
+  changeAboveContact(() => {
+    describeVisitor(place, where);
+    describeSource(visitor);
+  });
 
   const map = await drawing;
   const showPlaces = (recorded) => {
-    describePlaces(recorded);
+    changeAboveContact(() => describePlaces(recorded));
     map?.showPlaces((recorded.places || []).map((place) => ({ ...place, label: placeName(place) })));
   };
   if (Array.isArray(early?.places)) {
@@ -781,7 +892,12 @@ function startVisitorPanelWhenNear() {
 }
 
 // Past visits are written at once, so the page has its full height before anyone scrolls down.
-describePlaces(savedPlaces());
+changeAboveContact(() => describePlaces(savedPlaces()));
 
 loadSiteTotals();
 startVisitorPanelWhenNear();
+
+// A link from another page lands at once. Only moves within the page are animated.
+window.addEventListener("load", () => {
+  window.setTimeout(() => document.documentElement.classList.add("is-loaded"), 100);
+});

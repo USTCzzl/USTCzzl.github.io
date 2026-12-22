@@ -61,7 +61,9 @@ async function main() {
   const item = {
     id: `news-${date}-${slugify(`${person}-${paperTitle}`)}`,
     date,
-    title: `Congratulations to ${person} and collaborators on having the paper "${paperTitle}" accepted by ${venue}.`,
+    title: person === "Zhangli Zhou"
+      ? `Our paper "${paperTitle}" has been accepted by ${venue}.`
+      : `Congratulations to ${person} and collaborators on having the paper "${paperTitle}" accepted by ${venue}.`,
     summary: args.summary || `${paperTitle} has been accepted by ${venue}.`,
     links: link ? [{ label: args["link-label"] || "Paper", url: link }] : []
   };
