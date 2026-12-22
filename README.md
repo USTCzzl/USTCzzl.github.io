@@ -126,20 +126,34 @@ The Visitors band names the visitor's estimated location and its distance from t
 
 The map and the IP lookup load only when the visitor scrolls near the `Visitors` section. The daily publication sync leaves this section intact.
 
-## Visit map (Cloudflare Worker)
+## Visit map (Cloudflare)
 
-The heat map needs somewhere to remember past visits, so a small Cloudflare Worker (`cloudflare/visit-counter/worker.js`) keeps one row per city in a D1 database: city, country code, a position rounded to 0.1 degree, and the number of visits. It never stores IP addresses. Cloudflare supplies the location, so no lookup service is involved. A browser counts at most once every six hours, and only page loads of `https://ustczzl.github.io/` count.
+The heat map needs somewhere to remember past visits, so a small program on Cloudflare (`cloudflare/visit-counter/worker.js`) keeps one row per city in a D1 database: city, country code, a position rounded to 0.1 degree, and the number of visits. It never stores IP addresses.
 
-Deploy once, from `cloudflare/visit-counter`:
+It tries to count readers only:
+
+- A visit counts once the reader moves the pointer, scrolls, taps or types, or keeps the page in view for 15 seconds. A browser counts at most once every six hours, and only on `https://ustczzl.github.io/`.
+- Crawlers and server-room networks are left out.
+- A reader behind a proxy has the proxy's address but keeps their own clock. When the time zone and the address disagree, the time zone decides: the visit is filed under that country, with `approx = 1` and no city, and the map shows it as a wide glow.
+- A browser that has opened the owner link (see "Private paper counts") is never counted.
+
+To take a row off the map without deleting it, run `npx wrangler d1 execute homepage-visits --remote --command "UPDATE places SET hidden = 1 WHERE city = '...'"`. The next real visit from that city brings it back, counting from one.
+
+The program runs at two addresses that share the database, because some networks in mainland China block one or both: `https://homepage-visits.ustczzl.workers.dev` and `https://ustczzl-visits.pages.dev`. `VISIT_COUNTERS` in `script.js` lists them, and the page uses whichever answers first. A domain of your own would be more dependable: add it to the Worker in the Cloudflare dashboard and put its address first in the list.
+
+After changing `worker.js`, deploy both, starting in `cloudflare/visit-counter`:
 
 ```bash
-npx wrangler login
-npx wrangler d1 create homepage-visits
-npx wrangler d1 execute homepage-visits --remote --file schema.sql
 npx wrangler deploy
 ```
 
-Put the `database_id` printed by the second command into `wrangler.toml` before running the last two, then put the Worker address printed by `wrangler deploy` into `VISIT_COUNTER` in `script.js`. The counter runs at `https://homepage-visits.ustczzl.workers.dev`. The daily sync copies the recorded places to `assets/data/visitor-places.json`, which the page uses when the counter cannot be reached.
+```bash
+cd pages && npx wrangler pages deploy --branch main
+```
+
+For a new Cloudflare account, run `npx wrangler login` and `npx wrangler d1 create homepage-visits` first, put the printed `database_id` into both `wrangler.toml` files, and create the table with `npx wrangler d1 execute homepage-visits --remote --file schema.sql`. `zones.js` lists which country each time zone belongs to, from the public-domain IANA database.
+
+The daily sync copies the recorded places to `assets/data/visitor-places.json` and the busiest 150 of them into `index.html`. The page shows that copy until the counter answers, or when it cannot be reached. The lists under the map appear once there are four places.
 
 ## Data sources used for this draft
 

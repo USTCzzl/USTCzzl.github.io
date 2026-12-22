@@ -1221,22 +1221,6 @@ select {
   background: var(--night);
 }
 
-.band-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.band-head a {
-  color: var(--on-night-2);
-  font-size: 15px;
-}
-
-.band-head a:hover {
-  color: #fff;
-}
-
 .video-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

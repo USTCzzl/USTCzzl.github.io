@@ -1154,10 +1154,11 @@ async function fetchCrossrefPublication(orcidWork) {
   return parseCrossrefWork(payload.message || {}, orcidWork);
 }
 
-// Keep a daily copy of the visit map, so the page can show it when the counter is unreachable.
+// Keep a daily copy of the visit map. The page carries it, so past visits show at once and also
+// when the counter is unreachable.
 async function saveVisitorPlaces() {
   const script = await fs.readFile(SCRIPT_PATH, "utf8");
-  const counter = script.match(/const VISIT_COUNTER = "([^"]*)";/)?.[1];
+  const counter = script.match(/const VISIT_COUNTERS = \["([^"]*)"/)?.[1];
   if (!counter) {
     return;
   }
@@ -1168,6 +1169,18 @@ async function saveVisitorPlaces() {
   } catch (error) {
     console.warn(`Visit counter unavailable: ${error.message}`);
   }
+}
+
+const PLACES_IN_PAGE = 150; // the busiest; the counter sends the rest
+
+function replaceVisitorPlaces(html, { places = [], totals = {} }) {
+  const data = JSON.stringify({ places: places.slice(0, PLACES_IN_PAGE), totals }).replaceAll("<", "\\u003c");
+  return replaceBetween(
+    html,
+    "<!-- VISITOR_PLACES_START -->",
+    "<!-- VISITOR_PLACES_END -->",
+    `          <script type="application/json" data-visitor-saved>${data}</script>`
+  );
 }
 
 async function writeText(filePath, value) {
@@ -1352,6 +1365,10 @@ async function main() {
   if (news.length) {
     nextHtml = replaceNewsLayout(nextHtml, news);
   }
+  if (!localOnly) {
+    await saveVisitorPlaces();
+  }
+  nextHtml = replaceVisitorPlaces(nextHtml, await readJson(VISITOR_PLACES_PATH, {}));
 
   await Promise.all([
     writeText(INDEX_PATH, nextHtml),
@@ -1378,10 +1395,6 @@ async function main() {
     writeText(FEED_PATH, renderFeed(news)),
     writeText(SITEMAP_PATH, renderSitemap(syncDate))
   ]);
-
-  if (!localOnly) {
-    await saveVisitorPlaces();
-  }
 
   console.log(`Synced ${publications.length} publications and ${projects.length} projects from ${sourceParts.join(" + ") || "local data"}.`);
   if (generatedNews.length) {

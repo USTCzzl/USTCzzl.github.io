@@ -10,6 +10,7 @@ const NORTH = 80; // latitudes shown
 const SOUTH = -58;
 const MAX_ZOOM = 12; // readers can zoom in to about a province
 const LAB_NAME = "Hefei";
+const HAZE = 11; // degrees: how wide the glow is for a reader known only by country
 
 // Place names on the map. Continents show when the whole world is in view, countries once the
 // reader zooms in. Countries are listed from largest to smallest, so a big name wins a clash.
@@ -281,7 +282,7 @@ export function createVisitorMap(container, lab) {
       const [x, y] = toScreen([lon, lat]);
       const half = g.measureText(text).width / 2 + 4;
       const box = [x - half, y - 9, x + half, y + 9];
-      if (box[2] < 0 || box[0] > size.width || box[3] < 0 || box[1] > size.height) continue;
+      if (box[0] < 0 || box[2] > size.width || box[1] < 0 || box[3] > size.height) continue; // whole names only
       if (taken.some((t) => box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3])) continue;
       taken.push(box);
       g.fillText(text, x, y);
@@ -307,13 +308,16 @@ export function createVisitorMap(container, lab) {
     for (const place of places) {
       const [sx, sy] = toScreen([place.lon, place.lat]);
       const [x, y] = [sx / 4, sy / 4];
-      if (x < -radius || y < -radius || x > w + radius || y > h + radius) continue;
-      const weight = 0.25 + 0.55 * (Math.log1p(place.visits) / most);
-      const spot = heatCtx.createRadialGradient(x, y, 0, x, y, radius);
+      const reach = place.approx ? Math.max(radius * 2, (HAZE * scale()) / 4) : radius;
+      if (x < -reach || y < -reach || x > w + reach || y > h + reach) continue;
+      const share = Math.log1p(place.visits) / most;
+      const weight = place.approx ? 0.14 + 0.24 * share : 0.25 + 0.55 * share;
+      const spot = heatCtx.createRadialGradient(x, y, 0, x, y, reach);
       spot.addColorStop(0, `rgba(255, 255, 255, ${weight})`);
+      if (place.approx) spot.addColorStop(0.55, `rgba(255, 255, 255, ${weight * 0.6})`);
       spot.addColorStop(1, "rgba(255, 255, 255, 0)");
       heatCtx.fillStyle = spot;
-      heatCtx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      heatCtx.fillRect(x - reach, y - reach, reach * 2, reach * 2);
     }
     const image = heatCtx.getImageData(0, 0, w, h);
     const data = image.data;
@@ -459,10 +463,11 @@ export function createVisitorMap(container, lab) {
     if (places.length) {
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(heat, 0, 0, heat.width * 4, heat.height * 4);
-      // Each place also gets a small point of light.
+      // Each known city also gets a small point of light.
       ctx.fillStyle = "rgba(255, 236, 214, 0.9)";
       ctx.beginPath();
       for (const place of places) {
+        if (place.approx) continue;
         const [x, y] = toScreen([place.lon, place.lat]);
         if (x < -4 || y < -4 || x > width + 4 || y > size.height + 4) continue;
         ctx.moveTo(x + 1.3, y);
@@ -571,12 +576,13 @@ export function createVisitorMap(container, lab) {
   };
   function placeAt(px, py, reach) {
     let found = null;
-    let best = reach;
+    let best = 2;
     for (const place of places) {
       const [x, y] = toScreen([place.lon, place.lat]);
-      const d = Math.hypot(x - px, y - py);
-      if (d < best) {
-        best = d;
+      const near = Math.hypot(x - px, y - py) / (place.approx ? Math.max(reach, (HAZE / 2) * scale()) : reach);
+      const rank = place.approx ? near + 1 : near; // a city wins over the glow around it
+      if (near < 1 && rank < best) {
+        best = rank;
         found = { place, x, y };
       }
     }
@@ -706,6 +712,7 @@ export function createVisitorMap(container, lab) {
           lat: Number(p.lat),
           lon: Number(p.lon),
           visits: Math.max(1, Number(p.visits) || 1),
+          approx: Boolean(p.approx),
           label: String(p.label || p.city || ""),
           last: String(p.last_seen || "")
         }))

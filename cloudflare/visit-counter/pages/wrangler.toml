@@ -1,0 +1,11 @@
+# The same counter at a second address. Networks in mainland China block workers.dev more often
+# than pages.dev, so the page asks both and uses whichever answers first.
+# Deploy from this folder with `npx wrangler pages deploy --branch main`.
+name = "ustczzl-visits"
+pages_build_output_dir = "./site"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homepage-visits"
+database_id = "7b051872-6d3d-466b-bbe9-079e96a66827"
