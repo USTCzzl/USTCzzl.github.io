@@ -5,28 +5,22 @@
       "country": "US",
       "lat": 33.4,
       "lon": -111.8,
-      "visits": 2,
-      "last_seen": "2026-12-21"
+      "approx": 0,
+      "visits": 1,
+      "last_seen": "2026-12-22"
     },
     {
       "city": "Tokyo",
       "country": "JP",
       "lat": 35.7,
       "lon": 139.7,
-      "visits": 1,
-      "last_seen": "2026-12-21"
-    },
-    {
-      "city": "Boydton",
-      "country": "US",
-      "lat": 36.7,
-      "lon": -78.4,
+      "approx": 0,
       "visits": 1,
       "last_seen": "2026-12-21"
     }
   ],
   "totals": {
-    "places": 3,
-    "visits": 4
+    "places": 2,
+    "visits": 2
   }
 }
