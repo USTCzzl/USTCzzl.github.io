@@ -1,12 +1,12 @@
 {
-  "lastCheckedDate": "2026-12-25",
+  "lastCheckedDate": "2026-12-26",
   "timezone": "Asia/Singapore",
   "sources": {
     "DBLP": true,
     "ORCID": true,
     "ORCIDProfile": true,
     "OpenAlex": true,
-    "Crossref": true,
+    "Crossref": false,
     "GitHub": true
   },
   "featuredProjects": 4,
