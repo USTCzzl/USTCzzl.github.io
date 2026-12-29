@@ -2778,3 +2778,103 @@ main > section:not(.hero),
     opacity: 1;
   }
 }
+
+.planner-controls select {
+  color:var(--ink);background-color:white;cursor:pointer;border:1px solid var(--line-2);
+  padding:7px 11px;border-radius:10px;font:500 14px var(--sans);max-width:123px
+}
+.planner.is-loading .planner-stage{aspect-ratio:2.08;display:grid;place-items:center;background:#101e2a}
+.planner.is-loading .floor-plan{opacity:.2}
+.planner.is-loading .planner-stage::before{content:"Loading Unitree Go2…";position:absolute;color:#fff;z-index:2}
+@media(max-width:950px){
+  .planner-bar{column-gap:18px}
+  .planner-controls button {padding-inline:12px}
+  .planner-controls select{padding-inline:5px;font-size:13px}
+}
+@media(max-width:763px){
+ .planner-controls {gap:6px;flex-wrap:wrap}
+ .planner .planner-controls button{font-size:13px;padding:9px 12px}
+ .planner .planner-controls select{font-size:13px;max-width:100px}
+ .planner.is-loading .planner-stage{aspect-ratio:.89;max-height:590px}
+}
+@media(max-width:410px){
+ .planner .planner-controls button{padding-inline:9px}
+ .planner .planner-controls select {max-width:88px;padding-inline:4px;font-size:12px}
+}
+@media(max-width:380px){
+ .planner .planner-controls button{font-size:12px;padding-inline:8px}
+ .planner .planner-controls select{max-width:80px}
+ .planner .planner-controls{gap:4px}
+}
+/* Reactive planning. The large canvas is swapped in only after a successful WebGL frame. */
+.planner {scroll-margin-top:12px}
+.planner-stage {position:relative; isolation:isolate; border-radius:9px}
+.planner.is-spatial .planner-stage {aspect-ratio:2.08; background:#121c24; color:white}
+.planner.is-spatial .floor-plan {display:none}
+.planner .sim-canvas {position:absolute; inset:0; height:100%; cursor:crosshair; touch-action:pan-y pinch-zoom; outline-offset:-3px}
+.planner.is-expanded .sim-canvas {touch-action:none}
+.planner .sim-map {position:absolute; z-index:2; left:20px; bottom:18px; width:clamp(150px,20%,238px); height:auto; border-radius:5px; overflow:hidden; box-shadow:0 2px 16px #0003; cursor:crosshair; border:1px solid #ffffff50}
+.sim-head,.sim-foot {position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding:16px 20px;z-index:2;font-size:14px}
+.sim-head {top:0;background:linear-gradient(180deg,#051223a3,transparent);padding-bottom:40px}
+.sim-foot {bottom:0;background:linear-gradient(0deg,#06121e91,transparent);padding-top:36px;justify-content:flex-end;gap:20px}
+.sim-model {display:flex;align-items:center;font-size:16px;font-weight:600;gap:10px;text-shadow:0 1px 4px #0009}
+.sim-model span {font-size:13px;font-weight:400;color:#eef5fa;padding-left:11px;border-left:1px solid #ffffff6e;line-height:1.15}
+.sim-model i {width:7px;height:7px;background:#55e7c3;border-radius:50%;box-shadow:0 0 8px #38ffaa66}
+.planner.is-paused .sim-model i {background:#ffc070;box-shadow:none}
+.sim-cameras,.sim-tools {display:flex;align-items:stretch;gap:2px;padding:3px;pointer-events:auto;border:1px solid #ffffff33;border-radius:8px;background:#091623c9;backdrop-filter:blur(12px)}
+.sim-head button,.sim-foot button {padding:7px 14px;min-height:32px;line-height:1.2;font-size:13px;border:0;border-radius:5px;color:#f5fbff;background:transparent;cursor:pointer;font-weight:500}
+.sim-head button:focus-visible,.sim-foot button:focus-visible {outline-color:#fff}
+.sim-head button:hover,.sim-foot button:hover {background:#ffffff26}
+.sim-head button[aria-pressed=true] {color:#101a23;background:#f6fafc}
+.sim-foot button {min-width:34px;font-size:19px;padding:3px 8px;display:grid;place-items:center}
+.sim-foot [data-scan]{font-size:13px;display:flex;gap:7px;justify-content:center;padding-inline:10px}
+.sim-foot [data-scan]::before{content:"";width:7px;height:7px;border:1px solid currentColor;border-radius:50%}
+.sim-foot [data-scan][aria-pressed=true]::before {border-color:#64e0ff;background:#64e0ff;box-shadow:0 0 6px #49cdeb88}
+.sim-tools svg{width:18px;height:18px}
+.sim-stats {display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums;font-size:13px;font-weight:550;text-shadow:0 1px 5px #030a16,0 1px 12px #030a16}
+.planner.is-expanded {position:fixed;inset:0;z-index:120;background:var(--paper);margin:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
+.planner.is-expanded .planner-stage {border-radius:0;aspect-ratio:auto;flex:1 0 240px}
+.planner.is-expanded .planner-bar {width:min(1200px,100% - 48px);margin:16px auto max(18px,env(safe-area-inset-bottom));gap:16px}
+.planner.is-expanded figcaption {display:none}
+.planner.is-expanded .sim-tools svg {transform:rotate(180deg)}
+@media(max-width:900px){
+ .planner.is-spatial:not(.is-expanded) .planner-stage{aspect-ratio:1.68}
+ .sim-head,.sim-foot {padding-inline:12px}
+ .sim-foot {bottom:0;gap:12px}
+ .sim-head {padding-top:12px}
+ .sim-stats {gap:12px}
+ .planner .sim-map{left:12px;bottom:15px}
+}
+@media(max-width:763px){
+ .planner.is-spatial:not(.is-expanded) .planner-stage {aspect-ratio: .89;max-height:590px}
+ .sim-head,.sim-foot{padding-inline:10px}
+ .sim-head{padding-top:10px}
+ .sim-foot{padding-bottom:10px;flex-direction:column;align-items:flex-end;gap:6px}
+ .sim-model {gap:6px;font-size:13px}
+ .sim-model span{display:none}
+ .sim-head button {font-size:12px;padding:6px 9px}
+ .sim-head {justify-content:center}
+ .sim-model{position:absolute;top:58px;left:14px;font-size:11px}
+ .sim-model span {display:inline;font-size:11px;padding-left:6px}
+ .sim-head{padding-bottom:48px}
+ .sim-cameras {width:100%}
+ .sim-cameras button {flex:1;padding-inline:4px}
+ .sim-foot button {min-width:32px;padding-inline:6px}
+ .sim-foot [data-scan] {padding-inline:8px}
+ .sim-stats {font-size:11px;gap:12px;padding-right:4px}
+ .planner .sim-map {width:64px;left:10px;bottom:10px}
+ .planner.is-expanded .planner-bar {width:calc(100% - 28px);gap:10px;margin-top:10px}
+ .planner.is-expanded .planner-task{display:none}
+ .planner.is-expanded .planner-controls{margin-top:6px}
+}
+@media(max-width:360px){.sim-head button{padding-inline:7px}.sim-model {font-size:12px}.sim-model i {display:none}.sim-head,.sim-foot {padding-inline:6px}.planner .sim-map{left:6px;width:66px}}
+@media(max-height:560px) and (orientation:landscape) {
+ .planner.is-expanded .planner-task,.planner.is-expanded .sim-map{display:none}
+ .planner.is-expanded .planner-bar{display:block;margin:6px auto}
+ .planner.is-expanded .planner-panel{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .planner.is-expanded .planner-controls{margin:0}
+}
+
+@media(max-width:764px){.planner.at-door .sim-model {display:none}}
+.planner.is-loading .floor-plan{visibility:hidden}
+@media(prefers-reduced-motion: reduce){.planner *{transition:none!important}}

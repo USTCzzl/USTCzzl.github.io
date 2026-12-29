@@ -32,7 +32,14 @@
         sessionStorage.setItem("zzl-homepage-opened", "1");
       } catch {}
     </script>
-    <link rel="preload" href="assets/fonts/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+      // A cross-origin font preload is blocked when previewing a downloaded folder.
+      if (location.protocol !== "file:") {
+        const font = document.createElement("link");
+        Object.assign(font, { rel: "preload", as: "font", type: "font/woff2", crossOrigin: "anonymous", href: "assets/fonts/stix-two-text.woff2" });
+        document.head.append(font);
+      }
+    </script>
     <link rel="stylesheet" href="styles.css">
     <script type="application/ld+json">
       {
@@ -141,9 +148,27 @@
             so that robots can plan, react, perceive, and collaborate under limited observation and changing task conditions.
           </p>
 
-          <figure class="planner" data-planner hidden>
+          <figure class="planner is-loading" id="planning-demo" data-planner hidden>
             <div class="planner-stage" data-planner-stage>
-              <canvas role="img" aria-label="Floor plan seen from above. A small quadruped robot fetches a key, unlocks a door, and walks to a goal. When its laser finds an obstacle, it plans a new path."></canvas>
+              <canvas class="floor-plan" role="img" aria-label="Interactive plan of the room. Click the floor to add or remove an obstacle."></canvas>
+              <div class="sim-head" data-3d-only hidden>
+                <div class="sim-model"><i></i>Unitree Go2<span>Simulation</span></div>
+                <div class="sim-cameras" role="group" aria-label="Camera view">
+                  <button type="button" data-camera="follow" aria-pressed="true">Follow</button>
+                  <button type="button" data-camera="onboard" aria-pressed="false">Onboard</button>
+                  <button type="button" data-camera="overview" aria-pressed="false">Overview</button>
+                  <button type="button" data-camera="lidar" aria-pressed="false">LiDAR</button>
+                </div>
+              </div>
+              <div class="sim-foot" data-3d-only hidden>
+                <div class="sim-stats"><span data-speed></span><span data-replans></span></div>
+                <div class="sim-tools">
+                  <button type="button" data-scan aria-label="Show LiDAR returns" aria-pressed="true" title="Show or hide LiDAR returns">Scan</button>
+                  <button type="button" data-zoom="out" title="Zoom out" aria-label="Zoom out">−</button>
+                  <button type="button" data-zoom="in" title="Zoom in" aria-label="Zoom in">+</button>
+                  <button type="button" data-expand title="Expand view" aria-label="Expand view" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg></button>
+                </div>
+              </div>
             </div>
             <div class="planner-bar">
               <div class="planner-task">
@@ -156,8 +181,13 @@
                 </ol>
               </div>
               <div class="planner-panel">
-                <p class="planner-status" data-planner-status></p>
+                <p class="planner-status" role="status" data-planner-status></p>
                 <div class="planner-controls">
+                  <select aria-label="Obstacle type" title="Choose an obstacle to place" data-obstacle>
+                    <option value="crate">Crate</option>
+                    <option value="across">Barrier ↔</option>
+                    <option value="along">Barrier ↕</option>
+                  </select>
                   <button class="is-primary" type="button" data-planner-block>Block its path</button>
                   <button type="button" data-planner-clear>Clear</button>
                   <button type="button" data-planner-play>Pause</button>
@@ -165,8 +195,8 @@
               </div>
             </div>
             <figcaption>
-              <strong>Try it.</strong> The robot knows the floor plan but not what is lying on the floor. Click anywhere to drop an obstacle.
-              Once its laser finds it, the robot replans and keeps the same task. This is a toy version of reactive temporal logic planning.
+              <strong>Try it.</strong> Choose a crate or barrier, then click the floor to place it. Click an obstacle to remove it. The robot knows the floor plan and uses simulated LiDAR to detect new obstacles. It must collect the key, open the door and reach the goal in order.
+              <span data-3d-only hidden>Drag to look around. Onboard shows the robot’s view. LiDAR shows the range measurements. <a href="assets/research/NOTICE.txt">Model credits</a></span>
             </figcaption>
           </figure>
 

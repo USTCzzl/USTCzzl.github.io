@@ -112,15 +112,20 @@ if (planner && "IntersectionObserver" in window) {
   const nearby = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) {
       nearby.disconnect();
-      import("./planner-demo.js")
-        .then(({ startPlannerDemo }) => startPlannerDemo(planner))
-        .catch((error) => {
+      const demo = document.createElement("script");
+      demo.src = "planner-demo.js";
+      demo.onload = () => {
+        try { demo.startPlannerDemo(planner); }
+        catch (error) {
           console.warn("Planning demo unavailable:", error);
           planner.hidden = true;
-        });
+        }
+      };
+      demo.onerror = () => { planner.hidden = true; };
+      document.head.append(demo);
     }
-  }, { rootMargin: "800px 0px" });
-  nearby.observe(document.querySelector("#research"));
+  }, { rootMargin: "750px 0px" });
+  nearby.observe(planner);
 }
 
 const yearTarget = document.querySelector("[data-current-year]");
