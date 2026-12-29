@@ -10,6 +10,15 @@
       "last_seen": "2026-12-27"
     },
     {
+      "city": "",
+      "country": "CN",
+      "lat": 35,
+      "lon": 103,
+      "approx": 1,
+      "visits": 1,
+      "last_seen": "2026-12-29"
+    },
+    {
       "city": "Tokyo",
       "country": "JP",
       "lat": 35.7,
@@ -20,7 +29,7 @@
     }
   ],
   "totals": {
-    "places": 2,
-    "visits": 4
+    "places": 3,
+    "visits": 5
   }
 }
