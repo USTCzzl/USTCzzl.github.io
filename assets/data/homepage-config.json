@@ -3,22 +3,8 @@
   "research": {
     "topics": [
       {
-        "title": "Task and motion planning",
-        "description": "I translate everyday instructions into temporal logic. When a task becomes infeasible, my planners relax lower-priority requirements while preserving essential constraints.",
-        "papers": [
-          {
-            "doi": "10.1109/tro.2026.3718074",
-            "label": "Language to verifiable plans"
-          },
-          {
-            "doi": "10.1109/tie.2026.3699864",
-            "label": "Relaxing task constraints"
-          }
-        ]
-      },
-      {
         "title": "Multi-robot coordination",
-        "description": "I study how robots divide work as they explore and gain new capabilities. A quadruped that finds a key, for example, can unlock a door for a drone.",
+        "description": "I study how robot teams reassign tasks as they discover obstacles and gain new capabilities. A quadruped that finds a key can open a door for a drone.",
         "papers": [
           {
             "doi": "10.1109/lra.2026.3693941",
@@ -31,16 +17,26 @@
         ]
       },
       {
-        "title": "Vision-guided manipulation",
-        "description": "With a camera on its wrist, a robot sees only part of a scene. I use these partial views to adapt to a human partner’s actions and refine grasps on thin or stacked objects.",
+        "title": "Human–robot collaboration",
+        "description": "A robot with a wrist camera can miss what a person does. I study when it should look again and how it can revise its plan after a partner helps or interrupts.",
         "papers": [
           {
             "doi": "10.1109/tase.2023.3304842",
-            "label": "Human–robot collaboration"
+            "label": "Planning with local observations"
+          }
+        ]
+      },
+      {
+        "title": "Language-guided planning",
+        "description": "I turn ambiguous requests into temporal logic specifications. If a tool disappears, the robot can look for another way to satisfy the same goal.",
+        "papers": [
+          {
+            "doi": "10.1109/tro.2026.3718074",
+            "label": "Language to verifiable plans"
           },
           {
-            "doi": "10.1109/tai.2023.3341833",
-            "label": "Thin and stacked objects"
+            "doi": "10.1109/tie.2026.3699864",
+            "label": "Relaxing task constraints"
           }
         ]
       }

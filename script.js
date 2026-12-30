@@ -105,29 +105,81 @@ if (siteHeader) {
   window.addEventListener("resize", updateHeader);
 }
 
-// The planning demo loads only when a reader gets near it.
-const planner = document.querySelector("[data-planner]");
-if (planner && "IntersectionObserver" in window) {
-  planner.hidden = false;
-  const nearby = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) {
-      nearby.disconnect();
-      const demo = document.createElement("script");
-      demo.src = "planner-demo.js";
-      demo.onload = () => {
-        try { demo.startPlannerDemo(planner); }
-        catch (error) {
-          console.warn("Planning demo unavailable:", error);
-          planner.hidden = true;
-        }
-      };
-      demo.onerror = () => { planner.hidden = true; };
-      document.head.append(demo);
+// Load only the selected air–ground, tower or drink scene. A click bypasses the near-viewport trigger.
+function startResearch(init) {
+  const shell=document.querySelector('[data-research-studio]');
+  if(!shell||!window.IntersectionObserver||!window.ResizeObserver)return;
+  const buttons=[...shell.querySelectorAll('[data-lab-tab]')];
+  const panels=buttons.map(b=>document.getElementById(b.getAttribute('aria-controls')));
+  const started=new Set();
+  let selected=0,lib;
+  const indexForHash=()=>buttons.findIndex(b=>location.hash==='#'+b.dataset.anchor);
+  function load(){
+    if(!lib)lib=init().catch(err=>{
+      lib=null;
+      const error=shell.querySelector('[data-load-fault]');error.hidden=false;
+      console.warn('Experiment loader unavailable',err.message);
+      return null
+    });
+    lib.then(factory=>{
+      if(!factory||started.has(selected))return;
+      const panel=panels[selected];
+      if(panel.clientWidth===0)return;
+      started.add(selected);
+      try{
+        if(selected===0)factory.startPlannerDemo(panel);
+        else factory.startExperiment(panel,panel.dataset.experiment);
+      }catch(e){panel.classList.remove('is-loading');shell.querySelector('[data-load-fault]').hidden=false;console.warn(e)}
+    })
+  }
+  function choose(i,interact=false){
+    selected=i;
+    panels.forEach((panel,j)=>{
+      panel.hidden=i!==j;
+      buttons[j].tabIndex=i===j?0:-1;
+      buttons[j].setAttribute('aria-selected',String(i===j));
+    });
+    panels[i].dispatchEvent(new Event('experiment-show'));
+    if(interact){
+      try{history.replaceState(null,'','#'+buttons[i].dataset.anchor)}catch{}
+      load();
+      const space=shell.getBoundingClientRect();
+      if(space.top>Math.max(140,innerHeight*.22)||space.top<68)
+        shell.scrollIntoView({block:'start',behavior:'instant'})
     }
-  }, { rootMargin: "750px 0px" });
-  nearby.observe(planner);
+  }
+  shell.hidden=false;
+  choose(Math.max(0,indexForHash()));
+  const nearby=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){nearby.disconnect();load()}
+  },{rootMargin:'135px 0px'});
+  nearby.observe(shell);
+  buttons.forEach((btn,i)=>{
+    btn.addEventListener('click',()=>choose(i,true));
+    btn.addEventListener('keydown',e=>{
+      const n=buttons.length;
+      const k={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+      if(k==null)return;
+      e.preventDefault();choose(k,true);buttons[k].focus({preventScroll:true})
+    });
+  });
+  shell.querySelector('[data-load-fault] button').addEventListener('click',()=>{
+    shell.querySelector('[data-load-fault]').hidden=true;started.delete(selected);load()
+  });
+  function go(){
+    const i=indexForHash();if(i<0)return;
+    choose(i);load();shell.scrollIntoView({block:'start',behavior:'instant'})
+  }
+  window.addEventListener('hashchange',go);
+  if(indexForHash()>=0)requestAnimationFrame(go)
 }
-
+startResearch(()=>new Promise((resolve,reject)=>{
+  const demo=document.createElement('script');
+  demo.src='planner-demo.js';
+  demo.onload=()=>resolve(demo);
+  demo.onerror=()=>{demo.remove();reject(new Error('Unable to load the experiments'))};
+  document.head.append(demo);
+}));
 const yearTarget = document.querySelector("[data-current-year]");
 if (yearTarget) {
   yearTarget.textContent = String(new Date().getFullYear());

@@ -2878,3 +2878,188 @@ main > section:not(.hero),
 @media(max-width:764px){.planner.at-door .sim-model {display:none}}
 .planner.is-loading .floor-plan{visibility:hidden}
 @media(prefers-reduced-motion: reduce){.planner *{transition:none!important}}
+
+/* Three research questions share one stage. */
+.research-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.research-heading a{font-size:15px;font-weight:530;text-decoration:none}
+.research-heading a:hover{text-decoration:underline}
+#research .research-intro{margin:15px 0 0;font:400 clamp(19px,1.7vw,24px)/1.36 var(--serif);letter-spacing:-.009em;max-width:46em;color:var(--ink-2);text-wrap:balance}
+.research-studio{position:relative;scroll-margin-top:6px;margin-top:17px}
+.research-studio [data-nav-target]{position:absolute;top:0;left:0}
+.lab-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line-2)}
+.lab-tabs button{appearance:none;text-align:left;padding:12px 4px 14px 0;position:relative;color:#566573;font-weight:500;border:0;background:none;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:clamp(15px,1.35vw,18px)}
+.lab-tabs button::after{content:'';position:absolute;bottom:-1px;width:100%;height:3px;background:transparent}
+.lab-tabs small{font:450 13px/1 var(--sans);letter-spacing:.03em;color:var(--ink-3)}
+.lab-tabs em{font-style:normal}
+.lab-tabs button[aria-selected=true],.lab-tabs button:hover{color:var(--accent)}
+.lab-tabs button[aria-selected=true] small{color:inherit}
+.lab-tabs button[aria-selected=true]::after{background:var(--accent)}
+.lab-tabs button[aria-selected=true]{font-weight:630}
+.research-studio .planner{margin:0}
+.research-studio .planner:not([hidden]){display:flex;flex-direction:column}
+.lab-prompt{order:-1;display:flex;gap:12px 20px;align-items:center;justify-content:space-between;margin:16px 0}
+.lab-prompt h3{font:450 clamp(21px,2.04vw,29px)/1.18 var(--serif);letter-spacing:-.019em;text-wrap:balance}
+.lab-prompt .planner-controls{margin-top:0;flex-shrink:0}
+.lab-prompt button:disabled,.lab-prompt select:disabled{opacity:.52;cursor:default}
+.research-studio .planner-bar{align-items:center;gap:16px;margin-top:18px}
+.research-studio .planner-bar .automaton{width:100%;max-width:450px}
+.research-studio .planner-status{text-align:right;font-size:15px;max-width:35em}
+.research-studio .planner-formula{font-size:21px}
+.research-studio .planner:not(.is-expanded) figcaption{max-width:none;line-height:1.58;margin-top:19px;padding-top:15px;text-wrap:pretty}
+.research-studio figcaption a{font-weight:530;white-space:nowrap}
+.research-studio figcaption .credits{color:#566673;font-size:13px}
+.research-studio .planner.is-loading .planner-stage:before{content:attr(data-loading);font-size:14px;letter-spacing:.02em}
+.lab-failed .planner-stage{display:grid;place-items:center;aspect-ratio:auto;min-height:155px;background:#172938;color:#fff;padding:24px;text-align:center}
+[data-load-fault]{color:var(--rust);padding:12px 0}
+[data-load-fault] button{color:inherit;cursor:pointer;border:0;background:none;text-decoration:underline}
+.research-studio .planner.is-expanded .lab-prompt{order:3;justify-content:center;margin:8px auto 17px;width:calc(100% - 24px)}
+.planner.is-expanded .lab-prompt h3{display:none}
+.research-studio .planner.is-expanded .planner-bar{margin:12px auto 0}
+.research-studio .planner.is-expanded .planner-task{display:none}
+.research-studio .planner.is-expanded .planner-status{max-width:none;grid-column:1/-1;text-align:center}
+.research-studio .planner.is-expanded .planner-stage{order:0}
+.research-studio .planner.is-expanded .planner-bar{order:2}
+[data-experiment] .automaton{margin-top:23px}
+[data-experiment] .sim-stats{gap:15px}
+[data-experiment] .sim-canvas{cursor:grab}
+[data-experiment] .sim-tools button{font-weight:500}
+[data-experiment] .sim-model{white-space:nowrap}
+[data-experiment] .sim-stats span:first-child{color:#a4f2ff}
+[data-experiment] .sim-head button{padding-inline:12px}
+[data-experiment] .sim-foot{justify-content:space-between}
+[data-experiment] .sim-foot .sim-stats{padding:5px 4px}
+@media(min-width:1001px){
+ #research .planner.is-spatial:not(.is-expanded) .planner-stage{height:clamp(354px,calc(100svh - 400px),568px);aspect-ratio:auto}
+ .lab-prompt .planner-controls button{padding-inline:16px}
+}
+@media(max-width:1000px){
+ .lab-prompt{align-items:flex-start;flex-direction:column}
+ .lab-tabs button{gap:7px}
+ .research-studio .planner-bar{grid-template-columns:1fr 1fr}
+ .research-studio .planner-status{font-size:14px}
+ .research-studio{margin-top:20px}
+}
+@media(max-width:763px){
+ .lab-tabs button{font-size:14px;line-height:1.24;font-weight:530;justify-content:center;padding:12px 0;text-align:center}
+ .lab-tabs em,.lab-tabs small{display:none}
+ .lab-prompt{gap:12px;margin:17px 0 14px}
+ .lab-prompt h3{font-size:21px;line-height:1.16;text-wrap:pretty}
+ .research-studio .planner-bar{display:flex;flex-direction:column-reverse;align-items:stretch;margin-top:12px;gap:10px}
+ .research-studio .planner-status{text-align:left;line-height:1.4;min-height:1.4em}
+ .research-studio .planner-formula{font-size:19px}
+ #research .research-intro{font-size:18px;line-height:1.31;margin-top:11px}
+ .research-heading a{font-size:13px}
+ .research-studio{margin-top:15px}
+ .research-studio figcaption{font-size:14px}
+ .research-studio .planner-controls{width:100%;justify-content:flex-start;gap:6px}
+ .research-studio .planner-controls button{padding-inline:11px;min-height:37px;font-size:13px}
+ [data-experiment] .sim-head button{padding-inline:6px}
+ [data-experiment] .sim-foot{flex-direction:row;align-items:end;padding:30px 10px 12px}
+ [data-experiment] .sim-stats{flex-direction:column;align-items:start;gap:0;font-size:12px}
+ [data-experiment] .sim-model{background:#0f1f2fb8;border-radius:4px;left:10px;padding:3px 8px}
+ .research-studio .planner.is-expanded .planner-controls{justify-content:center}
+ .research-studio .planner.is-expanded .lab-prompt{margin-top:4px}
+}
+@media(max-width:414px){
+ .research-studio .planner-controls button{padding-inline:9px;font-size:12.5px}
+ .research-studio .planner-controls select{padding-inline:5px;max-width:84px;font-size:12.5px}
+ .research-studio .planner-controls{gap:5px}
+}
+@media(max-width:385px){
+ .research-studio .planner-controls button{font-size:12px;padding-inline:7px}
+ .research-studio .planner-controls select{font-size:12px;max-width:74px}
+ .research-studio .planner-controls{gap:4px}
+ .lab-tabs button{font-size:13px}
+}
+@media(max-width:352px){
+ .research-studio .planner-controls{display:grid;grid-template-columns:1fr 1fr}
+ .research-studio .planner-controls select{width:100%;max-width:100%;text-align:center}
+ .research-heading a{font-size:12px}
+}
+@media(max-height:580px) and (orientation:landscape) {
+ .research-studio .planner.is-expanded .planner-bar{display:none}
+ .research-studio .planner.is-expanded .lab-prompt{margin:4px auto;flex-flow:row}
+ .research-studio .planner.is-expanded .planner-stage{min-height:155px;flex-basis:145px}
+}
+
+@media(max-width:763px){
+ [data-experiment="grasp"] .sim-model{display:none}
+ [data-experiment="grasp"] .sim-foot{padding-top:36px}
+}
+@media(max-width:420px) {
+ #lab-grasp .planner-controls{gap:4px}
+ #lab-grasp .planner-controls button{padding-inline:8px}
+}
+/* The sticky header creates a stacking context above main. Suppress it while the stage is expanded. */
+html.lab-expanded .site-header { visibility:hidden; pointer-events:none }
+html.lab-expanded main > #research { z-index:100 }
+
+/* The research question and three experiments share the article width. */
+#research .research-intro{font-size:clamp(25px,2.3vw,34px);line-height:1.18;color:var(--ink);letter-spacing:-.019em;max-width:38em;margin-top:23px;text-wrap:balance}
+#research .research-purpose{font-size:17px;color:var(--ink-2);line-height:1.48;margin-top:10px;max-width:60em;text-wrap:pretty}
+.lab-tabs b{font-weight:inherit}
+#lab-plan .planner-controls{flex-wrap:wrap}
+#lab-plan .lab-prompt h3{font-size:clamp(21px,1.85vw,25px)}
+#lab-coffee .lab-prompt h3{font-style:italic;font-size:30px}
+[data-recipes]{display:flex;gap:0;border:1px solid var(--line-2);border-radius:32px;padding:2px;background:#f2f6f7}
+[data-recipes] button{padding-block:5px;border:none;background:none;font-size:14px}
+[data-recipes] button[aria-pressed=true]{background:var(--accent);color:white}
+[data-experiment] .planner-controls>button[aria-pressed=true],[data-flight][aria-pressed=true]{background:#e4f4f0;border-color:var(--accent);color:var(--accent)}
+#lab-coffee .planner-formula span.is-current{color:var(--rust)}
+#lab-coffee .planner-formula span.is-done{color:var(--accent)}
+#lab-plan .planner-controls button,#lab-plan .planner-controls select{padding-inline:13px;font-size:14px}
+#lab-plan .planner-controls select{max-width:115px}
+@media(max-width:1120px){
+ #lab-plan .lab-prompt{flex-direction:column;align-items:start}
+}
+@media(max-width:763px){
+ #research .research-intro{font-size:23px;margin-top:15px;line-height:1.17}
+ #research .research-purpose{font-size:15px;margin-top:10px}
+ .lab-tabs button{font-size:13px}
+ .lab-tabs em{display:block}
+ .lab-tabs b{text-transform:lowercase}
+ .lab-tabs button{text-align:center}
+ #lab-coffee .lab-prompt h3{font-size:24px}
+ #lab-plan .planner-controls{display:grid;grid-template-columns:1fr 1fr 1fr}
+ #lab-plan .planner-controls button,#lab-plan .planner-controls select{font-size:13px;max-width:100%;min-width:0;padding-inline:4px}
+ #lab-plan .sim-cameras button{padding-inline:5px}
+ [data-experiment] .planner-controls{flex-wrap:wrap}
+ #lab-coffee .planner-controls{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px}
+ #lab-coffee [data-recipes]{grid-column:1/3;grid-row:1}
+ #lab-coffee [data-recipes] button{flex:1;min-height:31px}
+ #lab-coffee [data-restart],#lab-coffee [data-run]{grid-row:1}
+ #lab-coffee [data-spoon],#lab-coffee [data-cap]{grid-column:span 2}
+ #lab-tower .planner-controls button{flex:auto}
+ .lab-prompt button{white-space:nowrap}
+}
+@media(max-width:370px){.lab-tabs button{font-size:12px}}
+.research-studio{scroll-margin-top:-9px}
+#lab-coffee .intent-label{margin-left:auto;font:525 14px/1.3 var(--sans);color:var(--ink-2)}
+#lab-coffee .intent-label small{display:block;color:var(--ink-3);font:400 12px/1.3 var(--sans)}
+#lab-coffee .automaton{margin-top:5px}
+#lab-coffee .planner-bar{grid-template-columns: minmax(410px,1fr) 1fr}
+#lab-coffee .planner-formula{font-size:18px;line-height:1.38;letter-spacing:0}
+#lab-coffee .planner-formula span{white-space:nowrap}
+#lab-tower .automaton{margin-top:0}
+.planner.is-expanded .intent-label{display:none}
+@media(max-width:1120px){
+ #lab-coffee .lab-prompt{display:grid;grid-template-columns:68px 1fr;align-items:center;column-gap:14px}
+ #lab-coffee .lab-prompt h3{grid-column:span 2}
+ #lab-coffee .intent-label{margin:0;font-size:13px}
+ #lab-coffee .planner-controls{justify-content:flex-start}
+ #lab-coffee.is-expanded .lab-prompt{display:flex;align-items:center}
+}
+@media(max-width:763px){
+ #lab-coffee .lab-prompt{grid-template-columns:1fr auto}
+ #lab-coffee .lab-prompt h3{grid-column:auto}
+ #lab-coffee .intent-label{text-align:right;max-width:125px}
+ #lab-coffee .planner-controls{grid-column:span 2}
+ #lab-coffee .planner-formula{font-size:clamp(14px,4.05vw,17px)}
+ #lab-coffee .planner-formula sub{font-size:.7em}
+ #lab-plan .sim-map{width:51px}
+ #lab-plan .sim-model{background:#0a1a2ab3;border-radius:4px;left:10px;padding:3px 6px}
+}
+@media(max-width:370px){
+ #lab-tower .planner-controls{display:grid;grid-template-columns:1fr 1fr}
+ #lab-plan .sim-head button{padding-inline:3px}
+}

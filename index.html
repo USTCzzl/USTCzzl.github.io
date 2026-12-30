@@ -142,20 +142,44 @@
 
       <section class="section" id="research" aria-labelledby="research-title">
         <div class="wrap">
-          <h2 class="display" id="research-title">Research</h2>
-          <p class="lead">
-            My work connects reactive temporal logic planning, <span class="keep">high-resolution</span> robotic grasping, and practical robot experiments,
-            so that robots can plan, react, perceive, and collaborate under limited observation and changing task conditions.
-          </p>
-
-          <figure class="planner is-loading" id="planning-demo" data-planner hidden>
-            <div class="planner-stage" data-planner-stage>
+          <div class="research-heading">
+            <h2 class="display" id="research-title">Research</h2>
+            <a href="#selected">Selected papers ↘</a>
+          </div>
+          <p class="research-intro">How can robots reliably accomplish complex tasks in uncertain and changing environments?</p>
+          <p class="research-purpose">I use temporal logic to help robots work together, adapt to people and check plans against everyday requests.</p>
+          <div class="research-studio" id="planning-demo" data-research-studio hidden>
+            <span data-nav-target id="tower-demo"></span><span data-nav-target id="coffee-demo"></span>
+            <div class="lab-tabs" role="tablist" aria-label="Interactive research examples">
+              <button type="button" role="tab" aria-selected="true" id="tab-plan" aria-controls="lab-plan" data-lab-tab data-anchor="planning-demo"><small>01</small><span><em>Multi-robot </em><b>Coordination</b></span></button>
+              <button type="button" role="tab" aria-selected="false" id="tab-tower" aria-controls="lab-tower" data-lab-tab data-anchor="tower-demo"><small>02</small><span><em>Human–robot </em><b>Collaboration</b></span></button>
+              <button type="button" role="tab" aria-selected="false" id="tab-coffee" aria-controls="lab-coffee" data-lab-tab data-anchor="coffee-demo"><small>03</small><span><em>Language-guided </em><b>Planning</b></span></button>
+            </div>
+            <p data-load-fault hidden>Unable to load the viewer. <button type="button">Retry</button></p>
+          <figure class="planner is-loading" id="lab-plan" data-planner role="tabpanel" aria-labelledby="tab-plan">
+            <div class="lab-prompt">
+              <h3>Who inspects the site if the drone lands?</h3>
+              <div class="planner-controls">
+                  <button type="button" data-flight aria-pressed="false">Land UAV</button>
+                  <button type="button" data-site>Target A</button>
+                  <select aria-label="Obstacle type" title="Choose an obstacle to place" data-obstacle>
+                    <option value="crate">Crate</option>
+                    <option value="across">Barrier ↔</option>
+                    <option value="along">Barrier ↕</option>
+                  </select>
+                  <button class="is-primary" type="button" data-planner-block>Block path</button>
+                  <button type="button" data-planner-clear>Clear</button>
+                  <button type="button" data-planner-play>Pause</button>
+                </div>
+            </div>
+            <div class="planner-stage" data-planner-stage data-loading="Loading the inspection team…">
               <canvas class="floor-plan" role="img" aria-label="Interactive plan of the room. Click the floor to add or remove an obstacle."></canvas>
               <div class="sim-head" data-3d-only hidden>
-                <div class="sim-model"><i></i>Unitree Go2<span>Simulation</span></div>
+                <div class="sim-model"><i></i>Unitree Go2 + UAV<span>Simulation</span></div>
                 <div class="sim-cameras" role="group" aria-label="Camera view">
                   <button type="button" data-camera="follow" aria-pressed="true">Follow</button>
-                  <button type="button" data-camera="onboard" aria-pressed="false">Onboard</button>
+                  <button type="button" data-camera="onboard" aria-pressed="false">Go2</button>
+                  <button type="button" data-camera="air" aria-pressed="false">UAV</button>
                   <button type="button" data-camera="overview" aria-pressed="false">Overview</button>
                   <button type="button" data-camera="lidar" aria-pressed="false">LiDAR</button>
                 </div>
@@ -182,43 +206,99 @@
               </div>
               <div class="planner-panel">
                 <p class="planner-status" role="status" data-planner-status></p>
-                <div class="planner-controls">
-                  <select aria-label="Obstacle type" title="Choose an obstacle to place" data-obstacle>
-                    <option value="crate">Crate</option>
-                    <option value="across">Barrier ↔</option>
-                    <option value="along">Barrier ↕</option>
-                  </select>
-                  <button class="is-primary" type="button" data-planner-block>Block its path</button>
-                  <button type="button" data-planner-clear>Clear</button>
-                  <button type="button" data-planner-play>Pause</button>
-                </div>
+
               </div>
             </div>
             <figcaption>
-              <strong>Try it.</strong> Choose a crate or barrier, then click the floor to place it. Click an obstacle to remove it. The robot knows the floor plan and uses simulated LiDAR to detect new obstacles. It must collect the key, open the door and reach the goal in order.
-              <span data-3d-only hidden>Drag to look around. Onboard shows the robot’s view. LiDAR shows the range measurements. <a href="assets/research/NOTICE.txt">Model credits</a></span>
+              <strong>Land the drone.</strong> Go2 collects the key and opens the gate. The drone scouts ahead and inspects the target. If it lands, Go2 takes over. In Overview, click the other target to redirect the team or click the floor to add or remove obstacles. LiDAR shows simulated returns.
+              <a href="#pub-dual-reactive">RA-L 2026 ↘</a> · <a href="#pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot">TIE 2024 ↘</a> · <a href="assets/research/NOTICE.txt" class="credits">Credits</a>
             </figcaption>
           </figure>
+          <figure class="planner is-loading" id="lab-tower" role="tabpanel" aria-labelledby="tab-tower" aria-label="Tower assembly with a human partner under partial observation." data-experiment="tower" hidden>
+            <div class="lab-prompt">
+              <h3>When will the arm notice a change?</h3>
+              <div class="planner-controls">
+                <button type="button" class="is-primary" data-help disabled>Add body</button>
+                <button type="button"  data-remove disabled>Remove body</button>
+                <button type="button"  data-restart disabled>Restart</button>
+                <button type="button"  data-run disabled>Pause</button>
+              </div>
+            </div>
+            <div class="planner-stage" data-loading="Loading Franka Panda…">
+              <div data-fallback hidden>This browser could not start the 3D scene. Try reloading the page or opening it in a WebGL 2 browser.</div>
+              <div class="sim-head" data-3d-only hidden>
+                <div class="sim-model"><i></i>Franka Panda<span>Simulation</span></div>
+                <div class="sim-cameras" role="group" aria-label="Camera view">
+                  <button type="button" data-camera="arm" aria-pressed="true">Arm</button>
+                  <button type="button" data-camera="detail" aria-pressed="false">Close-up</button>
+                  <button type="button" data-camera="wrist" aria-pressed="false">Wrist</button>
+                  <button type="button" data-camera="top" aria-pressed="false">Top</button>
+                </div>
+              </div>
+              <div class="sim-foot" data-3d-only hidden>
+                <div class="sim-stats"><span data-primary></span><span data-secondary></span></div>
+                <div class="sim-tools"><button type="button" data-zoom="out" title="Zoom out" aria-label="Zoom out">−</button>
+                  <button type="button" data-zoom="in" title="Zoom in" aria-label="Zoom in">+</button>
+                  <button type="button" data-expand title="Expand view" aria-label="Expand view" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg></button></div>
+              </div>
+            </div>
+            <div class="planner-bar">
+              <div class="planner-task"><ol class="automaton" aria-hidden="true"><li data-step><i></i></li><li data-step><b>base</b><i></i></li><li data-step><b>body</b><i></i></li><li data-step><b>roof</b><i></i></li></ol></div>
+              <p class="planner-status" role="status" data-note></p>
+            </div>
+            <figcaption>
+              <strong>Add or remove the middle layer.</strong> Your change takes effect when the arm looks away. Compare the stack on the table with the last wrist observation. When the arm looks back, it can skip a step or rebuild the missing layer. Adapted from Fig. 10.
+              <a href="#pub-local-observation">T-ASE 2025 ↘</a> · <a class="credits" href="assets/research/NOTICE.txt">Credits</a>
+            </figcaption>
+          </figure>
+          <figure class="planner is-loading" id="lab-coffee" role="tabpanel" aria-labelledby="tab-coffee" aria-label="A coffee or tea task from an ambiguous request." data-experiment="coffee" hidden>
+            <div class="lab-prompt">
+              <h3>“I am sleepy.”</h3>
+              <span class="intent-label">LLM suggestions <small>Scripted</small></span>
+              <div class="planner-controls">
+                <div role="group" aria-label="Candidate goals" data-recipes><button type="button" data-drink="coffee" aria-pressed="true" disabled>Coffee</button><button type="button" data-drink="tea" aria-pressed="false" disabled>Tea</button></div>
+                <button type="button" class="is-primary" data-spoon disabled>Hide spoon</button>
+                <button type="button"  data-cap disabled>Hide cap</button>
+                <button type="button"  data-restart disabled>Replay</button>
+                <button type="button"  data-run disabled>Pause</button>
+              </div>
+            </div>
+            <div class="planner-stage" data-loading="Loading Franka Panda…">
+              <div data-fallback hidden>This browser could not start the 3D scene. Try reloading the page or opening it in a WebGL 2 browser.</div>
+              <div class="sim-head" data-3d-only hidden>
+                <div class="sim-model"><i></i>Franka Panda<span>Simulation</span></div>
+                <div class="sim-cameras" role="group" aria-label="Camera view">
+                  <button type="button" data-camera="arm" aria-pressed="true">Arm</button>
+                  <button type="button" data-camera="detail" aria-pressed="false">Close-up</button>
+                  <button type="button" data-camera="wrist" aria-pressed="false">Wrist</button>
+                  <button type="button" data-camera="top" aria-pressed="false">Top</button>
+                </div>
+              </div>
+              <div class="sim-foot" data-3d-only hidden>
+                <div class="sim-stats"><span data-primary></span><span data-secondary></span></div>
+                <div class="sim-tools"><button type="button" data-zoom="out" title="Zoom out" aria-label="Zoom out">−</button>
+                  <button type="button" data-zoom="in" title="Zoom in" aria-label="Zoom in">+</button>
+                  <button type="button" data-expand title="Expand view" aria-label="Expand view" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg></button></div>
+              </div>
+            </div>
+            <div class="planner-bar">
+              <div class="planner-task">
+                <p class="planner-formula">φ<sub data-goal-id>1</sub> = ◇(<span data-expect>cup(contains_coffee)</span> ∧ <wbr>◇<span data-water>cup(contains_water)</span>)</p>
+                <ol class="automaton" aria-hidden="true"><li data-step><i></i></li><li data-step><b>goal</b><i></i></li><li data-step><b><span data-ingredient>coffee</span></b><i></i></li><li data-step><b>water</b><i></i></li></ol></div>
+              <p class="planner-status" role="status" data-note></p>
+            </div>
+            <figcaption>
+              <strong>Choose a drink and hide the spoon.</strong> The robot can scoop with a bottle cap. Hide both tools to make it wait, then restore either one. The tool can change while the goal stays fixed. The two suggestions are prewritten. <a href="assets/publications/lead-from-ambiguous-language-to-verifiable-plans.webp" target="_blank" rel="noopener">Paper figure ↗</a> ·
+              <a href="#pub-from-ambiguous-language-to-verifiable-plans">T-RO 2026 ↘</a> · <a class="credits" href="assets/research/NOTICE.txt">Credits</a>
+            </figcaption>
+          </figure>
+          </div>
 
           <div class="research-grid">
             <!-- RESEARCH_TOPICS_START -->
             <article class="research-item">
-              <h3>Task and motion planning</h3>
-              <p>I translate everyday instructions into temporal logic. When a task becomes infeasible, my planners relax lower-priority requirements while preserving essential constraints.</p>
-              <ul>
-                <li>
-                  <a href="#pub-from-ambiguous-language-to-verifiable-plans">Language to verifiable plans</a>
-                  <small>T-RO 2026</small>
-                </li>
-                <li>
-                  <a href="#pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p">Relaxing task constraints</a>
-                  <small>TIE 2026</small>
-                </li>
-              </ul>
-            </article>
-            <article class="research-item">
               <h3>Multi-robot coordination</h3>
-              <p>I study how robots divide work as they explore and gain new capabilities. A quadruped that finds a key, for example, can unlock a door for a drone.</p>
+              <p>I study how robot teams reassign tasks as they discover obstacles and gain new capabilities. A quadruped that finds a key can open a door for a drone.</p>
               <ul>
                 <li>
                   <a href="#pub-dual-reactive">Evolving robot capabilities</a>
@@ -231,16 +311,26 @@
               </ul>
             </article>
             <article class="research-item">
-              <h3>Vision-guided manipulation</h3>
-              <p>With a camera on its wrist, a robot sees only part of a scene. I use these partial views to adapt to a human partner’s actions and refine grasps on thin or stacked objects.</p>
+              <h3>Human–robot collaboration</h3>
+              <p>A robot with a wrist camera can miss what a person does. I study when it should look again and how it can revise its plan after a partner helps or interrupts.</p>
               <ul>
                 <li>
-                  <a href="#pub-local-observation">Human–robot collaboration</a>
+                  <a href="#pub-local-observation">Planning with local observations</a>
                   <small>T-ASE 2025</small>
                 </li>
+              </ul>
+            </article>
+            <article class="research-item">
+              <h3>Language-guided planning</h3>
+              <p>I turn ambiguous requests into temporal logic specifications. If a tool disappears, the robot can look for another way to satisfy the same goal.</p>
+              <ul>
                 <li>
-                  <a href="#pub-thin-stacked">Thin and stacked objects</a>
-                  <small>TAI 2024</small>
+                  <a href="#pub-from-ambiguous-language-to-verifiable-plans">Language to verifiable plans</a>
+                  <small>T-RO 2026</small>
+                </li>
+                <li>
+                  <a href="#pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p">Relaxing task constraints</a>
+                  <small>TIE 2026</small>
                 </li>
               </ul>
             </article>
