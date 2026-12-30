@@ -29,8 +29,8 @@
     "image": "assets/publications/pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation.jpg",
     "id": "pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation",
     "citationKey": "tro20263768328",
-    "imageAlt": "Dexterous robot hand about to pick again while a person moves the green cube away from the bowl",
-    "imageSource": "Figure 11",
+    "imageAlt": "Workflow of a standard diffusion policy: observations that arrive while an action chunk is executed are not used",
+    "imageSource": "Figure 1",
     "project": "https://sites.google.com/view/rcl-dp/project"
   },
   {
@@ -219,7 +219,7 @@
     "imageAlt": "Franka arm replanning its trajectory while a person takes an item off the shelf",
     "imageSource": "Figure 1",
     "code": "",
-    "video": "",
+    "video": "https://www.bilibili.com/video/BV1Pmeq6vEa6/",
     "pdf": ""
   },
   {
@@ -246,7 +246,7 @@
     "id": "pub-dual-reactive",
     "code": "https://github.com/USTCzzl/double_reactive",
     "image": "assets/publications/pub-dual-reactive.jpg",
-    "video": "#video-placeholder",
+    "video": "https://www.youtube.com/watch?v=ArD-8sFmKA8",
     "citationKey": "ZhouLK26",
     "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
     "imageSource": "Figure 1(b)",
@@ -382,7 +382,17 @@
     "citationKey": "ZhouWCCWLK25",
     "imageAlt": "Person and Franka arm working at a shared table, with the tool area and the work area marked",
     "imageSource": "Figure 1",
-    "pdf": ""
+    "pdf": "",
+    "videos": [
+      {
+        "label": "Video: tools",
+        "url": "https://www.youtube.com/watch?v=jKXuOJu1MsA"
+      },
+      {
+        "label": "Video: blocks",
+        "url": "https://www.youtube.com/watch?v=yUs-abJtbuc"
+      }
+    ]
   },
   {
     "key": "doi:10.1109/iros58592.2024.10801925",
@@ -602,11 +612,21 @@
     "image": "assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg",
     "id": "pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot",
     "code": "#code-placeholder",
-    "video": "#video-placeholder",
+    "video": "https://www.youtube.com/watch?v=He1-lEn3ot4",
     "citationKey": "ZhouCCLKS24",
     "imageAlt": "Quadruped robot in an office, first heading for the fridge and then for a nearer drink can",
     "imageSource": "Figure 1",
-    "pdf": ""
+    "pdf": "",
+    "videos": [
+      {
+        "label": "Video: experiment",
+        "url": "https://www.youtube.com/watch?v=He1-lEn3ot4"
+      },
+      {
+        "label": "Video: simulation",
+        "url": "https://www.youtube.com/watch?v=BKQ6SyD0oDw"
+      }
+    ]
   },
   {
     "key": "conf/icdl/WangZZCCCLK23",

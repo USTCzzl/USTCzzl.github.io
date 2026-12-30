@@ -108,9 +108,12 @@ A paper found by the daily sync has no cover yet. It appears with a plain venue 
   "project": "https://...",
   "image": "assets/publications/pub-the-paper-title.jpg",
   "imageAlt": "What the figure shows",
-  "imageSource": "Figure 1"
+  "imageSource": "Figure 1",
+  "video": "https://..."
 }
 ```
+
+If a paper has several videos, also list them all as `"videos": [{ "label": "Video: experiment", "url": "https://..." }]`. The list then shows one link for each.
 
 3. For a lighter page, save a 560 x 373 WebP copy next to it as `assets/publications/pub-the-paper-title-560.webp`. The list uses it if it is there, and the JPG otherwise.
 4. Run `node scripts/sync-homepage.mjs --local-only` to rebuild the page without any network requests.

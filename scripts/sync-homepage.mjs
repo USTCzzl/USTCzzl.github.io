@@ -585,7 +585,7 @@ function dedupePreprints(publications) {
 const PUBLICATION_FIELDS = new Set([
   "key", "type", "year", "publishedDate", "title", "authors", "venue", "journal",
   "booktitle", "volume", "number", "pages", "doi", "doiUrl", "arxiv", "dblpUrl",
-  "id", "citationKey", "code", "video", "pdf", "image", "imageAlt", "imageSource", "project"
+  "id", "citationKey", "code", "video", "videos", "pdf", "image", "imageAlt", "imageSource", "project"
 ]);
 
 function mergeExtras(publications, extrasByKey) {
@@ -741,8 +741,10 @@ function renderPublicationActions(publication, bibtex) {
   if (isUsefulLink(publication.code)) {
     links.push(`<a href="${escapeAttribute(publication.code)}" rel="noopener">Code</a>`);
   }
-  if (isUsefulLink(publication.video)) {
-    links.push(`<a href="${escapeAttribute(publication.video)}" rel="noopener">Video</a>`);
+  // A paper with several videos lists them in "videos", each with its own label.
+  const videos = publication.videos?.length ? publication.videos : [{ label: "Video", url: publication.video }];
+  for (const video of videos.filter((item) => isUsefulLink(item.url))) {
+    links.push(`<a href="${escapeAttribute(video.url)}" rel="noopener">${escapeHtml(video.label)}</a>`);
   }
   links.push(`<button class="copy-bibtex" type="button" data-bibtex="${escapeAttribute(bibtex)}">BibTeX</button>`);
   return links.join("\n                  ");

@@ -2,8 +2,8 @@
   "doi:10.1109/tro.2026.3768328": {
     "id": "pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation",
     "image": "assets/publications/pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation.jpg",
-    "imageAlt": "Dexterous robot hand about to pick again while a person moves the green cube away from the bowl",
-    "imageSource": "Figure 11",
+    "imageAlt": "Workflow of a standard diffusion policy: observations that arrive while an action chunk is executed are not used",
+    "imageSource": "Figure 1",
     "project": "https://sites.google.com/view/rcl-dp/project"
   },
   "doi:10.1109/rcar70436.2026.11765269": {
@@ -42,7 +42,8 @@
     "id": "pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p",
     "image": "assets/publications/pub-relaxed-temporal-logic-motion-planning-via-graphs-of-convex-sets-under-p.jpg",
     "imageAlt": "Franka arm replanning its trajectory while a person takes an item off the shelf",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "video": "https://www.bilibili.com/video/BV1Pmeq6vEa6/"
   },
   "doi:10.1109/lra.2026.3693941": {
     "id": "pub-dual-reactive",
@@ -50,7 +51,8 @@
     "image": "assets/publications/pub-dual-reactive.jpg",
     "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
     "imageSource": "Figure 1(b)",
-    "code": "https://github.com/USTCzzl/double_reactive"
+    "code": "https://github.com/USTCzzl/double_reactive",
+    "video": "https://www.youtube.com/watch?v=ArD-8sFmKA8"
   },
   "doi:10.1109/tcyb.2026.3668425": {
     "id": "pub-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation",
@@ -76,7 +78,17 @@
     "video": "https://www.youtube.com/watch?v=jKXuOJu1MsA",
     "image": "assets/publications/pub-local-observation.jpg",
     "imageAlt": "Person and Franka arm working at a shared table, with the tool area and the work area marked",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "videos": [
+      {
+        "label": "Video: tools",
+        "url": "https://www.youtube.com/watch?v=jKXuOJu1MsA"
+      },
+      {
+        "label": "Video: blocks",
+        "url": "https://www.youtube.com/watch?v=yUs-abJtbuc"
+      }
+    ]
   },
   "doi:10.1109/iros58592.2024.10801925": {
     "id": "pub-leeps-learning-end-to-end-legged-perceptive-parkour-skills-on-challengin",
@@ -125,7 +137,18 @@
     "id": "pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot",
     "image": "assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg",
     "imageAlt": "Quadruped robot in an office, first heading for the fridge and then for a nearer drink can",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "video": "https://www.youtube.com/watch?v=He1-lEn3ot4",
+    "videos": [
+      {
+        "label": "Video: experiment",
+        "url": "https://www.youtube.com/watch?v=He1-lEn3ot4"
+      },
+      {
+        "label": "Video: simulation",
+        "url": "https://www.youtube.com/watch?v=BKQ6SyD0oDw"
+      }
+    ]
   },
   "doi:10.1109/icdl55364.2023.10364491": {
     "id": "pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye",
