@@ -1,4 +1,10 @@
 {
+  "doi:10.1109/tro.2026.3768328": {
+    "id": "pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation",
+    "image": "assets/publications/pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation.jpg",
+    "imageAlt": "Dexterous robot hand about to pick again while a person moves the green cube away from the bowl",
+    "imageSource": "Figure 11"
+  },
   "doi:10.1109/rcar70436.2026.11765269": {
     "id": "pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora",
     "image": "assets/publications/pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora.jpg",

@@ -13,7 +13,6 @@ const BIB_PATH = path.join(DATA_DIR, "publications.bib");
 const NEWS_PATH = path.join(DATA_DIR, "news.json");
 const LINKS_PATH = path.join(DATA_DIR, "publication-links.json");
 const PROJECT_CONFIG_PATH = path.join(DATA_DIR, "homepage-config.json");
-const PROJECTS_PATH = path.join(DATA_DIR, "projects.json");
 const PROFILE_PATH = path.join(DATA_DIR, "profile.json");
 const SYNC_STATUS_PATH = path.join(DATA_DIR, "sync-status.json");
 const FEED_PATH = path.join(ROOT_DIR, "feed.xml");
@@ -27,7 +26,6 @@ const ORCID_EMPLOYMENTS_URL = "https://pub.orcid.org/v3.0/0000-0002-4995-4732/em
 const ORCID_EDUCATIONS_URL = "https://pub.orcid.org/v3.0/0000-0002-4995-4732/educations";
 const OPENALEX_URL = "https://api.openalex.org/works?filter=author.id:A5015310258&sort=publication_date:desc&per-page=100";
 const CROSSREF_WORKS_URL = "https://api.crossref.org/works";
-const GITHUB_REPOSITORIES_URL = "https://api.github.com/users/USTCzzl/repos?per_page=100&sort=updated";
 const SITE_URL = "https://ustczzl.github.io/";
 const OWNER_NAME = "Zhangli Zhou";
 const CLIENT_NAME = "homepage-sync/1.0";
@@ -157,18 +155,6 @@ function formatHumanDate(value) {
   }).format(new Date(`${value.slice(0, 10)}T12:00:00Z`));
 }
 
-function formatShortDate(value = "") {
-  if (!/^\d{4}-\d{2}-\d{2}/.test(value)) {
-    return value;
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-    year: "numeric"
-  }).format(new Date(`${value.slice(0, 10)}T12:00:00Z`));
-}
-
 // "Nov 2026". A date without a month stays as it is.
 function formatMonth(value = "") {
   if (!/^\d{4}-\d{2}/.test(value)) {
@@ -181,10 +167,6 @@ function formatMonth(value = "") {
 // "A", "A and B", "A, B, and C"
 function joinNames(names) {
   return names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
-}
-
-function pluralize(count, singular, plural = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : plural}`;
 }
 
 function parseAttributes(value = "") {
@@ -775,7 +757,7 @@ function renderCover(publication) {
     return `<span class="cover-missing">${escapeHtml(venueBadge(publication))}</span>`;
   }
   const alt = publication.imageAlt || `Figure from ${publication.title}`;
-  // The list shows covers at up to 252 px. A lighter copy next to the original serves that.
+  // The list shows covers at up to 246 px. A lighter copy next to the original serves that.
   const light = publication.image.replace(/\.\w+$/, "-560.webp");
   const [src, width, height] = existsSync(path.join(ROOT_DIR, light)) ? [light, 560, 373] : [publication.image, 960, 640];
   return `<img src="${escapeAttribute(src)}" alt="${escapeAttribute(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">`;
@@ -825,49 +807,6 @@ ${items.map(renderPublicationCard).join("\n\n")}
               </div>
             </section>`;
   }).filter(Boolean).join("\n\n");
-}
-
-function featuredProjectsFromGitHub(repositories, config, previousProjects) {
-  const repositoriesByName = new Map(
-    (repositories || []).map((repository) => [repository.name.toLowerCase(), repository])
-  );
-  const previousByName = new Map(
-    (previousProjects || []).map((repository) => [repository.name.toLowerCase(), repository])
-  );
-
-  return (config.featuredRepositories || []).map((entry) => {
-    const repository = repositoriesByName.get(entry.name.toLowerCase());
-    const previous = previousByName.get(entry.name.toLowerCase()) || {};
-    return {
-      name: repository?.name || previous.name || entry.name,
-      description: entry.description || repository?.description || previous.description || "",
-      url: repository?.html_url || previous.url || `https://github.com/${config.githubUsername}/${entry.name}`,
-      stars: repository?.stargazers_count ?? previous.stars ?? 0,
-      forks: repository?.forks_count ?? previous.forks ?? 0,
-      updatedAt: repository?.updated_at || previous.updatedAt || "",
-      pushedAt: repository?.pushed_at || previous.pushedAt || ""
-    };
-  });
-}
-
-function renderProjectCard(project) {
-  const updatedDate = project.updatedAt ? project.updatedAt.slice(0, 10) : "";
-  const metadata = [
-    // One or two stars say less than none.
-    project.stars >= 10 ? pluralize(project.stars, "star") : "",
-    project.stars >= 10 && project.forks ? pluralize(project.forks, "fork") : "",
-    updatedDate ? `Updated ${formatShortDate(updatedDate)}` : ""
-  ].filter(Boolean).join(" · ");
-
-  return `            <article class="project-card">
-              <h3><a href="${escapeAttribute(project.url)}" rel="noopener">${escapeHtml(project.name)}</a></h3>
-              <p>${escapeHtml(project.description || "Research code and supporting materials.")}</p>
-              <p class="project-meta">${escapeHtml(metadata)}</p>
-            </article>`;
-}
-
-function renderProjects(projects) {
-  return projects.map(renderProjectCard).join("\n");
 }
 
 function renderResearchTopics(research, publications) {
@@ -996,15 +935,6 @@ function replaceNewsLayout(html, items) {
   return html.replace(/          <ul class="news-list"[\s\S]*?          <\/ul>/, () => renderNewsLayout(items));
 }
 
-function replaceProjectLayout(html, projects) {
-  return replaceBetween(
-    html,
-    "<!-- PROJECTS_START -->",
-    "<!-- PROJECTS_END -->",
-    renderProjects(projects)
-  );
-}
-
 function replaceVerifiedProfile(html, profile) {
   // Both lists have to be public on ORCID, otherwise the line would lose half of its states.
   if (!profile.employments?.length || !profile.educations?.length) {
@@ -1015,15 +945,10 @@ function replaceVerifiedProfile(html, profile) {
 
 function replaceSyncLabels(html, syncDate) {
   const label = formatHumanDate(syncDate);
-  return html
-    .replace(
-      /(<p class="last-updated" data-publications-updated>)[^<]*(<\/p>)/,
-      `$1Updated ${label}$2`
-    )
-    .replace(
-      /(<span data-site-updated>)[^<]*(<\/span>)/,
-      `$1Data refreshed ${label}.$2`
-    );
+  return html.replace(
+    /(<span data-site-updated>)[^<]*(<\/span>)/,
+    `$1Data refreshed ${label}.$2`
+  );
 }
 
 function dateToRss(dateValue) {
@@ -1198,7 +1123,6 @@ async function main() {
     extrasByKey,
     existingNews,
     projectConfig,
-    previousProjects,
     previousProfile,
     previousSyncStatus,
     indexHtml
@@ -1206,15 +1130,13 @@ async function main() {
     readJson(PUBLICATIONS_PATH, []),
     readJson(LINKS_PATH, {}),
     readJson(NEWS_PATH, []),
-    readJson(PROJECT_CONFIG_PATH, { githubUsername: "USTCzzl", featuredRepositories: [] }),
-    readJson(PROJECTS_PATH, []),
+    readJson(PROJECT_CONFIG_PATH, {}),
     readJson(PROFILE_PATH, { employments: [], educations: [] }),
     readJson(SYNC_STATUS_PATH, {}),
     fs.readFile(INDEX_PATH, "utf8")
   ]);
 
   let publications = previousPublications.length ? previousPublications : parsePublicationsFromHtml(indexHtml);
-  let projects = previousProjects;
   let profile = previousProfile;
   const sourceParts = [];
   const sourceStatus = {
@@ -1222,8 +1144,7 @@ async function main() {
     ORCID: false,
     ORCIDProfile: false,
     OpenAlex: false,
-    Crossref: false,
-    GitHub: false
+    Crossref: false
   };
   const syncDate = localOnly
     ? previousSyncStatus.lastCheckedDate || singaporeDate()
@@ -1297,26 +1218,6 @@ async function main() {
     sourceStatus.Crossref = crossrefResults.every((result) => result.status === "fulfilled");
     publications = mergePublicationSources(publications, crossrefPublications, previousPublications);
     publications = enrichPublicationDates(publications, mergeWorkSummaries(...dateSummarySources));
-
-    try {
-      const githubHeaders = {
-        accept: "application/vnd.github+json",
-        "x-github-api-version": "2022-11-28"
-      };
-      if (process.env.GITHUB_TOKEN) {
-        githubHeaders.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-      }
-      const repositories = await fetchJson(GITHUB_REPOSITORIES_URL, githubHeaders);
-      projects = featuredProjectsFromGitHub(repositories, projectConfig, previousProjects);
-      sourceStatus.GitHub = true;
-      sourceParts.push("GitHub");
-    } catch (error) {
-      console.warn(`GitHub sync failed: ${error.message}`);
-    }
-  }
-
-  if (!projects.length) {
-    projects = featuredProjectsFromGitHub([], projectConfig, []);
   }
 
   publications = ensureCitationKeys(
@@ -1351,7 +1252,6 @@ async function main() {
     "<!-- PUBLICATIONS_END -->",
     renderPublicationGroups(publications)
   );
-  nextHtml = replaceProjectLayout(nextHtml, projects);
   if (projectConfig.research) {
     nextHtml = replaceBetween(
       nextHtml,
@@ -1379,7 +1279,6 @@ async function main() {
     writeText(PUBLICATIONS_PATH, `${JSON.stringify(publications, null, 2)}\n`),
     writeText(BIB_PATH, `${publications.map(toBibTeX).join("\n\n")}\n`),
     writeText(NEWS_PATH, `${JSON.stringify(news, null, 2)}\n`),
-    writeText(PROJECTS_PATH, `${JSON.stringify(projects, null, 2)}\n`),
     writeText(PROFILE_PATH, `${JSON.stringify({
       source: "ORCID",
       lastCheckedDate: syncDate,
@@ -1390,7 +1289,6 @@ async function main() {
       lastCheckedDate: syncDate,
       timezone: "Asia/Singapore",
       sources: localOnly ? previousSyncStatus.sources || sourceStatus : sourceStatus,
-      featuredProjects: projects.length,
       orcidProfileRecords: {
         employments: profile.employments?.length || 0,
         educations: profile.educations?.length || 0
@@ -1400,7 +1298,7 @@ async function main() {
     writeText(SITEMAP_PATH, renderSitemap(syncDate))
   ]);
 
-  console.log(`Synced ${publications.length} publications and ${projects.length} projects from ${sourceParts.join(" + ") || "local data"}.`);
+  console.log(`Synced ${publications.length} publications from ${sourceParts.join(" + ") || "local data"}.`);
   if (generatedNews.length) {
     console.log(`Added ${generatedNews.length} generated news item(s).`);
   }

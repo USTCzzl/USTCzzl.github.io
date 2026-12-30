@@ -26,9 +26,11 @@
     "code": "",
     "video": "",
     "pdf": "",
-    "image": "",
+    "image": "assets/publications/pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation.jpg",
     "id": "pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation",
-    "citationKey": "tro20263768328"
+    "citationKey": "tro20263768328",
+    "imageAlt": "Dexterous robot hand about to pick again while a person moves the green cube away from the bowl",
+    "imageSource": "Figure 11"
   },
   {
     "key": "doi:10.1109/rcar70436.2026.11765269",

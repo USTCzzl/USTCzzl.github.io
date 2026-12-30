@@ -1,6 +1,6 @@
 # Zhangli Zhou Academic Homepage
 
-This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pages: research, selected papers, videos, news, publications, code, CV, visitors, and contact.
+This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pages: research, selected papers, videos, news, publications, CV, visitors, and contact.
 
 ## Files
 
@@ -22,11 +22,10 @@ This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pa
 - `assets/publications/lead-*.webp` - the complete figure shown with the first selected paper
 - `assets/hero/` - the photograph at the top of the page, in two states, and the link preview image (Open Graph). Both states come from Figure 2 of the RCAR 2026 keypoint paper, aligned so that only the arm moves
 - `assets/fonts/` - a subset of STIX Two Text for headings and paper titles, with its licence (SIL Open Font License 1.1)
-- `assets/data/homepage-config.json` - curated research topics and featured GitHub repositories
-- `assets/data/projects.json` - generated GitHub project metadata
+- `assets/data/homepage-config.json` - curated research topics
 - `assets/data/profile.json` - generated public ORCID employment and education records
 - `assets/data/sync-status.json` - generated daily source status
-- `scripts/sync-homepage.mjs` - refreshes publications, projects, BibTeX, RSS, and news
+- `scripts/sync-homepage.mjs` - refreshes publications, BibTeX, RSS, and news
 - `scripts/add-news.mjs` - adds an immediate acceptance/news item before DBLP has indexed the paper
 - `.github/workflows/sync-homepage.yml` - GitHub Actions workflow that refreshes verified homepage data every day or on manual dispatch
 - `assets/hero-local-observation.jpg` - robot experiment image named in the structured data for search engines
@@ -74,7 +73,7 @@ node scripts/add-news.mjs \
   --link "https://doi.org/..."
 ```
 
-DBLP remains the primary bibliography. ORCID and the ORCID-linked OpenAlex author record discover newer DOI records before DBLP indexes them, and Crossref supplies the canonical metadata. GitHub supplies current metadata for the configured featured repositories. The generated homepage groups journal articles, conference papers, and preprints separately, updates the latest-paper line under the photograph and the five latest news items, refreshes project activity, and records the daily source-check date.
+DBLP remains the primary bibliography. ORCID and the ORCID-linked OpenAlex author record discover newer DOI records before DBLP indexes them, and Crossref supplies the canonical metadata. The generated homepage groups journal articles, conference papers, and preprints separately, updates the latest-paper line under the photograph and the five latest news items, and records the daily source-check date.
 
 Requests to these services carry no contact address. Crossref and OpenAlex answer faster when a client names one. To opt in, set the environment variable `SYNC_CONTACT` to an email address for the sync step.
 

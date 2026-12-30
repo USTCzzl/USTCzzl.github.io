@@ -26,12 +26,10 @@ jobs:
           node-version: "24"
 
       - name: Refresh verified homepage sources
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/sync-homepage.mjs
 
       - name: Commit homepage updates
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Refresh daily homepage data"
-          file_pattern: "index.html feed.xml sitemap.xml assets/data/publications.json assets/data/publications.bib assets/data/news.json assets/data/projects.json assets/data/profile.json assets/data/sync-status.json assets/data/visitor-places.json"
+          file_pattern: "index.html feed.xml sitemap.xml assets/data/publications.json assets/data/publications.bib assets/data/news.json assets/data/profile.json assets/data/sync-status.json assets/data/visitor-places.json"
