@@ -21,7 +21,7 @@ This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pa
 - `assets/publications/pub-*-560.webp` - lighter copies of the same covers for the publication list
 - `assets/publications/lead-*.webp` - the complete figure shown with the first selected paper
 - `assets/hero/` - the photograph at the top of the page, in two states, and the link preview image (Open Graph). Both states come from Figure 2 of the RCAR 2026 keypoint paper, aligned so that only the arm moves
-- `assets/fonts/` - a subset of STIX Two Text for headings and paper titles, with its licence (SIL Open Font License 1.1)
+- `assets/fonts/` - the Latin subsets of Source Serif 4 (headings, paper titles, journal names) and Source Sans 3 (everything else) from Google Fonts, and a subset of STIX Two Text for the formulas, each with its licence (SIL Open Font License 1.1)
 - `assets/data/homepage-config.json` - curated research topics
 - `assets/data/profile.json` - generated public ORCID employment and education records
 - `assets/data/sync-status.json` - generated daily source status
@@ -47,7 +47,7 @@ The page opens dark, turns light for reading, turns dark for the videos, and clo
 
 - **Opening.** On the first visit in a browser tab, only the blue status light on the robot is on. Then the lights come up. `html.is-opened`, set in the head of `index.html`, skips this on later loads. To see it again, open a new tab.
 - **Hero.** The two photographs are two states of one task, "Reach the debris" and "Sweep it up". They alternate. Pointing at a state in the caption, or tapping it, holds its photograph. On wide screens the hero stays in place and the page rises over it like a curtain.
-- **Chinese name.** The three characters are outlines in `index.html`, taken from FandolSong-Regular (GPL with font exception), so no Chinese font has to load.
+- **Chinese name.** The three characters are outlines in `index.html`, taken from Noto Serif SC Medium (Source Han Serif, SIL Open Font License 1.1), so no Chinese font has to load.
 - **Selected papers.** Each paper opens with one plain sentence, `<p class="claim">`, above its title. Edit these sentences directly in `index.html`.
 - **Videos.** Clicking a video opens a player on the page (`youtube-nocookie.com`). Nothing is loaded from YouTube before that. To change a video, edit `data-video` and the link in the `#videos` section.
 - **CV.** Five states on one line, from the first degree to the present position, between the `CAREER_START` and `CAREER_END` comments.
