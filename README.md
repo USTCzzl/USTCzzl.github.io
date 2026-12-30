@@ -131,9 +131,11 @@ The CV line is rebuilt from ORCID once both the employment and the education lis
 
 The homepage shows total visitors and visitors today. Both estimate browsers. Clearing storage, changing devices, browser restrictions and traffic filtering can affect these counts. Local previews never send a visit.
 
-The existing Vercount `site_uv` counter and its one-year local expiry are retained for the cumulative total. The request contains only the canonical homepage URL and a new-visitor flag. Daily counts use the same two Cloudflare hosts and a shared D1 database. Each browser keeps the last day it counted in local storage. The server uses UTC+8. The only daily counter fields are a date and an integer. The first day covers the time since activation. No prior daily count can be recovered from aggregate city data.
+The shared Cloudflare database keeps one cumulative integer and one daily integer per reporting date. On 2026-12-30, the cumulative total started from the verified previous Vercount `site_uv` value of 31. The old browser expiry is reused so existing readers can return without immediately counting as new. The homepage no longer sends requests to Vercount.
 
-The homepage makes no geolocation requests. Like any network request, a counter request exposes the connection's source address to its service provider. The daily Worker does not read or record it. It never returns location information. The old location endpoints return HTTP 410. Old database records and Git history are unchanged. Automatic publication sync does not fetch or publish location data.
+Both hosts serve the same data. Browsers read the public totals, then send at most one increment to a single host per reporting day. The only fields are the current reporting date and the browser’s first-visit flag. The one-year expiry and last counted date stay in local storage. A tab open at midnight refreshes the displayed day without recording another visit.
+
+The page does not request geolocation. Network service providers receive the source address as part of a normal connection. The counter never reads, writes or returns the address. Old location routes on both production hosts return HTTP 410. The original location table was renamed for archival so older deployments cannot read it. Git history is unchanged. Publication sync no longer handles location data.
 
 From `cloudflare/visit-counter`, apply the additive schema before updating both deployments.
 
@@ -144,7 +146,7 @@ cd pages
 npx wrangler pages deploy --branch main
 ```
 
-A read-only `GET /today` returns the reporting date and the daily count. Only the public homepage origin can submit a `POST /today` with the current reporting date. The client sends one increment to a single deployment and does not retry a write. The prior map assets are not referenced by the public page.
+A read-only `GET /counts` returns the reporting date and the two counts. The homepage origin can submit `POST /counts` with the day and a Boolean `first` flag. The prior `/today` route remains available to cached daily-only clients. The previous map is not loaded.
 
 ## Data sources used for this draft
 

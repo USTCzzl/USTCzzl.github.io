@@ -673,98 +673,78 @@ document.querySelectorAll("[data-bibtex]").forEach((button) => {
   });
 });
 
-// Only the public homepage records visits. No browser or network identifier is sent.
+// Two aggregate estimates, deduplicated in this browser without assigning it an ID.
 const HOME = "https://ustczzl.github.io/";
 const COUNTERS = ["https://ustczzl-visits.pages.dev", "https://homepage-visits.ustczzl.workers.dev"];
-const TOTAL_MARK = "zzl-homepage-vercount-until";
+const TOTAL_MARK = "zzl-homepage-vercount-until"; // Reuse the existing expiry for returning readers.
 const TODAY_MARK = "zzl-homepage-counted-day";
 
-function displayVisitors(selector, value) {
-  const output = document.querySelector(selector);
-  if (output) output.textContent = Number.isSafeInteger(value) && value >= 0
-    ? value.toLocaleString("en-US") : "—";
-}
-
-async function readCount(url, options = {}) {
+async function readCount(endpoint, options = {}) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6000);
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch(url, {
+    const response = await fetch(endpoint, {
       credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
       signal: controller.signal, ...options
     });
     if (!response.ok) throw new Error("Counter unavailable");
-    return await response.json();
+    const data = await response.json();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data?.day) ||
+        ![data.today, data.total].every(n => Number.isSafeInteger(n) && n >= 0)) {
+      throw new Error("Invalid counts");
+    }
+    return { endpoint, ...data };
   } finally {
     clearTimeout(timeout);
   }
 }
 
-function mayCount() {
-  try {
-    return !navigator.webdriver && !localStorage.getItem(OWN_VISITS);
-  } catch {
-    return false;
-  }
-}
-
-// Keep the existing Vercount total and the site's existing one-year browser marker.
-async function totalVisitors() {
-  if (navigator.webdriver) return;
-  const now = Date.now();
-  const isNewUv = mayCount() && !(Number(localStorage.getItem(TOTAL_MARK)) > now);
-  const result = await readCount("https://events.vercount.one/api/v2/log", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url: HOME, isNewUv })
-  });
-  const total = Number((result?.data ?? result)?.site_uv ?? NaN);
-  if (result?.status === "error" || !Number.isSafeInteger(total) || total < 0) return;
-  displayVisitors("[data-site-visitors]", total);
-  if (isNewUv) localStorage.setItem(TOTAL_MARK, String(now + 365 * 86400000));
-}
-
 let refreshDay;
-async function visitorsToday(record) {
-  // Both read endpoints share a single counter. Send at most one increment.
-  const { endpoint, day, today } = await Promise.any(COUNTERS.map(async address => {
-    const endpoint = `${address}/today`;
-    const result = await readCount(endpoint);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(result?.day) ||
-        !Number.isSafeInteger(result.today) || result.today < 0) throw new Error("Invalid count");
-    return { endpoint, day: result.day, today: result.today };
-  }));
-  displayVisitors("[data-today-visitors]", today);
+function showVisitors({ day, total, today }) {
+  document.querySelector("[data-site-visitors]").textContent = total.toLocaleString("en-US");
+  const daily = document.querySelector("[data-today-visitors]");
+  daily.textContent = today.toLocaleString("en-US");
   const midnight = Date.parse(`${day}T00:00:00+08:00`) + 86400000;
   clearTimeout(refreshDay);
   refreshDay = setTimeout(() => {
-    displayVisitors("[data-today-visitors]", null);
-    visitorsToday(false).catch(() => {});
+    daily.textContent = "—";
+    updateVisitors(false).catch(() => {});
   }, Math.max(60000, Math.min(86400000, midnight - Date.now() + 1000)));
-  if (!record || !mayCount() || localStorage.getItem(TODAY_MARK) === day) return;
-
-  // The only payload is the public reporting date. Do not retry an uncertain write.
-  const reply = await readCount(endpoint, {
-    method: "POST", headers: { "Content-Type": "text/plain" }, body: day, keepalive: true
-  });
-  if (!Number.isSafeInteger(reply?.today) || reply.today < 0 || reply.day !== day) return;
-  displayVisitors("[data-today-visitors]", reply.today);
-  localStorage.setItem(TODAY_MARK, reply.day);
 }
 
-function startVisitorCounts() {
+async function updateVisitors(record) {
+  // Race reads only. A failed write might have succeeded, so do not replay it.
+  const current = await Promise.any(COUNTERS.map(address => readCount(`${address}/counts`)));
+  showVisitors(current);
+  if (!record || navigator.webdriver) return;
+  const { day, endpoint } = current;
+  try {
+    if (localStorage.getItem(OWN_VISITS) || localStorage.getItem(TODAY_MARK) === day) return;
+    const now = Date.now();
+    const first = !(Number(localStorage.getItem(TOTAL_MARK)) > now);
+    const reply = await readCount(endpoint, {
+      method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ day, first }), keepalive: true
+    });
+    if (reply.day !== day) return;
+    showVisitors(reply);
+    localStorage.setItem(TODAY_MARK, day);
+    if (first) localStorage.setItem(TOTAL_MARK, String(now + 365 * 86400000));
+  } catch {
+    // Blocked storage or a failed increment leaves the read-only counts intact.
+  }
+}
+
+async function startVisitorCounts() {
   if (location.origin !== new URL(HOME).origin || !document.querySelector("#visitors")) return;
-  // Serialize the storage check and the increment across tabs, where supported.
-  const once = (name, update) => {
-    const run = () => Promise.resolve().then(update);
-    const done = navigator.locks?.request ? navigator.locks.request(name, run) : run();
-    done.catch(() => {}); // Each unavailable figure stays a dash.
-  };
-  once(TOTAL_MARK, totalVisitors);
-  once(TODAY_MARK, () => visitorsToday(true));
+  if (navigator.locks?.request) {
+    await navigator.locks.request(TODAY_MARK, () => updateVisitors(true));
+  } else {
+    await updateVisitors(true);
+  }
 }
 
-ownerReady.then(startVisitorCounts);
+ownerReady.then(startVisitorCounts).catch(() => {});
 
 // A link from another page lands at once. Only moves within the page are animated.
 window.addEventListener("load", () => {
