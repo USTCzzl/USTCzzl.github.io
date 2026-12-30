@@ -42,7 +42,7 @@
         }
       }
     </script>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=visitors2">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -1056,33 +1056,18 @@
       </section>
 
       <section class="section-night visitors" id="visitors" aria-labelledby="visitors-title">
-        <div class="visitor-map" data-visitor-map role="group" aria-label="World map of recorded visits, with a line from your estimated location to USTC in Hefei"></div>
-        <div class="wrap visitor-text">
+        <div class="wrap visitor-summary">
           <h2 class="display" id="visitors-title">Visitors</h2>
-          <p class="visitor-lead" data-visitor-lead>See where readers are visiting from.</p>
-          <p class="visitor-meta" data-visitor-status>Your location is estimated from your IP address.</p>
           <dl class="visitor-stats">
-            <div><dt>Page views</dt><dd data-site-views>—</dd></div>
-            <div><dt>Unique visitors</dt><dd data-site-visitors>—</dd></div>
-            <div><dt>Your visits</dt><dd data-local-visits>—</dd></div>
-          </dl>
-        </div>
-        <div class="wrap visitor-log">
-          <div class="visitor-summary">
-            <p class="visitor-places" data-visitor-places hidden></p>
-            <div class="map-key" aria-label="Map key">
-              <span>Visits</span><span>USTC</span><span>Cities</span>
+            <div>
+              <dt>Total visitors</dt>
+              <dd data-site-visitors>—</dd>
             </div>
-          </div>
-          <dl class="visitor-strips" data-visitor-tables hidden>
-            <div><dt>By country</dt><dd data-visitor-countries></dd></div>
-            <div><dt>Recent visits</dt><dd data-visitor-recent></dd></div>
+            <div>
+              <dt title="Beijing time (UTC+8)">Visitors today</dt>
+              <dd data-today-visitors>—</dd>
+            </div>
           </dl>
-          <!-- VISITOR_PLACES_START -->
-          <script type="application/json" data-visitor-saved>{"places":[{"city":"","country":"CN","lat":35,"lon":103,"approx":1,"visits":7,"last_seen":"2026-12-30"},{"city":"Singapore","country":"SG","lat":1.35,"lon":103.8,"approx":0,"visits":5,"last_seen":"2026-12-30"},{"city":"Tokyo","country":"JP","lat":35.7,"lon":139.7,"approx":0,"visits":2,"last_seen":"2026-12-29"}],"totals":{"places":3,"visits":14}}</script>
-              <!-- VISITOR_PLACES_END -->
-          <p class="visitor-notes">Select a city or search by name. Use Ctrl / ⌘ + scroll or pinch to zoom. <span data-visitor-haze hidden>Hollow dots indicate country estimates. </span>Visits are shown at city level or coarser. The map stores no IP addresses. <a href="https://www.vercount.one/" rel="noopener">Vercount</a> estimates page views separately.</p>
-          <p class="map-credit">Map data from <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> · <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
         </div>
       </section>
     </main>
@@ -1123,6 +1108,6 @@
       </div>
     </dialog>
 
-    <script src="script.js" defer></script>
+    <script src="script.js?v=visitors2" defer></script>
   </body>
 </html>

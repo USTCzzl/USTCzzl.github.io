@@ -1,4 +1,4 @@
-# Cloudflare Worker that counts homepage visits by city. Deploy with `npx wrangler deploy`.
+# Cloudflare Worker that counts daily homepage visitors. Deploy with `npx wrangler deploy`.
 name = "homepage-visits"
 main = "worker.js"
 compatibility_date = "2026-12-01"

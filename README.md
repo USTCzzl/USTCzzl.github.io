@@ -8,11 +8,7 @@ This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pa
 - `styles.css` - responsive layout and visual system
 - `script.js` - navigation, the two states of the hero, the video player, publication search/filter/year controls, BibTeX copy, private paper counts, and visitor statistics
 - `planner-demo.js` - the interactive planning demo in Research: a robot that replans around obstacles while it fetches a key, unlocks a door, and reaches a goal
-- `visitor-map.js` draws the route, estimated visits, cities, water and map controls. Choose World, Hefei or USTC, click a city, or search locally by English or Chinese name.
-- `map-detail.js` reads the local vector extracts and loads additional OpenFreeMap tiles as needed. See `assets/data/map/NOTICE.txt` for source credits, licenses and the format of the extracts.
-- `cloudflare/visit-counter/` - the Cloudflare Worker that counts visits by city for the visitor map
-- `assets/data/visitor-places.json` - a daily copy of the recorded places, used when the counter cannot be reached
-- `assets/data/world-land.js` - the land outline for that map: Natural Earth 1:50m land (public domain), simplified to about 0.08 degrees
+- `cloudflare/visit-counter/` serves the daily visitor total.
 - `feed.xml` - RSS feed for research news
 - `assets/data/publications.json` - generated publication data
 - `assets/data/publications.bib` - generated BibTeX export
@@ -44,7 +40,7 @@ The included GitHub Actions workflow runs `node scripts/sync-homepage.mjs` every
 
 ## How the page is composed
 
-The page opens dark, turns light for reading, turns dark for the selected papers, and closes on the dark visitor map.
+The page opens dark, turns light for reading, turns dark for the selected papers, and closes with two visitor counts and contact links.
 
 - **Opening.** On the first visit in a browser tab, only the blue status light on the robot is on. Then the lights come up. `html.is-opened`, set in the head of `index.html`, skips this on later loads. To see it again, open a new tab.
 - **Hero.** The two photographs are two states of one task, "Reach the debris" and "Sweep it up". They alternate. Pointing at a state in the caption, or tapping it, holds its photograph. On wide screens the hero stays in place and the page rises over it like a curtain.
@@ -131,50 +127,24 @@ The CV line is rebuilt from ORCID once both the employment and the education lis
 - Put the original video files on the site itself, so that the videos also play where YouTube is blocked.
 - Keep the appointment title and education entries current if they change; automated sources do not currently provide these verified fields.
 
-## Visitor analytics
+## Visitors
 
-On `https://ustczzl.github.io/`, each page load makes one asynchronous request to [Vercount](https://www.vercount.one/) for site views and estimated unique visitors. The request sends the canonical homepage URL and a new-visitor flag. It omits query strings, fragments and credentials. Like any request, it exposes the client's IP address to the provider.
+The homepage shows total visitors and visitors today. Both estimate browsers. Clearing storage, changing devices, browser restrictions and traffic filtering can affect these counts. Local previews never send a visit.
 
-The browser stores a one-year expiry for the new-visitor flag after a successful request. Clearing or disabling local storage, blocking the request or switching devices can affect the estimates. The separate browser view count continues to use `zzl-homepage-local-visits`. Local previews skip the public counter. If the service is unavailable, the site displays “Unavailable” and the local count and map work independently. The old Glitch badge has no history stored in this repository.
+The existing Vercount `site_uv` counter and its one-year local expiry are retained for the cumulative total. The request contains only the canonical homepage URL and a new-visitor flag. Daily counts use the same two Cloudflare hosts and a shared D1 database. Each browser keeps the last day it counted in local storage. The server uses UTC+8. The only daily counter fields are a date and an integer. The first day covers the time since activation. No prior daily count can be recovered from aggregate city data.
 
-The Visitors band names the visitor's estimated location and its distance from USTC East Campus, and draws both on a map that pans and zooms to show the route.
+The homepage makes no geolocation requests. Like any network request, a counter request exposes the connection's source address to its service provider. The daily Worker does not read or record it. It never returns location information. The old location endpoints return HTTP 410. Old database records and Git history are unchanged. Automatic publication sync does not fetch or publish location data.
 
-- Primary IP lookup: `https://ipwho.is/`
-- Fallback IP lookup: `https://ipapi.co/json/`
-- The overview uses Natural Earth land, water and a search index of 7,300 cities and towns. The cyan point is the public USTC East Campus landmark in Hefei. Grey names provide geographic context. Amber markers and their counts are the recorded visits. A hollow marker means the city is unknown. Country estimates disappear at regional zoom, and city estimates disappear before street detail. The map does not infer individual addresses or show national borders.
-- Preset views of Hefei, the USTC campus area, Tokyo and Singapore use local OpenStreetMap vector extracts loaded when the reader explores the area. Other detailed views can request public map data from https://tiles.openfreemap.org/planet. The service receives normal network metadata and tile addresses for the area in view. Requests omit credentials and referrers. No search text, counts or visitor records are sent there. Availability and detail depend on the provider and local data coverage.
-- Street and building labels refer to the base map. These are separate from the aggregate counts stored in the Cloudflare database. The site uses a local Canvas renderer and a small bundled PBF decoder. No map token or build command is needed for deployment.
+From `cloudflare/visit-counter`, apply the additive schema before updating both deployments.
 
-The map and the IP lookup load only when the visitor scrolls near the `Visitors` section. The daily publication sync leaves this section intact.
-
-## Visit map (Cloudflare)
-
-To show past visits, a small program on Cloudflare (`cloudflare/visit-counter/worker.js`) keeps one row per city in a D1 database: city, country code, a position rounded to 0.1 degree, and the number of visits. It never stores IP addresses.
-
-It tries to count readers only:
-
-- A visit counts once the reader moves the pointer, scrolls, taps or types, or keeps the page in view for 15 seconds. A browser counts at most once every six hours, and only on `https://ustczzl.github.io/`.
-- Crawlers and server-room networks are left out.
-- A reader behind a proxy has the proxy's address but keeps their own clock. When the time zone and the address disagree, the time zone decides: the visit is filed under that country, with `approx = 1` and no city, and the map shows it as a hollow marker.
-- A browser that has opened the owner link (see "Private paper counts") is never counted.
-
-To take a row off the map without deleting it, run `npx wrangler d1 execute homepage-visits --remote --command "UPDATE places SET hidden = 1 WHERE city = '...'"`. The next real visit from that city brings it back, counting from one.
-
-The program runs at two addresses that share the database, because some networks in mainland China block one or both: `https://homepage-visits.ustczzl.workers.dev` and `https://ustczzl-visits.pages.dev`. `VISIT_COUNTERS` in `script.js` lists them, and the page uses whichever answers first. A domain of your own would be more dependable: add it to the Worker in the Cloudflare dashboard and put its address first in the list.
-
-After changing `worker.js`, deploy both, starting in `cloudflare/visit-counter`:
-
-```bash
+```sh
+npx wrangler d1 execute homepage-visits --remote --file schema.sql
 npx wrangler deploy
+cd pages
+npx wrangler pages deploy --branch main
 ```
 
-```bash
-cd pages && npx wrangler pages deploy --branch main
-```
-
-For a new Cloudflare account, run `npx wrangler login` and `npx wrangler d1 create homepage-visits` first, put the printed `database_id` into both `wrangler.toml` files, and create the table with `npx wrangler d1 execute homepage-visits --remote --file schema.sql`. `zones.js` lists which country each time zone belongs to, from the public-domain IANA database.
-
-The daily sync copies the recorded places to `assets/data/visitor-places.json` and the busiest 150 of them into `index.html`. The page shows that copy until the counter answers, or when it cannot be reached. The map shows totals and the most visited countries even with one location. The recent visits list appears once there are four places. Use the country buttons to zoom to a single mapped location or to fit the group of locations.
+A read-only `GET /today` returns the reporting date and the daily count. Only the public homepage origin can submit a `POST /today` with the current reporting date. The client sends one increment to a single deployment and does not retry a write. The prior map assets are not referenced by the public page.
 
 ## Data sources used for this draft
 

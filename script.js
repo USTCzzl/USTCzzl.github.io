@@ -22,7 +22,7 @@ if (navToggle && navLinks) {
   });
 }
 
-// The page can grow while it scrolls to a section, for example when the reader's place arrives.
+// The page can grow while it scrolls to a section, as resources are loaded.
 // Once the scroll is over, go the rest of the way, unless the reader has taken over.
 let destination = null;
 document.addEventListener("click", (event) => {
@@ -597,7 +597,7 @@ function showOwnerCounts() {
   const note = document.createElement("p");
   const hide = document.createElement("button");
   note.className = "owner-note";
-  note.textContent = "Only you can see these counts, and your visits stay off the visitor map. ";
+  note.textContent = "Only you can see these publication counts. ";
   hide.type = "button";
   hide.textContent = "Hide on this device";
   hide.addEventListener("click", () => {
@@ -632,7 +632,7 @@ async function checkOwner() {
   }
 }
 
-checkOwner();
+const ownerReady = checkOwner();
 window.addEventListener("hashchange", checkOwner);
 
 function fallbackCopy(text) {
@@ -673,478 +673,98 @@ document.querySelectorAll("[data-bibtex]").forEach((button) => {
   });
 });
 
-function setText(selector, value) {
-  const target = document.querySelector(selector);
-  if (target) {
-    target.textContent = value;
-  }
+// Only the public homepage records visits. No browser or network identifier is sent.
+const HOME = "https://ustczzl.github.io/";
+const COUNTERS = ["https://ustczzl-visits.pages.dev", "https://homepage-visits.ustczzl.workers.dev"];
+const TOTAL_MARK = "zzl-homepage-vercount-until";
+const TODAY_MARK = "zzl-homepage-counted-day";
+
+function displayVisitors(selector, value) {
+  const output = document.querySelector(selector);
+  if (output) output.textContent = Number.isSafeInteger(value) && value >= 0
+    ? value.toLocaleString("en-US") : "—";
 }
 
-// Numbers count up once, when the reader reaches them.
-function showCount(selector, value) {
-  const target = document.querySelector(selector);
-  if (!target) {
-    return;
-  }
-  const format = (number) => Math.round(number).toLocaleString("en-US");
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-    target.textContent = format(value);
-    return;
-  }
-  const seen = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) {
-      return;
-    }
-    seen.disconnect();
-    const start = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / 1400);
-      target.textContent = format(value * (1 - (1 - t) ** 3));
-      if (t < 1) {
-        requestAnimationFrame(step);
-      }
-    };
-    requestAnimationFrame(step);
-  }, { threshold: 0.8 });
-  seen.observe(target);
-}
-
-function incrementLocalVisits() {
-  const key = "zzl-homepage-local-visits";
-  try {
-    const previous = Number(window.localStorage.getItem(key));
-    const visits = Number.isSafeInteger(previous) && previous >= 0 ? previous + 1 : 1;
-    window.localStorage.setItem(key, String(visits));
-    showCount("[data-local-visits]", visits);
-  } catch {
-    // Without storage the count stays a dash.
-  }
-}
-
-// Count the public homepage once per load, independently of the lazy map.
-async function loadSiteTotals() {
-  const homepage = "https://ustczzl.github.io/";
-  if (!document.querySelector("[data-site-views]") || window.location.origin !== new URL(homepage).origin) {
-    return;
-  }
-
-  const marker = "zzl-homepage-vercount-until";
-  const now = Date.now();
-  let isNewUv = true;
-  try {
-    isNewUv = !(Number(window.localStorage.getItem(marker)) > now);
-  } catch {
-    // Storage may be disabled. The page view can still be counted.
-  }
-
-  try {
-    const result = await fetchJson("https://events.vercount.one/api/v2/log", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "omit",
-      referrerPolicy: "origin",
-      body: JSON.stringify({ url: homepage, isNewUv })
-    });
-    const counts = result?.data ?? result;
-    const views = Number(counts?.site_pv);
-    const visitors = Number(counts?.site_uv ?? NaN);
-    if (result?.status === "error" || !Number.isSafeInteger(views) || views < 1 ||
-        !Number.isSafeInteger(visitors) || visitors < 0) {
-      throw new Error("Invalid visitor totals");
-    }
-    showCount("[data-site-views]", views);
-    showCount("[data-site-visitors]", visitors);
-  } catch {
-    return; // the totals stay dashes
-  }
-
-  if (isNewUv) {
-    try {
-      window.localStorage.setItem(marker, String(now + 365 * 86_400_000));
-    } catch {
-      // A storage restriction must not hide valid site totals.
-    }
-  }
-}
-
-// Public university landmark for the route and distance, not a lab address.
-const LAB_LOCATION = [31.839071, 117.264209];
-
-// The visit counter in cloudflare/visit-counter, at two addresses, because some networks block one
-// of them. It counts visits by city, never by IP, and returns every recorded place for the map.
-const VISIT_COUNTERS = ["https://homepage-visits.ustczzl.workers.dev", "https://ustczzl-visits.pages.dev"];
-const VISIT_MARK = "zzl-homepage-visit-counted-until";
-
-// Country names as visitors in China expect them.
-function countryName(code = "", name = "") {
-  const named = { TW: "Taiwan, China", HK: "Hong Kong, China", MO: "Macao, China" }[code.toUpperCase()];
-  if (named) return named;
-  try {
-    return name || (code ? new Intl.DisplayNames(["en"], { type: "region" }).of(code.toUpperCase()) : "");
-  } catch {
-    return name;
-  }
-}
-
-// Crawlers load pages too. A reader moves, scrolls, taps or types, or at least keeps the page in
-// view for a quarter of a minute.
-const readerIsHere = new Promise((resolve) => {
-  const signs = ["pointermove", "pointerdown", "wheel", "touchstart", "keydown"];
-  let seconds = 0;
-  const timer = window.setInterval(() => {
-    seconds += document.visibilityState === "visible" ? 1 : 0;
-    if (seconds >= 15) {
-      found();
-    }
-  }, 1000);
-  function found(event) {
-    if (event && !event.isTrusted) {
-      return;
-    }
-    window.clearInterval(timer);
-    signs.forEach((sign) => window.removeEventListener(sign, found, true));
-    resolve();
-  }
-  signs.forEach((sign) => window.addEventListener(sign, found, { capture: true, passive: true }));
-});
-
-function fastestCounter() {
-  return Promise.any(VISIT_COUNTERS.map(async (address) => {
-    const answer = await fetch(`${address}/ping`, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(12000) });
-    if (!answer.ok) {
-      throw new Error(`HTTP ${answer.status}`);
-    }
-    return address;
-  }));
-}
-
-// One request per page load. A browser counts at most once every six hours, and the owner's
-// browsers never count.
-async function contactCounter() {
-  if (!VISIT_COUNTERS.length || navigator.webdriver) {
-    return null;
-  }
-  await readerIsHere;
-  let count = false;
-  try {
-    count = window.location.origin === "https://ustczzl.github.io" &&
-      !window.localStorage.getItem(OWN_VISITS) &&
-      !(Number(window.localStorage.getItem(VISIT_MARK)) > Date.now());
-  } catch {
-    // Without storage the visit is not counted, but the map still loads.
-  }
-  const reply = await fetchJson(`${await fastestCounter()}/visit`, {
-    method: "POST",
-    credentials: "omit",
-    keepalive: true, // the visit still counts if the reader leaves before the reply
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ count, tz: ownTimeZone() })
-  }, 15000);
-  if (count) {
-    window.localStorage.setItem(VISIT_MARK, String(Date.now() + 6 * 3600 * 1000));
-  }
-  return reply;
-}
-
-const ownTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-
-const counterReply = contactCounter().catch(() => null);
-
-// The copy of past visits that the daily sync writes into the page. It is there from the start,
-// and it is all there is when the counter cannot be reached.
-function savedPlaces() {
-  try {
-    return JSON.parse(document.querySelector("[data-visitor-saved]").textContent);
-  } catch {
-    return { places: [] };
-  }
-}
-
-// What a time zone says about a reader: the country, and the city only where the two are one.
-function visitorFromClock() {
-  const homes = {
-    "Asia/Shanghai": ["", "China"],
-    "Asia/Urumqi": ["", "China"],
-    "Asia/Hong_Kong": ["Hong Kong", "Hong Kong, China", 22.3, 114.2],
-    "Asia/Macau": ["Macao", "Macao, China", 22.2, 113.5],
-    "Asia/Taipei": ["", "Taiwan, China"],
-    "Asia/Singapore": ["Singapore", "Singapore", 1.35, 103.8],
-    "Asia/Tokyo": ["", "Japan"],
-    "Asia/Seoul": ["", "South Korea"],
-    "Europe/London": ["", "United Kingdom"],
-    "Europe/Berlin": ["", "Germany"],
-    "Europe/Paris": ["", "France"],
-    "America/New_York": ["", "United States"],
-    "America/Chicago": ["", "United States"],
-    "America/Los_Angeles": ["", "United States"]
-  };
-  const [city, country, latitude, longitude] = homes[ownTimeZone()] || ["", ""];
-  return { city, country, latitude, longitude };
-}
-
-// An address whose clock is hours away from the reader's own belongs to a proxy.
-function isProxy({ country_code: code, timezone }) {
-  const own = ownTimeZone();
-  if (own === "Asia/Shanghai" || own === "Asia/Urumqi") {
-    return Boolean(code) && code !== "CN";
-  }
-  const offset = Number(timezone?.offset);
-  return Number.isFinite(offset) && Math.abs(offset / 60 + new Date().getTimezoneOffset()) >= 90;
-}
-
-async function fetchJson(url, options = {}, wait = 6500) {
+async function readCount(url, options = {}) {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), wait);
-
+  const timeout = setTimeout(() => controller.abort(), 6000);
   try {
     const response = await fetch(url, {
-      ...options,
-      cache: "no-store",
-      signal: controller.signal
+      credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
+      signal: controller.signal, ...options
     });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+    if (!response.ok) throw new Error("Counter unavailable");
     return await response.json();
   } finally {
-    window.clearTimeout(timeout);
+    clearTimeout(timeout);
   }
 }
 
-async function loadVisitorInfo() {
+function mayCount() {
   try {
-    const primary = await fetchJson("https://ipwho.is/");
-    if (!primary || primary.success === false) {
-      throw new Error("Primary IP lookup failed");
-    }
-    if (isProxy(primary) && visitorFromClock().country) {
-      return { ...visitorFromClock(), ip: primary.ip, via: placeName({ city: primary.city, country: primary.country_code }) };
-    }
-
-    return {
-      ip: primary.ip,
-      city: primary.city,
-      region: primary.region,
-      country: countryName(primary.country_code, primary.country),
-      latitude: primary.latitude,
-      longitude: primary.longitude
-    };
+    return !navigator.webdriver && !localStorage.getItem(OWN_VISITS);
   } catch {
-    try {
-      const fallback = await fetchJson("https://ipapi.co/json/");
-      return {
-        ip: fallback.ip,
-        city: fallback.city,
-        region: fallback.region,
-        country: countryName(fallback.country_code, fallback.country_name),
-        latitude: fallback.latitude,
-        longitude: fallback.longitude
-      };
-    } catch {
-      return visitorFromClock();
-    }
+    return false;
   }
 }
 
-function kilometres([lat1, lon1], [lat2, lon2]) {
-  const r = Math.PI / 180;
-  const h = Math.sin(((lat2 - lat1) * r) / 2) ** 2 +
-    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-}
-
-// "You are reading this in Phoenix, United States, about 11,950 km from USTC in Hefei."
-// Built from text nodes, because the place names come from a third-party service.
-function describeVisitor(place, where) {
-  const lead = document.querySelector("[data-visitor-lead]");
-  if (!lead) {
-    return;
-  }
-  const span = (className, text) => Object.assign(document.createElement("span"), { className, textContent: text });
-  if (!place) {
-    return;
-  }
-  const distance = where.every(Number.isFinite) ? kilometres(where, LAB_LOCATION) : NaN;
-  if (distance < 40) {
-    lead.replaceChildren("You are reading this in ", span("is-you", place), ", close to USTC.");
-  } else if (Number.isFinite(distance)) {
-    const rounded = (Math.round(distance / 10) * 10).toLocaleString("en-US");
-    lead.replaceChildren("You are reading this in ", span("is-you", place), `, about ${rounded}\u00a0km from USTC in `, span("is-lab", "Hefei"), ".");
-  } else {
-    lead.replaceChildren("You are reading this in ", span("is-you", place), ". Our lab is in ", span("is-lab", "Hefei"), ".");
-  }
-}
-
-// Where the sentence above comes from.
-function describeSource({ ip, via }) {
-  const status = document.querySelector("[data-visitor-status]");
-  if (!status) {
-    return;
-  }
-  const address = Object.assign(document.createElement("span"), { textContent: ip });
-  if (!ip) {
-    status.textContent = "Location estimated from your browser’s time zone.";
-  } else if (via) {
-    status.replaceChildren("Estimated from your time zone, because your IP address, ", address, `, belongs to a network in ${via}.`);
-  } else {
-    status.replaceChildren("Estimated from your IP address, ", address, ".");
-  }
-}
-
-// Taiwan, Hong Kong and Macao count under China in the list by country.
-const countryOf = (code = "") => (["TW", "HK", "MO"].includes(code.toUpperCase()) ? "CN" : code.toUpperCase());
-
-function placeName(place) {
-  const country = countryName(place.country);
-  if (place.approx) {
-    return country ? `${country}, city unknown` : "Unknown place";
-  }
-  return [place.city, country].filter((part, k, parts) => part && !(k && parts[0] && part.startsWith(parts[0]))).join(", ") || "Unknown place";
-}
-
-function shortDate(value = "") {
-  const date = new Date(`${value}T12:00:00Z`);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-}
-
-// The visitor section sits above the contact details. When its text grows, a reader who is
-// already looking at the contact details keeps them where they were.
-function changeAboveContact(change) {
-  const contact = document.querySelector("#contact");
-  const before = contact.getBoundingClientRect().top;
-  change();
-  const moved = contact.getBoundingClientRect().top - before;
-  if (moved && before < window.innerHeight * 0.65) {
-    window.scrollBy({ top: moved, behavior: "instant" });
-  }
-}
-
-function describePlaces({ places = [], totals } = {}, map) {
-  const target = document.querySelector("[data-visitor-places]");
-  const tables = document.querySelector("[data-visitor-tables]");
-  if (!target || !tables) return;
-  target.hidden = tables.hidden = places.length === 0;
-  document.querySelector("[data-visitor-haze]")?.toggleAttribute("hidden", !places.some((place) => place.approx));
-  if (target.hidden) return;
-
-  const visits = totals?.visits || places.reduce((sum, place) => sum + place.visits, 0);
-  const countries = new Map();
-  places.forEach((place) => {
-    const code = countryOf(place.country);
-    countries.set(code, (countries.get(code) || 0) + place.visits);
+// Keep the existing Vercount total and the site's existing one-year browser marker.
+async function totalVisitors() {
+  if (navigator.webdriver) return;
+  const now = Date.now();
+  const isNewUv = mayCount() && !(Number(localStorage.getItem(TOTAL_MARK)) > now);
+  const result = await readCount("https://events.vercount.one/api/v2/log", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: HOME, isNewUv })
   });
-  const some = (number, one, many) => `${number.toLocaleString("en-US")} ${number === 1 ? one : many}`;
-  target.textContent = some(visits, "mapped visit", "mapped visits");
-  if (!totals?.places || totals.places === places.length) {
-    target.textContent += ` across ${some(countries.size, "country", "countries")}`;
-  }
+  const total = Number((result?.data ?? result)?.site_uv ?? NaN);
+  if (result?.status === "error" || !Number.isSafeInteger(total) || total < 0) return;
+  displayVisitors("[data-site-visitors]", total);
+  if (isNewUv) localStorage.setItem(TOTAL_MARK, String(now + 365 * 86400000));
+}
 
-  const entry = (name, figure) => {
-    const item = document.createElement("span");
-    item.append(name, Object.assign(document.createElement("small"), { textContent: figure }));
-    return item;
+let refreshDay;
+async function visitorsToday(record) {
+  // Both read endpoints share a single counter. Send at most one increment.
+  const { endpoint, day, today } = await Promise.any(COUNTERS.map(async address => {
+    const endpoint = `${address}/today`;
+    const result = await readCount(endpoint);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(result?.day) ||
+        !Number.isSafeInteger(result.today) || result.today < 0) throw new Error("Invalid count");
+    return { endpoint, day: result.day, today: result.today };
+  }));
+  displayVisitors("[data-today-visitors]", today);
+  const midnight = Date.parse(`${day}T00:00:00+08:00`) + 86400000;
+  clearTimeout(refreshDay);
+  refreshDay = setTimeout(() => {
+    displayVisitors("[data-today-visitors]", null);
+    visitorsToday(false).catch(() => {});
+  }, Math.max(60000, Math.min(86400000, midnight - Date.now() + 1000)));
+  if (!record || !mayCount() || localStorage.getItem(TODAY_MARK) === day) return;
+
+  // The only payload is the public reporting date. Do not retry an uncertain write.
+  const reply = await readCount(endpoint, {
+    method: "POST", headers: { "Content-Type": "text/plain" }, body: day, keepalive: true
+  });
+  if (!Number.isSafeInteger(reply?.today) || reply.today < 0 || reply.day !== day) return;
+  displayVisitors("[data-today-visitors]", reply.today);
+  localStorage.setItem(TODAY_MARK, reply.day);
+}
+
+function startVisitorCounts() {
+  if (location.origin !== new URL(HOME).origin || !document.querySelector("#visitors")) return;
+  // Serialize the storage check and the increment across tabs, where supported.
+  const once = (name, update) => {
+    const run = () => Promise.resolve().then(update);
+    const done = navigator.locks?.request ? navigator.locks.request(name, run) : run();
+    done.catch(() => {}); // Each unavailable figure stays a dash.
   };
-  const byCountry = [...countries]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
-    .map(([code, total]) => {
-      const name = countryName(code) || "Unknown";
-      const text = entry(name, total.toLocaleString("en-US"));
-      if (!map) return text;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.title = `Zoom to ${name}`;
-      button.setAttribute("aria-label", `${button.title}, ${some(total, "visit", "visits")}`);
-      button.append(text);
-      button.addEventListener("click", () => map.focusCountry(code));
-      return button;
-    });
-  const recent = [...places]
-    .filter((place) => place.last_seen)
-    .sort((a, b) => b.last_seen.localeCompare(a.last_seen) || b.visits - a.visits)
-    .slice(0, 6)
-    .map((place) => entry(place.approx ? placeName(place) : place.city || placeName(place), shortDate(place.last_seen)));
-  document.querySelector("[data-visitor-countries]")?.replaceChildren(...byCountry);
-  const recentList = document.querySelector("[data-visitor-recent]");
-  if (recentList) {
-    recentList.parentElement.hidden = places.length < 4 || !recent.length;
-    recentList.replaceChildren(...recent);
-  }
+  once(TOTAL_MARK, totalVisitors);
+  once(TODAY_MARK, () => visitorsToday(true));
 }
 
-async function updateVisitorPanel() {
-  const container = document.querySelector("[data-visitor-map]");
-  const drawing = import("./visitor-map.js")
-    .then(({ createVisitorMap }) => createVisitorMap(container, LAB_LOCATION))
-    .catch(() => {
-      container.hidden = true;
-      return null;
-    });
-
-  // Draw the saved heat map immediately, independently of the reader's location lookup.
-  drawing.then((map) => {
-    const update = (data) => {
-      if (!Array.isArray(data?.places)) return;
-      map?.showPlaces(data.places.map((p) => ({ ...p, code: countryOf(p.country), label: placeName(p) })));
-      changeAboveContact(() => describePlaces(data, map));
-    };
-    update(savedPlaces());
-    counterReply.then(update);
-  });
-
-  // The counter answers with the reader's place too. If it is slow, the IP lookup steps in.
-  const early = await Promise.race([counterReply, new Promise((resolve) => setTimeout(resolve, 2500))]);
-  const visitor = early?.you
-    ? {
-        ip: early.you.ip,
-        city: early.you.city,
-        country: countryName(early.you.country),
-        // A country without a city has a middle, but the reader is not there.
-        latitude: early.you.approx ? undefined : early.you.lat,
-        longitude: early.you.approx ? undefined : early.you.lon,
-        via: early.you.via && placeName(early.you.via)
-      }
-    : await loadVisitorInfo();
-  const where = [Number(visitor.latitude), Number(visitor.longitude)];
-  const place = [visitor.city, visitor.country]
-    .filter((part, k, parts) => part && !(k && parts[0] && part.startsWith(parts[0])))
-    .join(", ");
-  changeAboveContact(() => {
-    describeVisitor(place, where);
-    describeSource(visitor);
-  });
-
-  const map = await drawing;
-  if (map && where.every(Number.isFinite)) {
-    map.showVisitor(where, visitor.city || visitor.country || "");
-  }
-}
-
-// The IP lookup is a third-party request, so it waits until the section is close.
-function startVisitorPanelWhenNear() {
-  const section = document.querySelector("#visitors");
-  incrementLocalVisits();
-  if (!section) {
-    return;
-  }
-  if (!("IntersectionObserver" in window)) {
-    updateVisitorPanel();
-    return;
-  }
-  const observer = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) {
-      observer.disconnect();
-      updateVisitorPanel();
-    }
-  }, { rootMargin: "600px 0px" });
-  observer.observe(section);
-}
-
-// Past visits are written at once, so the page has its full height before anyone scrolls down.
-changeAboveContact(() => describePlaces(savedPlaces()));
-
-loadSiteTotals();
-startVisitorPanelWhenNear();
+ownerReady.then(startVisitorCounts);
 
 // A link from another page lands at once. Only moves within the page are animated.
 window.addEventListener("load", () => {

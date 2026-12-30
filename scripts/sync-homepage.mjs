@@ -17,8 +17,6 @@ const PROFILE_PATH = path.join(DATA_DIR, "profile.json");
 const SYNC_STATUS_PATH = path.join(DATA_DIR, "sync-status.json");
 const FEED_PATH = path.join(ROOT_DIR, "feed.xml");
 const SITEMAP_PATH = path.join(ROOT_DIR, "sitemap.xml");
-const SCRIPT_PATH = path.join(ROOT_DIR, "script.js");
-const VISITOR_PLACES_PATH = path.join(DATA_DIR, "visitor-places.json");
 
 const DBLP_URL = "https://dblp.org/pid/314/6823.xml";
 const ORCID_URL = "https://pub.orcid.org/v3.0/0000-0002-4995-4732/works";
@@ -1171,35 +1169,6 @@ async function fetchCrossrefPublication(orcidWork) {
   return parseCrossrefWork(payload.message || {}, orcidWork);
 }
 
-// Keep a daily copy of the visit map. The page carries it, so past visits show at once and also
-// when the counter is unreachable.
-async function saveVisitorPlaces() {
-  const script = await fs.readFile(SCRIPT_PATH, "utf8");
-  const counter = script.match(/const VISIT_COUNTERS = \["([^"]*)"/)?.[1];
-  if (!counter) {
-    return;
-  }
-  try {
-    const { places = [], totals = {} } = await fetchJson(`${counter}/places`);
-    await writeText(VISITOR_PLACES_PATH, `${JSON.stringify({ places, totals }, null, 2)}\n`);
-    console.log(`Saved ${places.length} visitor places.`);
-  } catch (error) {
-    console.warn(`Visit counter unavailable: ${error.message}`);
-  }
-}
-
-const PLACES_IN_PAGE = 150; // the busiest; the counter sends the rest
-
-function replaceVisitorPlaces(html, { places = [], totals = {} }) {
-  const data = JSON.stringify({ places: places.slice(0, PLACES_IN_PAGE), totals }).replaceAll("<", "\\u003c");
-  return replaceBetween(
-    html,
-    "<!-- VISITOR_PLACES_START -->",
-    "<!-- VISITOR_PLACES_END -->",
-    `          <script type="application/json" data-visitor-saved>${data}</script>`
-  );
-}
-
 async function writeText(filePath, value) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, value, "utf8");
@@ -1362,10 +1331,6 @@ async function main() {
   if (news.length) {
     nextHtml = replaceNewsLayout(nextHtml, news);
   }
-  if (!localOnly) {
-    await saveVisitorPlaces();
-  }
-  nextHtml = replaceVisitorPlaces(nextHtml, await readJson(VISITOR_PLACES_PATH, {}));
 
   await Promise.all([
     writeText(INDEX_PATH, nextHtml),
