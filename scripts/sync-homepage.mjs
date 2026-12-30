@@ -976,16 +976,20 @@ function toBibTeX(publication) {
 function renderNewsItem(item) {
   const link = item.links?.[0]?.url;
   const paper = item.title.match(/"([^"]+)"/)?.[1];
-  const time = `<time datetime="${escapeAttribute(item.date.slice(0, 7))}">${escapeHtml(formatMonth(item.date))}</time>`;
+  const emoji = item.emoji || (paper ? "📄" : "📢");
+  const date = `<span class="news-date">
+                <span class="news-emoji" aria-hidden="true">${escapeHtml(emoji)}</span>
+                <time datetime="${escapeAttribute(item.date.slice(0, 7))}">${escapeHtml(formatMonth(item.date))}</time>
+              </span>`;
   if (!link || !paper) {
     return `            <li>
-              ${time}
+              ${date}
               <div><h3>${escapeHtml(item.title)}</h3></div>
             </li>`;
   }
   const sentence = item.title.replace(/\s*"[^"]+"/, "").replace(/ in \d{4} (?=[A-Z])/, " in ");
   return `            <li>
-              ${time}
+              ${date}
               <div><h3><a href="${escapeAttribute(link)}" rel="noopener">${escapeHtml(paper)}</a></h3><p>${escapeHtml(sentence)}</p></div>
             </li>`;
 }

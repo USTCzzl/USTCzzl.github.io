@@ -8,14 +8,15 @@ This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pa
 - `styles.css` - responsive layout and visual system
 - `script.js` - navigation, the two states of the hero, the video player, publication search/filter/year controls, BibTeX copy, private paper counts, and visitor statistics
 - `planner-demo.js` - the interactive planning demo in Research: a robot that replans around obstacles while it fetches a key, unlocks a door, and reaches a goal
-- `visitor-map.js` - the world map in Visitors: land and coastlines, a heat map of all recorded visits (point at or tap a light to see the city, the number of visits and the last date), continent names that give way to country names as readers zoom in, the visitor and the lab with their names, and the route between them. On wide screens the map fills the band and the text stands over the empty Pacific; `--map-west` in `styles.css` is the longitude at the left edge. Below the map the page lists visits by country and the most recent places. Readers zoom with the buttons, Ctrl or ⌘ and the scroll wheel, a trackpad pinch or two fingers, and pan by dragging
-- `cloudflare/visit-counter/` - the Cloudflare Worker that counts visits by city for the heat map
+- `visitor-map.js` draws the route, estimated visits, cities, water and map controls. Choose World, Hefei or USTC, click a city, or search locally by English or Chinese name.
+- `map-detail.js` reads the local vector extracts and loads additional OpenFreeMap tiles as needed. See `assets/data/map/NOTICE.txt` for source credits, licenses and the format of the extracts.
+- `cloudflare/visit-counter/` - the Cloudflare Worker that counts visits by city for the visitor map
 - `assets/data/visitor-places.json` - a daily copy of the recorded places, used when the counter cannot be reached
 - `assets/data/world-land.js` - the land outline for that map: Natural Earth 1:50m land (public domain), simplified to about 0.08 degrees
 - `feed.xml` - RSS feed for research news
 - `assets/data/publications.json` - generated publication data
 - `assets/data/publications.bib` - generated BibTeX export
-- `assets/data/news.json` - editable news source
+- `assets/data/news.json` - editable news source. The optional `emoji` appears beside the date on the homepage. New paper entries default to 📄. Accepted papers added with `add-news.mjs` default to 🎉 and support `--emoji "🤖"`.
 - `assets/data/publication-links.json` - one entry per paper, keyed by lowercase DOI: cover image, alt text, figure number, and arXiv/project/code/video links preserved during publication sync
 - `assets/publications/pub-*.jpg` - paper covers, each cropped from a figure in that paper (960 x 640, 3:2)
 - `assets/publications/pub-*-560.webp` - lighter copies of the same covers for the publication list
@@ -136,23 +137,25 @@ On `https://ustczzl.github.io/`, each page load makes one asynchronous request t
 
 The browser stores a one-year expiry for the new-visitor flag after a successful request. Clearing or disabling local storage, blocking the request or switching devices can affect the estimates. The separate browser view count continues to use `zzl-homepage-local-visits`. Local previews skip the public counter. If the service is unavailable, the site displays “Unavailable” and the local count and map work independently. The old Glitch badge has no history stored in this repository.
 
-The Visitors band names the visitor's estimated location and its distance from the lab, and draws both on a map that pans and zooms to show the route.
+The Visitors band names the visitor's estimated location and its distance from USTC East Campus, and draws both on a map that pans and zooms to show the route.
 
 - Primary IP lookup: `https://ipwho.is/`
 - Fallback IP lookup: `https://ipapi.co/json/`
-- Map: `visitor-map.js` draws it without a map library or tile server. It shows land and coastlines only. Country borders are left out on purpose, because maps published in China must show borders in the officially approved way
+- The overview uses Natural Earth land, water and a search index of 7,300 cities and towns. The cyan point is the public USTC East Campus landmark in Hefei. Grey names provide geographic context. Amber markers and their counts are the recorded visits. A hollow marker means the city is unknown. Country estimates disappear at regional zoom, and city estimates disappear before street detail. The map does not infer individual addresses or show national borders.
+- Preset views of Hefei, the USTC campus area, Tokyo and Singapore use local OpenStreetMap vector extracts loaded when the reader explores the area. Other detailed views can request public map data from https://tiles.openfreemap.org/planet. The service receives normal network metadata and tile addresses for the area in view. Requests omit credentials and referrers. No search text, counts or visitor records are sent there. Availability and detail depend on the provider and local data coverage.
+- Street and building labels refer to the base map. These are separate from the aggregate counts stored in the Cloudflare database. The site uses a local Canvas renderer and a small bundled PBF decoder. No map token or build command is needed for deployment.
 
 The map and the IP lookup load only when the visitor scrolls near the `Visitors` section. The daily publication sync leaves this section intact.
 
 ## Visit map (Cloudflare)
 
-The heat map needs somewhere to remember past visits, so a small program on Cloudflare (`cloudflare/visit-counter/worker.js`) keeps one row per city in a D1 database: city, country code, a position rounded to 0.1 degree, and the number of visits. It never stores IP addresses.
+To show past visits, a small program on Cloudflare (`cloudflare/visit-counter/worker.js`) keeps one row per city in a D1 database: city, country code, a position rounded to 0.1 degree, and the number of visits. It never stores IP addresses.
 
 It tries to count readers only:
 
 - A visit counts once the reader moves the pointer, scrolls, taps or types, or keeps the page in view for 15 seconds. A browser counts at most once every six hours, and only on `https://ustczzl.github.io/`.
 - Crawlers and server-room networks are left out.
-- A reader behind a proxy has the proxy's address but keeps their own clock. When the time zone and the address disagree, the time zone decides: the visit is filed under that country, with `approx = 1` and no city, and the map shows it as a wide glow.
+- A reader behind a proxy has the proxy's address but keeps their own clock. When the time zone and the address disagree, the time zone decides: the visit is filed under that country, with `approx = 1` and no city, and the map shows it as a hollow marker.
 - A browser that has opened the owner link (see "Private paper counts") is never counted.
 
 To take a row off the map without deleting it, run `npx wrangler d1 execute homepage-visits --remote --command "UPDATE places SET hidden = 1 WHERE city = '...'"`. The next real visit from that city brings it back, counting from one.
@@ -171,7 +174,7 @@ cd pages && npx wrangler pages deploy --branch main
 
 For a new Cloudflare account, run `npx wrangler login` and `npx wrangler d1 create homepage-visits` first, put the printed `database_id` into both `wrangler.toml` files, and create the table with `npx wrangler d1 execute homepage-visits --remote --file schema.sql`. `zones.js` lists which country each time zone belongs to, from the public-domain IANA database.
 
-The daily sync copies the recorded places to `assets/data/visitor-places.json` and the busiest 150 of them into `index.html`. The page shows that copy until the counter answers, or when it cannot be reached. The lists under the map appear once there are four places.
+The daily sync copies the recorded places to `assets/data/visitor-places.json` and the busiest 150 of them into `index.html`. The page shows that copy until the counter answers, or when it cannot be reached. The map shows totals and the most visited countries even with one location. The recent visits list appears once there are four places. Use the country buttons to zoom to a single mapped location or to fit the group of locations.
 
 ## Data sources used for this draft
 

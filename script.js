@@ -767,7 +767,8 @@ async function loadSiteTotals() {
   }
 }
 
-const LAB_LOCATION = [31.8206, 117.2272];
+// Public university landmark for the route and distance, not a lab address.
+const LAB_LOCATION = [31.839071, 117.264209];
 
 // The visit counter in cloudflare/visit-counter, at two addresses, because some networks block one
 // of them. It counts visits by city, never by IP, and returns every recorded place for the map.
@@ -952,7 +953,7 @@ function kilometres([lat1, lon1], [lat2, lon2]) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-// "You are reading this in Phoenix, United States, about 11,950 km from our lab in Hefei."
+// "You are reading this in Phoenix, United States, about 11,950 km from USTC in Hefei."
 // Built from text nodes, because the place names come from a third-party service.
 function describeVisitor(place, where) {
   const lead = document.querySelector("[data-visitor-lead]");
@@ -965,10 +966,10 @@ function describeVisitor(place, where) {
   }
   const distance = where.every(Number.isFinite) ? kilometres(where, LAB_LOCATION) : NaN;
   if (distance < 40) {
-    lead.replaceChildren("You are reading this in ", span("is-you", place), ", right next to our lab.");
+    lead.replaceChildren("You are reading this in ", span("is-you", place), ", close to USTC.");
   } else if (Number.isFinite(distance)) {
     const rounded = (Math.round(distance / 10) * 10).toLocaleString("en-US");
-    lead.replaceChildren("You are reading this in ", span("is-you", place), `, about ${rounded}\u00a0km from our lab in `, span("is-lab", "Hefei"), ".");
+    lead.replaceChildren("You are reading this in ", span("is-you", place), `, about ${rounded}\u00a0km from USTC in `, span("is-lab", "Hefei"), ".");
   } else {
     lead.replaceChildren("You are reading this in ", span("is-you", place), ". Our lab is in ", span("is-lab", "Hefei"), ".");
   }
@@ -982,7 +983,7 @@ function describeSource({ ip, via }) {
   }
   const address = Object.assign(document.createElement("span"), { textContent: ip });
   if (!ip) {
-    status.textContent = "The IP lookup is unavailable right now, so your location is a guess from your time zone.";
+    status.textContent = "Location estimated from your browser’s time zone.";
   } else if (via) {
     status.replaceChildren("Estimated from your time zone, because your IP address, ", address, `, belongs to a network in ${via}.`);
   } else {
@@ -1018,20 +1019,14 @@ function changeAboveContact(change) {
   }
 }
 
-function describePlaces({ places = [], totals } = {}) {
+function describePlaces({ places = [], totals } = {}, map) {
   const target = document.querySelector("[data-visitor-places]");
   const tables = document.querySelector("[data-visitor-tables]");
-  if (!target || !tables || !places.length) {
-    return;
-  }
+  if (!target || !tables) return;
+  target.hidden = tables.hidden = places.length === 0;
   document.querySelector("[data-visitor-haze]")?.toggleAttribute("hidden", !places.some((place) => place.approx));
-  target.hidden = false;
-  tables.hidden = places.length < 4; // a list of one or two places says less than the map does
-  if (tables.hidden) {
-    target.textContent = "The lights are the places this page has been read from. Point at or tap one to see its name.";
-    return;
-  }
-  const count = places.filter((place) => !place.approx).length;
+  if (target.hidden) return;
+
   const visits = totals?.visits || places.reduce((sum, place) => sum + place.visits, 0);
   const countries = new Map();
   places.forEach((place) => {
@@ -1039,9 +1034,10 @@ function describePlaces({ places = [], totals } = {}) {
     countries.set(code, (countries.get(code) || 0) + place.visits);
   });
   const some = (number, one, many) => `${number.toLocaleString("en-US")} ${number === 1 ? one : many}`;
-  target.textContent = `${some(visits, "recorded visit", "recorded visits")} from ` +
-    `${count ? `${some(count, "city", "cities")} in ` : ""}${some(countries.size, "country", "countries")}. ` +
-    "Point at or tap a light on the map to see the place.";
+  target.textContent = some(visits, "mapped visit", "mapped visits");
+  if (!totals?.places || totals.places === places.length) {
+    target.textContent += ` across ${some(countries.size, "country", "countries")}`;
+  }
 
   const entry = (name, figure) => {
     const item = document.createElement("span");
@@ -1051,14 +1047,29 @@ function describePlaces({ places = [], totals } = {}) {
   const byCountry = [...countries]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8)
-    .map(([code, total]) => entry(countryName(code) || "Unknown", total.toLocaleString("en-US")));
+    .map(([code, total]) => {
+      const name = countryName(code) || "Unknown";
+      const text = entry(name, total.toLocaleString("en-US"));
+      if (!map) return text;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.title = `Zoom to ${name}`;
+      button.setAttribute("aria-label", `${button.title}, ${some(total, "visit", "visits")}`);
+      button.append(text);
+      button.addEventListener("click", () => map.focusCountry(code));
+      return button;
+    });
   const recent = [...places]
     .filter((place) => place.last_seen)
     .sort((a, b) => b.last_seen.localeCompare(a.last_seen) || b.visits - a.visits)
     .slice(0, 6)
     .map((place) => entry(place.approx ? placeName(place) : place.city || placeName(place), shortDate(place.last_seen)));
   document.querySelector("[data-visitor-countries]")?.replaceChildren(...byCountry);
-  document.querySelector("[data-visitor-recent]")?.replaceChildren(...recent);
+  const recentList = document.querySelector("[data-visitor-recent]");
+  if (recentList) {
+    recentList.parentElement.hidden = places.length < 4 || !recent.length;
+    recentList.replaceChildren(...recent);
+  }
 }
 
 async function updateVisitorPanel() {
@@ -1069,6 +1080,17 @@ async function updateVisitorPanel() {
       container.hidden = true;
       return null;
     });
+
+  // Draw the saved heat map immediately, independently of the reader's location lookup.
+  drawing.then((map) => {
+    const update = (data) => {
+      if (!Array.isArray(data?.places)) return;
+      map?.showPlaces(data.places.map((p) => ({ ...p, code: countryOf(p.country), label: placeName(p) })));
+      changeAboveContact(() => describePlaces(data, map));
+    };
+    update(savedPlaces());
+    counterReply.then(update);
+  });
 
   // The counter answers with the reader's place too. If it is slow, the IP lookup steps in.
   const early = await Promise.race([counterReply, new Promise((resolve) => setTimeout(resolve, 2500))]);
@@ -1093,16 +1115,6 @@ async function updateVisitorPanel() {
   });
 
   const map = await drawing;
-  const showPlaces = (recorded) => {
-    changeAboveContact(() => describePlaces(recorded));
-    map?.showPlaces((recorded.places || []).map((place) => ({ ...place, label: placeName(place) })));
-  };
-  if (Array.isArray(early?.places)) {
-    showPlaces(early);
-  } else {
-    showPlaces(savedPlaces());
-    counterReply.then((reply) => Array.isArray(reply?.places) && showPlaces(reply));
-  }
   if (map && where.every(Number.isFinite)) {
     map.showVisitor(where, visitor.city || visitor.country || "");
   }

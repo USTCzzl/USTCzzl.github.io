@@ -53,7 +53,7 @@ async function main() {
   const link = args.link || args.url || "";
 
   if (!person || !paperTitle || !venue) {
-    console.error("Usage: node scripts/add-news.mjs --person \"Name\" --title \"Paper title\" --venue \"ICRA 2026\" [--date 2026-06-13] [--link URL]");
+    console.error("Usage: node scripts/add-news.mjs --person \"Name\" --title \"Paper title\" --venue \"ICRA 2026\" [--date 2026-06-13] [--link URL] [--emoji EMOJI]");
     process.exit(1);
   }
 
@@ -61,6 +61,7 @@ async function main() {
   const item = {
     id: `news-${date}-${slugify(`${person}-${paperTitle}`)}`,
     date,
+    emoji: args.emoji || "🎉",
     title: person === "Zhangli Zhou"
       ? `Our paper "${paperTitle}" has been accepted by ${venue}.`
       : `Congratulations to ${person} and collaborators on having the paper "${paperTitle}" accepted by ${venue}.`,

@@ -6,7 +6,7 @@
       "lat": 35,
       "lon": 103,
       "approx": 1,
-      "visits": 6,
+      "visits": 7,
       "last_seen": "2026-12-30"
     },
     {
@@ -15,8 +15,8 @@
       "lat": 1.35,
       "lon": 103.8,
       "approx": 0,
-      "visits": 3,
-      "last_seen": "2026-12-27"
+      "visits": 5,
+      "last_seen": "2026-12-30"
     },
     {
       "city": "Tokyo",
@@ -30,6 +30,6 @@
   ],
   "totals": {
     "places": 3,
-    "visits": 11
+    "visits": 14
   }
 }
