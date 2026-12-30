@@ -1,5 +1,17 @@
 [
   {
+    "id": "news-2026-12-28-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation",
+    "date": "2026-12-28",
+    "title": "Congratulations to Yinxiao Tian and collaborators on publishing \"Rolling Closed-Loop Diffusion Policy for Dexterous Manipulation\" in IEEE Transactions on Robotics.",
+    "summary": "Rolling Closed-Loop Diffusion Policy for Dexterous Manipulation has been published in IEEE Transactions on Robotics.",
+    "links": [
+      {
+        "label": "DOI",
+        "url": "https://doi.org/10.1109/tro.2026.3768328"
+      }
+    ]
+  },
+  {
     "id": "news-2026-11-16-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora",
     "date": "2026-11-16",
     "title": "Congratulations to Yuan Qiao and collaborators on publishing \"Semantic Keypoint-Based Task Planning and Execution Under Spatio-Temporal Logic Constraints\" in 2026 IEEE International Conference on Real-time Computing and Robotics (RCAR).",

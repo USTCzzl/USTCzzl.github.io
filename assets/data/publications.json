@@ -1,5 +1,36 @@
 [
   {
+    "key": "doi:10.1109/tro.2026.3768328",
+    "type": "journal",
+    "year": 2026,
+    "publishedDate": "2026-12-28",
+    "title": "Rolling Closed-Loop Diffusion Policy for Dexterous Manipulation",
+    "authors": [
+      "Yinxiao Tian",
+      "Zinan Zhao",
+      "Ruoyu Wang",
+      "Hao Zhang",
+      "Zhangli Zhou",
+      "Zhen Kan"
+    ],
+    "venue": "IEEE Transactions on Robotics",
+    "journal": "IEEE Transactions on Robotics",
+    "booktitle": "",
+    "volume": "",
+    "number": "",
+    "pages": "1-20",
+    "doi": "10.1109/tro.2026.3768328",
+    "doiUrl": "https://doi.org/10.1109/tro.2026.3768328",
+    "arxiv": "",
+    "dblpUrl": "",
+    "code": "",
+    "video": "",
+    "pdf": "",
+    "image": "",
+    "id": "pub-rolling-closed-loop-diffusion-policy-for-dexterous-manipulation",
+    "citationKey": "tro20263768328"
+  },
+  {
     "key": "doi:10.1109/rcar70436.2026.11765269",
     "type": "conference",
     "year": 2026,
