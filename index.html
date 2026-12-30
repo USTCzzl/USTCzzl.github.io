@@ -95,7 +95,7 @@
         </button>
         <div class="nav-links" id="site-menu">
           <a href="#research">Research</a>
-          <a href="#videos">Videos</a>
+          <a href="#selected">Selected papers</a>
           <a href="#news">News</a>
           <a href="#publications">Publications</a>
           <a href="#cv">CV</a>
@@ -340,115 +340,106 @@
         </div>
       </section>
 
-      <section class="section" id="selected" aria-labelledby="selected-title">
-        <div class="wrap">
+      <section class="section section-night" id="selected" aria-labelledby="selected-title" aria-roledescription="carousel">
+        <div class="reel-heading">
           <h2 class="display" id="selected-title">Selected papers</h2>
-          <article class="selected-lead">
-            <a class="cover cover-full" href="https://tamp-ltl.github.io/Affordance_LTL/" rel="noopener" tabindex="-1">
-              <img src="assets/publications/lead-from-ambiguous-language-to-verifiable-plans.webp" alt="The robot is told “I am sleepy”, sees coffee and tea on a table, and plans to make coffee. When the spoon goes missing, it scoops with a bottle cap and the task automaton stays the same." width="1400" height="895" loading="lazy" decoding="async">
-            </a>
-            <div>
-              <p class="venue-badge">T-RO 2026</p>
-              <p class="claim">No spoon? The robot finds a cap that does the job.</p>
-              <h3><a href="https://tamp-ltl.github.io/Affordance_LTL/" rel="noopener">From Ambiguous Language to Verifiable Plans: Integrating Formal Synthesis and Dynamic Affordance Reasoning</a></h3>
-              <p>When a tool goes missing, the robot swaps in an object that can do the same job and keeps its verified plan instead of starting over.</p>
-              <div class="pub-actions">
-                <a href="https://doi.org/10.1109/tro.2026.3718074" rel="noopener">DOI</a>
-                <a href="https://tamp-ltl.github.io/Affordance_LTL/" rel="noopener">Project page</a>
-              </div>
-            </div>
-          </article>
-          <div class="selected-grid">
-            <article class="selected-card">
-              <a class="cover" href="https://ltl-tamp.github.io/DRP/" rel="noopener" tabindex="-1">
-                <img src="assets/publications/pub-dual-reactive.jpg" alt="Quadruped robot with an arm unlocking a door so that the UAV can pass" width="960" height="640" loading="lazy" decoding="async">
+          <a class="reel-profile" href="https://space.bilibili.com/451178501" target="_blank" rel="noopener" aria-label="Zhangli Zhou on Bilibili">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 3 3 3m7-3-3 3"/><rect x="2" y="6" width="20" height="15" rx="4"/><path d="M8 12v3m8-3v3"/></svg>
+            Bilibili <span aria-hidden="true">↗</span>
+          </a>
+          <div class="reel-controls">
+            <button type="button" data-step="-1" aria-label="Previous paper"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <button type="button" data-step="1" aria-label="Next paper"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <!-- SELECTED_PAPERS_START -->
+        <div class="reel-window" tabindex="0" role="group" aria-label="Journal paper videos. Scroll sideways or use the arrow keys.">
+          <div class="reel-track">
+            <article class="film" data-paper="pub-from-ambiguous-language-to-verifiable-plans" data-topic="Tool substitution" aria-label="T-RO 2026, 1 of 5">
+              <a class="film-play" href="https://www.bilibili.com/video/BV1ZPf2BGE2x/" target="_blank" rel="noopener" data-clips="[{&quot;label&quot;:&quot;Bilibili · Coffee&quot;,&quot;url&quot;:&quot;https://www.bilibili.com/video/BV1ZPf2BGE2x/&quot;,&quot;duration&quot;:&quot;1:39&quot;},{&quot;label&quot;:&quot;Bilibili · I’m thirsty&quot;,&quot;url&quot;:&quot;https://www.bilibili.com/video/BV158f1BiEQj/&quot;},{&quot;label&quot;:&quot;YouTube · Coffee&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=Z9Kc2r08pBQ&quot;},{&quot;label&quot;:&quot;YouTube · I’m sleepy&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=Z45DEdfPshg&quot;}]" aria-label="Play T-RO 2026 video, Tool substitution">
+                <span class="film-photo film-photo-detail"><img src="assets/publications/lead-from-ambiguous-language-to-verifiable-plans.webp" alt="A robot’s view of the table as it chooses tools for making coffee." loading="lazy" decoding="async" draggable="false"></span>
+                <span class="film-venue">T-RO &nbsp;·&nbsp; 2026</span>
+                <span class="film-button" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.5a1 1 0 0 1 1.5-.87L14 7.14a1 1 0 0 1 0 1.72L4.5 14.37A1 1 0 0 1 3 13.5Z"/></svg></span>
+                <span class="film-time">1:39</span>
               </a>
-              <p class="venue-badge">RA-L 2026</p>
-              <p class="claim">A quadruped finds the key, and the drone gets through the door.</p>
-              <h3><a href="https://ltl-tamp.github.io/DRP/" rel="noopener">Dual Reactive Planning for Heterogeneous Robots With Evolving Capabilities in Unknown Environments</a></h3>
-              <div class="pub-actions">
-                <a href="https://doi.org/10.1109/LRA.2026.3693941" rel="noopener">DOI</a>
-                <a href="https://ltl-tamp.github.io/DRP/" rel="noopener">Project page</a>
-                <a href="https://github.com/USTCzzl/double_reactive" rel="noopener">Code</a>
-                <a href="https://www.youtube.com/watch?v=ArD-8sFmKA8" rel="noopener">Video</a>
+              <h3><a href="#pub-from-ambiguous-language-to-verifiable-plans">From Ambiguous Language to Verifiable Plans: Integrating Formal Synthesis and Dynamic Affordance Reasoning</a></h3>
+              <div class="film-actions">
+                <div class="film-sources">
+                  <a class="film-source" href="https://www.bilibili.com/video/BV1ZPf2BGE2x/" aria-label="Bilibili · Coffee" title="Bilibili · Coffee" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="m7 3 3 3m7-3-3 3"/><rect x="2" y="6" width="20" height="15" rx="4"/><path d="M8 12v3m8-3v3"/></svg>Bilibili</a>
+                  <a class="film-source" href="https://www.youtube.com/watch?v=Z9Kc2r08pBQ" aria-label="YouTube · Coffee" title="YouTube · Coffee" target="_blank" rel="noopener"><svg viewBox="0 0 20 16" aria-hidden="true" width="17" height="16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h12c2 0 3.3 1.1 3.6 3a33 33 0 0 1 0 8c-.3 1.9-1.6 3-3.6 3H4c-2 0-3.3-1.1-3.6-3a33 33 0 0 1 0-8C.7 2.1 2 1 4 1zm4 3.8v6.4l5.6-3.2Z"/></svg>YouTube</a>
+                </div>
+                <div class="film-resources"><a href="https://doi.org/10.1109/tro.2026.3718074" target="_blank" rel="noopener">DOI</a> <a href="https://tamp-ltl.github.io/Affordance_LTL/" target="_blank" rel="noopener">Project</a></div>
               </div>
             </article>
-            <article class="selected-card">
-              <a class="cover" href="https://doi.org/10.1109/TASE.2023.3304842" rel="noopener" tabindex="-1">
-                <img src="assets/publications/pub-local-observation.jpg" alt="Person and Franka arm working at a shared table, with the tool area and the work area marked" width="960" height="640" loading="lazy" decoding="async">
+            <article class="film" data-paper="pub-dual-reactive" data-topic="Air–ground teams" aria-label="RA-L 2026, 2 of 5">
+              <a class="film-play" href="https://www.youtube.com/watch?v=ArD-8sFmKA8" target="_blank" rel="noopener" data-clips="[{&quot;label&quot;:&quot;YouTube&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=ArD-8sFmKA8&quot;,&quot;duration&quot;:&quot;3:28&quot;}]" aria-label="Play RA-L 2026 video, Air–ground teams">
+                <span class="film-photo"><img src="assets/publications/pub-dual-reactive.jpg" alt="Quadruped robot with an arm unlocking a door so that the UAV can pass" loading="lazy" decoding="async" draggable="false"></span>
+                <span class="film-venue">RA-L &nbsp;·&nbsp; 2026</span>
+                <span class="film-button" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.5a1 1 0 0 1 1.5-.87L14 7.14a1 1 0 0 1 0 1.72L4.5 14.37A1 1 0 0 1 3 13.5Z"/></svg></span>
+                <span class="film-time">3:28</span>
               </a>
-              <p class="venue-badge">T-ASE 2025</p>
-              <p class="claim">It sees only part of the table, and still adapts to its human partner.</p>
-              <h3><a href="https://doi.org/10.1109/TASE.2023.3304842" rel="noopener">Local Observation Based Reactive Temporal Logic Planning of Human-Robot Systems</a></h3>
-              <div class="pub-actions">
-                <a href="https://doi.org/10.1109/TASE.2023.3304842" rel="noopener">DOI</a>
-                <a href="https://www.youtube.com/watch?v=jKXuOJu1MsA" rel="noopener">Video</a>
+              <h3><a href="#pub-dual-reactive">Dual Reactive Planning for Heterogeneous Robots With Evolving Capabilities in Unknown Environments</a></h3>
+              <div class="film-actions">
+                <div class="film-sources">
+                  <a class="film-source" href="https://www.youtube.com/watch?v=ArD-8sFmKA8" aria-label="YouTube" title="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 20 16" aria-hidden="true" width="17" height="16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h12c2 0 3.3 1.1 3.6 3a33 33 0 0 1 0 8c-.3 1.9-1.6 3-3.6 3H4c-2 0-3.3-1.1-3.6-3a33 33 0 0 1 0-8C.7 2.1 2 1 4 1zm4 3.8v6.4l5.6-3.2Z"/></svg>YouTube</a>
+                </div>
+                <div class="film-resources"><a href="https://doi.org/10.1109/lra.2026.3693941" target="_blank" rel="noopener">DOI</a> <a href="https://ltl-tamp.github.io/DRP/" target="_blank" rel="noopener">Project</a> <a href="https://github.com/USTCzzl/double_reactive" target="_blank" rel="noopener">Code</a></div>
               </div>
             </article>
-            <article class="selected-card">
-              <a class="cover" href="https://doi.org/10.1109/TAI.2023.3341833" rel="noopener" tabindex="-1">
-                <img src="assets/publications/pub-thin-stacked.jpg" alt="Franka gripper picking from a pile of stacked objects" width="960" height="640" loading="lazy" decoding="async">
+            <article class="film" data-paper="pub-local-observation" data-topic="Human–robot teams" aria-label="T-ASE 2025, 3 of 5">
+              <a class="film-play" href="https://www.bilibili.com/video/BV1KM4y1x7GZ/" target="_blank" rel="noopener" data-clips="[{&quot;label&quot;:&quot;Bilibili · Blocks&quot;,&quot;url&quot;:&quot;https://www.bilibili.com/video/BV1KM4y1x7GZ/&quot;,&quot;duration&quot;:&quot;1:21&quot;},{&quot;label&quot;:&quot;YouTube · Tools&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=jKXuOJu1MsA&quot;},{&quot;label&quot;:&quot;YouTube · Blocks&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=yUs-abJtbuc&quot;},{&quot;label&quot;:&quot;YouTube · Comparison&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=nJsql6b3W1Q&quot;}]" aria-label="Play T-ASE 2025 video, Human–robot teams">
+                <span class="film-photo"><img src="assets/publications/pub-local-observation.jpg" alt="Person and Franka arm working at a shared table, with the tool area and the work area marked" loading="lazy" decoding="async" draggable="false"></span>
+                <span class="film-venue">T-ASE &nbsp;·&nbsp; 2025</span>
+                <span class="film-button" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.5a1 1 0 0 1 1.5-.87L14 7.14a1 1 0 0 1 0 1.72L4.5 14.37A1 1 0 0 1 3 13.5Z"/></svg></span>
+                <span class="film-time">1:21</span>
               </a>
-              <p class="venue-badge">TAI 2024</p>
-              <p class="claim">The hard cases for a gripper: thin objects and stacked ones.</p>
-              <h3><a href="https://doi.org/10.1109/TAI.2023.3341833" rel="noopener">A Novel Framework for Improved Grasping of Thin and Stacked Objects</a></h3>
-              <div class="pub-actions">
-                <a href="https://doi.org/10.1109/TAI.2023.3341833" rel="noopener">DOI</a>
-                <a href="https://github.com/USTCzzl/DHRNet-MP-PC/tree/master" rel="noopener">Code</a>
-                <a href="https://www.youtube.com/watch?v=biuGoTSoupU" rel="noopener">Video</a>
+              <h3><a href="#pub-local-observation">Local Observation Based Reactive Temporal Logic Planning of Human-Robot Systems</a></h3>
+              <div class="film-actions">
+                <div class="film-sources">
+                  <a class="film-source" href="https://www.bilibili.com/video/BV1KM4y1x7GZ/" aria-label="Bilibili · Blocks" title="Bilibili · Blocks" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="m7 3 3 3m7-3-3 3"/><rect x="2" y="6" width="20" height="15" rx="4"/><path d="M8 12v3m8-3v3"/></svg>Bilibili</a>
+                  <a class="film-source" href="https://www.youtube.com/watch?v=jKXuOJu1MsA" aria-label="YouTube · Tools" title="YouTube · Tools" target="_blank" rel="noopener"><svg viewBox="0 0 20 16" aria-hidden="true" width="17" height="16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h12c2 0 3.3 1.1 3.6 3a33 33 0 0 1 0 8c-.3 1.9-1.6 3-3.6 3H4c-2 0-3.3-1.1-3.6-3a33 33 0 0 1 0-8C.7 2.1 2 1 4 1zm4 3.8v6.4l5.6-3.2Z"/></svg>YouTube</a>
+                </div>
+                <div class="film-resources"><a href="https://doi.org/10.1109/tase.2023.3304842" target="_blank" rel="noopener">DOI</a></div>
+              </div>
+            </article>
+            <article class="film" data-paper="pub-thin-stacked" data-topic="Robotic grasping" aria-label="TAI 2024, 4 of 5">
+              <a class="film-play" href="https://www.youtube.com/watch?v=biuGoTSoupU" target="_blank" rel="noopener" data-clips="[{&quot;label&quot;:&quot;YouTube · Stacked objects&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=biuGoTSoupU&quot;,&quot;duration&quot;:&quot;1:09&quot;},{&quot;label&quot;:&quot;YouTube · Thin object&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=cfLAdKWo4u8&quot;}]" aria-label="Play TAI 2024 video, Robotic grasping">
+                <span class="film-photo"><img src="assets/publications/pub-thin-stacked.jpg" alt="Franka gripper picking from a pile of stacked objects" loading="lazy" decoding="async" draggable="false"></span>
+                <span class="film-venue">TAI &nbsp;·&nbsp; 2024</span>
+                <span class="film-button" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.5a1 1 0 0 1 1.5-.87L14 7.14a1 1 0 0 1 0 1.72L4.5 14.37A1 1 0 0 1 3 13.5Z"/></svg></span>
+                <span class="film-time">1:09</span>
+              </a>
+              <h3><a href="#pub-thin-stacked">A Novel Framework for Improved Grasping of Thin and Stacked Objects</a></h3>
+              <div class="film-actions">
+                <div class="film-sources">
+                  <a class="film-source" href="https://www.youtube.com/watch?v=biuGoTSoupU" aria-label="YouTube · Stacked objects" title="YouTube · Stacked objects" target="_blank" rel="noopener"><svg viewBox="0 0 20 16" aria-hidden="true" width="17" height="16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h12c2 0 3.3 1.1 3.6 3a33 33 0 0 1 0 8c-.3 1.9-1.6 3-3.6 3H4c-2 0-3.3-1.1-3.6-3a33 33 0 0 1 0-8C.7 2.1 2 1 4 1zm4 3.8v6.4l5.6-3.2Z"/></svg>YouTube · Stacked</a>
+                  <a class="film-source film-alt" href="https://www.youtube.com/watch?v=cfLAdKWo4u8" aria-label="YouTube · Thin object" title="YouTube · Thin object" target="_blank" rel="noopener">Thin</a>
+                </div>
+                <div class="film-resources"><a href="https://doi.org/10.1109/tai.2023.3341833" target="_blank" rel="noopener">DOI</a> <a href="https://github.com/USTCzzl/DHRNet-MP-PC/tree/master" target="_blank" rel="noopener">Code</a></div>
+              </div>
+            </article>
+            <article class="film" data-paper="pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot" data-topic="Legged navigation" aria-label="TIE 2024, 5 of 5">
+              <a class="film-play" href="https://www.bilibili.com/video/BV1Sh4y1Z7Tp/" target="_blank" rel="noopener" data-clips="[{&quot;label&quot;:&quot;Bilibili · Experiment&quot;,&quot;url&quot;:&quot;https://www.bilibili.com/video/BV1Sh4y1Z7Tp/&quot;,&quot;duration&quot;:&quot;1:54&quot;},{&quot;label&quot;:&quot;Bilibili · Simulation&quot;,&quot;url&quot;:&quot;https://www.bilibili.com/video/BV1tN411U7rn/&quot;},{&quot;label&quot;:&quot;YouTube · Experiment&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=He1-lEn3ot4&quot;},{&quot;label&quot;:&quot;YouTube · Simulation&quot;,&quot;url&quot;:&quot;https://www.youtube.com/watch?v=BKQ6SyD0oDw&quot;}]" aria-label="Play TIE 2024 video, Legged navigation">
+                <span class="film-photo"><img src="assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg" alt="Quadruped robot in an office, first heading for the fridge and then for a nearer drink can" loading="lazy" decoding="async" draggable="false"></span>
+                <span class="film-venue">TIE &nbsp;·&nbsp; 2024</span>
+                <span class="film-button" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.5a1 1 0 0 1 1.5-.87L14 7.14a1 1 0 0 1 0 1.72L4.5 14.37A1 1 0 0 1 3 13.5Z"/></svg></span>
+                <span class="film-time">1:54</span>
+              </a>
+              <h3><a href="#pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot">Vision-Based Reactive Temporal Logic Motion Planning for Quadruped Robots in Unstructured Dynamic Environments</a></h3>
+              <div class="film-actions">
+                <div class="film-sources">
+                  <a class="film-source" href="https://www.bilibili.com/video/BV1Sh4y1Z7Tp/" aria-label="Bilibili · Experiment" title="Bilibili · Experiment" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="m7 3 3 3m7-3-3 3"/><rect x="2" y="6" width="20" height="15" rx="4"/><path d="M8 12v3m8-3v3"/></svg>Bilibili</a>
+                  <a class="film-source" href="https://www.youtube.com/watch?v=He1-lEn3ot4" aria-label="YouTube · Experiment" title="YouTube · Experiment" target="_blank" rel="noopener"><svg viewBox="0 0 20 16" aria-hidden="true" width="17" height="16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h12c2 0 3.3 1.1 3.6 3a33 33 0 0 1 0 8c-.3 1.9-1.6 3-3.6 3H4c-2 0-3.3-1.1-3.6-3a33 33 0 0 1 0-8C.7 2.1 2 1 4 1zm4 3.8v6.4l5.6-3.2Z"/></svg>YouTube</a>
+                </div>
+                <div class="film-resources"><a href="https://doi.org/10.1109/tie.2023.3299048" target="_blank" rel="noopener">DOI</a></div>
               </div>
             </article>
           </div>
         </div>
+              <!-- SELECTED_PAPERS_END -->
+        <p class="sr-only" aria-live="polite" aria-atomic="true" data-reel-status></p>
       </section>
 
-      <section class="section section-night cinema" id="videos" aria-labelledby="videos-title">
-        <div class="wrap">
-          <h2 class="display" id="videos-title">Videos</h2>
-        </div>
-        <div class="cinema-stage">
-            <article class="video-card is-feature">
-              <a class="video-cover" href="https://www.youtube.com/watch?v=jKXuOJu1MsA" rel="noopener" data-video="jKXuOJu1MsA" aria-label="Play video: Sharing a table with a person">
-                <img src="assets/publications/pub-local-observation.jpg" alt="A person and a robot arm working at the same table" width="960" height="640" loading="lazy" decoding="async">
-                <span class="play-badge" aria-hidden="true"></span>
-              </a>
-              <div class="video-text">
-                <h3>Sharing a table with a person</h3>
-                <p>The robot sees part of the scene through its own camera and replans as its human partner moves things.</p>
-              </div>
-            </article>
-            <article class="video-card">
-              <a class="video-cover" href="https://www.youtube.com/watch?v=Jhlsp-xzHFY" rel="noopener" data-video="Jhlsp-xzHFY" aria-label="Play video: High-resolution grasping">
-                <img src="assets/publications/pub-hrgnet.jpg" alt="Robot gripper reaching into a box of toys" width="960" height="640" loading="lazy" decoding="async">
-                <span class="play-badge" aria-hidden="true"></span>
-              </a>
-              <div class="video-text">
-                <h3>High-resolution grasping</h3>
-                <p>HRG-Net on a real arm, next to earlier methods.</p>
-              </div>
-            </article>
-            <article class="video-card">
-              <a class="video-cover" href="https://www.youtube.com/watch?v=biuGoTSoupU" rel="noopener" data-video="biuGoTSoupU" aria-label="Play video: Thin and stacked objects">
-                <img src="assets/publications/pub-thin-stacked.jpg" alt="Robot gripper picking from a pile" width="960" height="640" loading="lazy" decoding="async">
-                <span class="play-badge" aria-hidden="true"></span>
-              </a>
-              <div class="video-text">
-                <h3>Thin and stacked objects</h3>
-                <p>DHRNet with multi-view control on cluttered piles.</p>
-              </div>
-            </article>
-            <article class="video-card">
-              <a class="video-cover" href="https://www.youtube.com/watch?v=yuZ1hukYUrM" rel="noopener" data-video="yuZ1hukYUrM" aria-label="Play video: Grasping by looking">
-                <img src="assets/publications/pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye.jpg" alt="Person wearing eye-tracking glasses beside a robot arm" width="960" height="640" loading="lazy" decoding="async">
-                <span class="play-badge" aria-hidden="true"></span>
-              </a>
-              <div class="video-text">
-                <h3>Grasping by looking</h3>
-                <p>Look at an object, and the robot picks it up.</p>
-              </div>
-            </article>
-        </div>
-      </section>
       <section class="section" id="news" aria-labelledby="news-title">
         <div class="wrap">
           <div class="section-head">
@@ -544,6 +535,10 @@
                 <div class="pub-actions">
                   <a href="https://doi.org/10.1109/tro.2026.3718074" rel="noopener">DOI</a>
                   <a href="https://tamp-ltl.github.io/Affordance_LTL/" rel="noopener">Project page</a>
+                  <a href="https://www.bilibili.com/video/BV1ZPf2BGE2x/" target="_blank" rel="noopener">Bilibili · Coffee</a>
+                  <a href="https://www.bilibili.com/video/BV158f1BiEQj/" target="_blank" rel="noopener">Bilibili · I’m thirsty</a>
+                  <a href="https://www.youtube.com/watch?v=Z9Kc2r08pBQ" target="_blank" rel="noopener">YouTube · Coffee</a>
+                  <a href="https://www.youtube.com/watch?v=Z45DEdfPshg" target="_blank" rel="noopener">YouTube · I’m sleepy</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@article{tro20263718074,&#10;  title      = {From Ambiguous Language to Verifiable Plans: Integrating Formal Synthesis and Dynamic Affordance Reasoning},&#10;  author     = {Zhangli Zhou and Changmao Chen and Hao Li and Yuan Qiao and Zhen Kan},&#10;  journal    = {IEEE Transactions on Robotics},&#10;  year       = {2026},&#10;  volume     = {42},&#10;  pages      = {3429-3448},&#10;  doi        = {10.1109/tro.2026.3718074},&#10;  url        = {https://doi.org/10.1109/tro.2026.3718074}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -581,7 +576,7 @@
                 <p class="venue">IEEE Transactions on Industrial Electronics, 73(12):17993–18005, 2026</p>
                 <div class="pub-actions">
                   <a href="https://doi.org/10.1109/tie.2026.3699864" rel="noopener">DOI</a>
-                  <a href="https://www.bilibili.com/video/BV1Pmeq6vEa6/" rel="noopener">Video</a>
+                  <a href="https://www.bilibili.com/video/BV1Pmeq6vEa6/" target="_blank" rel="noopener">Bilibili</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@article{tie20263699864,&#10;  title      = {Relaxed Temporal Logic Motion Planning via Graphs of Convex Sets Under Partial Task Infeasibility},&#10;  author     = {Hao Li and Zhangli Zhou and Yuan Qiao and Lin Li and Zhen Kan},&#10;  journal    = {IEEE Transactions on Industrial Electronics},&#10;  year       = {2026},&#10;  volume     = {73},&#10;  number     = {12},&#10;  pages      = {17993-18005},&#10;  doi        = {10.1109/tie.2026.3699864},&#10;  url        = {https://doi.org/10.1109/tie.2026.3699864}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -602,7 +597,7 @@
                   <a href="https://doi.org/10.1109/lra.2026.3693941" rel="noopener">DOI</a>
                   <a href="https://ltl-tamp.github.io/DRP/" rel="noopener">Project page</a>
                   <a href="https://github.com/USTCzzl/double_reactive" rel="noopener">Code</a>
-                  <a href="https://www.youtube.com/watch?v=ArD-8sFmKA8" rel="noopener">Video</a>
+                  <a href="https://www.youtube.com/watch?v=ArD-8sFmKA8" target="_blank" rel="noopener">YouTube</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@article{ZhouLK26,&#10;  title      = {Dual Reactive Planning for Heterogeneous Robots With Evolving Capabilities in Unknown Environments},&#10;  author     = {Zhangli Zhou and Hao Li and Zhen Kan},&#10;  journal    = {IEEE Robotics and Automation Letters},&#10;  year       = {2026},&#10;  volume     = {11},&#10;  number     = {7},&#10;  pages      = {8060-8067},&#10;  doi        = {10.1109/lra.2026.3693941},&#10;  url        = {https://doi.org/10.1109/lra.2026.3693941}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -675,8 +670,10 @@
                 <p class="venue">IEEE Transactions on Automation Science and Engineering, 22:643–655, 2025</p>
                 <div class="pub-actions">
                   <a href="https://doi.org/10.1109/tase.2023.3304842" rel="noopener">DOI</a>
-                  <a href="https://www.youtube.com/watch?v=jKXuOJu1MsA" rel="noopener">Video: tools</a>
-                  <a href="https://www.youtube.com/watch?v=yUs-abJtbuc" rel="noopener">Video: blocks</a>
+                  <a href="https://www.bilibili.com/video/BV1KM4y1x7GZ/" target="_blank" rel="noopener">Bilibili · Blocks</a>
+                  <a href="https://www.youtube.com/watch?v=jKXuOJu1MsA" target="_blank" rel="noopener">YouTube · Tools</a>
+                  <a href="https://www.youtube.com/watch?v=yUs-abJtbuc" target="_blank" rel="noopener">YouTube · Blocks</a>
+                  <a href="https://www.youtube.com/watch?v=nJsql6b3W1Q" target="_blank" rel="noopener">YouTube · Comparison</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@article{ZhouWCCWLK25,&#10;  title      = {Local Observation Based Reactive Temporal Logic Planning of Human-Robot Systems},&#10;  author     = {Zhangli Zhou and Shaochen Wang and Ziyang Chen and Mingyu Cai and Hao Wang and Zhijun Li and Zhen Kan},&#10;  journal    = {IEEE Transactions on Automation Science and Engineering},&#10;  year       = {2025},&#10;  volume     = {22},&#10;  pages      = {643-655},&#10;  doi        = {10.1109/tase.2023.3304842},&#10;  url        = {https://doi.org/10.1109/tase.2023.3304842}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -714,7 +711,8 @@
                 <div class="pub-actions">
                   <a href="https://doi.org/10.1109/tai.2023.3341833" rel="noopener">DOI</a>
                   <a href="https://github.com/USTCzzl/DHRNet-MP-PC/tree/master" rel="noopener">Code</a>
-                  <a href="https://www.youtube.com/watch?v=biuGoTSoupU" rel="noopener">Video</a>
+                  <a href="https://www.youtube.com/watch?v=biuGoTSoupU" target="_blank" rel="noopener">YouTube · Stacked objects</a>
+                  <a href="https://www.youtube.com/watch?v=cfLAdKWo4u8" target="_blank" rel="noopener">YouTube · Thin object</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@article{ZhouWCCK24,&#10;  title      = {A Novel Framework for Improved Grasping of Thin and Stacked Objects},&#10;  author     = {Zhangli Zhou and Shaochen Wang and Ziyang Chen and Mingyu Cai and Zhen Kan},&#10;  journal    = {IEEE Transactions on Artificial Intelligence},&#10;  year       = {2024},&#10;  volume     = {5},&#10;  number     = {6},&#10;  pages      = {3134-3145},&#10;  doi        = {10.1109/tai.2023.3341833},&#10;  url        = {https://doi.org/10.1109/tai.2023.3341833}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -751,8 +749,10 @@
                 <p class="venue">IEEE Transactions on Industrial Electronics, 71(6):5983–5992, 2024</p>
                 <div class="pub-actions">
                   <a href="https://doi.org/10.1109/tie.2023.3299048" rel="noopener">DOI</a>
-                  <a href="https://www.youtube.com/watch?v=He1-lEn3ot4" rel="noopener">Video: experiment</a>
-                  <a href="https://www.youtube.com/watch?v=BKQ6SyD0oDw" rel="noopener">Video: simulation</a>
+                  <a href="https://www.bilibili.com/video/BV1Sh4y1Z7Tp/" target="_blank" rel="noopener">Bilibili · Experiment</a>
+                  <a href="https://www.bilibili.com/video/BV1tN411U7rn/" target="_blank" rel="noopener">Bilibili · Simulation</a>
+                  <a href="https://www.youtube.com/watch?v=He1-lEn3ot4" target="_blank" rel="noopener">YouTube · Experiment</a>
+                  <a href="https://www.youtube.com/watch?v=BKQ6SyD0oDw" target="_blank" rel="noopener">YouTube · Simulation</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@article{ZhouCCLKS24,&#10;  title      = {Vision-Based Reactive Temporal Logic Motion Planning for Quadruped Robots in Unstructured Dynamic Environments},&#10;  author     = {Zhangli Zhou and Ziyang Chen and Mingyu Cai and Zhijun Li and Zhen Kan and Chun-Yi Su},&#10;  journal    = {IEEE Transactions on Industrial Electronics},&#10;  year       = {2024},&#10;  volume     = {71},&#10;  number     = {6},&#10;  pages      = {5983-5992},&#10;  doi        = {10.1109/tie.2023.3299048},&#10;  url        = {https://doi.org/10.1109/tie.2023.3299048}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -795,6 +795,7 @@
                 <p class="venue">IEEE International Conference on Real-time Computing and Robotics (RCAR), 472–477, 2026</p>
                 <div class="pub-actions">
                   <a href="https://doi.org/10.1109/rcar70436.2026.11765269" rel="noopener">DOI</a>
+                  <a href="https://www.bilibili.com/video/BV1EWf1B6EGz/" target="_blank" rel="noopener">Bilibili</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@inproceedings{rcar70436202611765269,&#10;  title      = {Semantic Keypoint-Based Task Planning and Execution Under Spatio-Temporal Logic Constraints},&#10;  author     = {Yuan Qiao and Zhangli Zhou and Hao Li and Mingyu Cai and Zhen Kan},&#10;  booktitle  = {2026 IEEE International Conference on Real-time Computing and Robotics (RCAR)},&#10;  year       = {2026},&#10;  pages      = {472-477},&#10;  doi        = {10.1109/rcar70436.2026.11765269},&#10;  url        = {https://doi.org/10.1109/rcar70436.2026.11765269}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -904,7 +905,9 @@
                 <div class="pub-actions">
                   <a href="https://doi.org/10.1109/ICDL55364.2023.10364491" rel="noopener">DOI</a>
                   <a href="https://doi.org/10.48550/arXiv.2209.06122" rel="noopener">arXiv</a>
-                  <a href="https://www.youtube.com/watch?v=yuZ1hukYUrM" rel="noopener">Video</a>
+                  <a href="https://www.bilibili.com/video/BV1EV411T7YX/" target="_blank" rel="noopener">Bilibili · Eye tracking</a>
+                  <a href="https://www.bilibili.com/video/BV1DM4y1j7Ys/" target="_blank" rel="noopener">Bilibili · Object selection</a>
+                  <a href="https://www.youtube.com/watch?v=yuZ1hukYUrM" target="_blank" rel="noopener">YouTube</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@inproceedings{WangZZCCCLK23,&#10;  title      = {What You See is What You Grasp: User-Friendly Grasping Guided by Near-eye-tracking},&#10;  author     = {Shaochen Wang and Wei Zhang and Zhangli Zhou and Jiaxi Cao and Ziyang Chen and Kang Chen and Bin Li and Zhen Kan},&#10;  booktitle  = {IEEE International Conference on Development and Learning},&#10;  year       = {2023},&#10;  pages      = {194-199},&#10;  doi        = {10.1109/ICDL55364.2023.10364491},&#10;  url        = {https://doi.org/10.1109/ICDL55364.2023.10364491}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -924,6 +927,8 @@
                 <div class="pub-actions">
                   <a href="https://doi.org/10.1109/ICARM58088.2023.10218811" rel="noopener">DOI</a>
                   <a href="https://doi.org/10.48550/arXiv.2307.10243" rel="noopener">arXiv</a>
+                  <a href="https://www.youtube.com/watch?v=EE5MKiAuezc" target="_blank" rel="noopener">YouTube · Experiment</a>
+                  <a href="https://www.youtube.com/watch?v=CbEbulAc0O4" target="_blank" rel="noopener">YouTube · Simulation</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@inproceedings{QianZWLSK23,&#10;  title      = {Vision-Based Reactive Planning and Control of Quadruped Robots in Unstructured Dynamic Environments},&#10;  author     = {Tangyu Qian and Zhangli Zhou and Shaocheng Wang and Zhijun Li and Chun-Yi Su and Zhen Kan},&#10;  booktitle  = {IEEE International Conference on Advanced Robotics and Mechatronics},&#10;  year       = {2023},&#10;  pages      = {745-750},&#10;  doi        = {10.1109/ICARM58088.2023.10218811},&#10;  url        = {https://doi.org/10.1109/ICARM58088.2023.10218811}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -985,7 +990,8 @@
                   <a href="https://doi.org/10.48550/arXiv.2209.07459" rel="noopener">DOI</a>
                   <a href="https://doi.org/10.48550/arXiv.2209.07459" rel="noopener">arXiv</a>
                   <a href="https://github.com/USTCzzl/HRG_Net" rel="noopener">Code</a>
-                  <a href="https://www.youtube.com/watch?v=Jhlsp-xzHFY" rel="noopener">Video</a>
+                  <a href="https://www.bilibili.com/video/BV1eg4y1w7bd/" target="_blank" rel="noopener">Bilibili · Grasping comparison</a>
+                  <a href="https://www.youtube.com/watch?v=Jhlsp-xzHFY" target="_blank" rel="noopener">YouTube · HRG-Net</a>
                   <button class="copy-bibtex" type="button" data-bibtex="@misc{abs-2209-07459,&#10;  title      = {A Robotic Visual Grasping Design: Rethinking Convolution Neural Network With High-Resolutions},&#10;  author     = {Zhangli Zhou and Shaochen Wang and Ziyang Chen and Mingyu Cai and Zhen Kan},&#10;  journal    = {CoRR},&#10;  year       = {2022},&#10;  volume     = {abs/2209.07459},&#10;  doi        = {10.48550/arXiv.2209.07459},&#10;  url        = {https://doi.org/10.48550/arXiv.2209.07459}&#10;}">BibTeX</button>
                 </div>
               </div>
@@ -1082,12 +1088,17 @@
       </div>
     </footer>
 
-    <dialog class="player" data-player aria-label="Video player">
+    <dialog class="player" data-player aria-labelledby="player-title">
+      <div class="player-top">
+        <h2 id="player-title"></h2>
+        <button type="button" data-player-close aria-label="Close video">
+          <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
       <div class="player-frame" data-player-frame></div>
-      <div class="player-bar">
-        <p><strong data-player-title></strong> If nothing plays, your network may block YouTube.</p>
-        <a href="https://www.youtube.com/" rel="noopener" data-player-link>Open on YouTube</a>
-        <button type="button" data-player-close>Close</button>
+      <div class="player-links">
+        <div data-player-list role="group" aria-label="Choose video"></div>
+        <a data-player-link target="_blank" rel="noopener"></a>
       </div>
     </dialog>
 

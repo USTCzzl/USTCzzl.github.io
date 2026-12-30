@@ -355,33 +355,213 @@ if (publicationCards.some((card) => `#${card.id}` === window.location.hash)) {
 }
 updatePublications();
 
-// Videos play on the page. YouTube is contacted only once a reader presses play.
-const player = document.querySelector("[data-player]");
-if (player?.showModal) {
-  const frame = player.querySelector("[data-player-frame]");
-  document.querySelectorAll("[data-video]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey) {
-        return;
-      }
+// Keep the five actual articles. Empty snap points extend the native scroll range in
+// both directions, so trackpad momentum and touch scrolling stay with the browser.
+function startPaperReel(section) {
+  const viewport = section.querySelector(".reel-window");
+  const track = section.querySelector(".reel-track");
+  const papers = [...track.children];
+  const count = papers.length;
+  if (count < 5 || !window.ResizeObserver) return;
+  const stops = document.createElement("div");
+  stops.className = "reel-stops";
+  stops.setAttribute("aria-hidden", "true");
+  const center = count * 4;
+  for (let i = 0; i < center * 2 + count; i++) stops.append(document.createElement("i"));
+  track.append(stops);
+  section.classList.add("has-reel");
+
+  const modulo = (n) => ((n % count) + count) % count;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const status = section.querySelector("[data-reel-status]");
+  let step = 0;
+  let columns = 0;
+  let first = -1;
+  let target = null;
+  let drag = null;
+  let settleTimer;
+
+  function place(index) {
+    if (first === index) return;
+    first = index;
+    const left = index - Math.floor((count - columns) / 2);
+    papers.forEach((paper, i) => {
+      // The only card that changes position during a swipe is outside the viewport.
+      const slot = left + modulo(i - left);
+      paper.style.setProperty("--slot", slot);
+      paper.classList.toggle("is-edge", slot < index || slot >= index + columns);
+    });
+  }
+
+  function settle() {
+    if (drag || !step) return;
+    const index = Math.round(viewport.scrollLeft / step);
+    // Move back to the middle only after momentum and any snap animation have ended.
+    if (Math.abs(index * step - viewport.scrollLeft) > 1.5) return;
+    target = null;
+    const home = center + modulo(index);
+    place(home);
+    if (index !== home) viewport.scrollLeft = home * step;
+    status.textContent = Array.from({ length: columns }, (_, offset) =>
+      papers[modulo(home + offset)].querySelector(".film-venue").textContent
+    ).join(", ");
+  }
+
+  function measure() {
+    const a = stops.children[0].getBoundingClientRect();
+    const b = stops.children[1].getBoundingClientRect();
+    if (b.left <= a.left) return;
+    const index = first < 0 ? center : center + modulo(first);
+    columns = Number(getComputedStyle(section).getPropertyValue("--columns"));
+    step = b.left - a.left;
+    first = -1;
+    place(index);
+    viewport.scrollLeft = index * step;
+    settle();
+  }
+  measure();
+  new ResizeObserver(measure).observe(track);
+  viewport.addEventListener("scroll", () => {
+    if (!step) return;
+    let index = Math.round(viewport.scrollLeft / step);
+    // Leave room in either direction even during an unusually long continuous scroll.
+    if (!drag && (index < count || index >= center * 2)) {
+      const home = center + modulo(index);
+      viewport.scrollLeft += (home - index) * step;
+      index = home;
+      target = null;
+    }
+    place(index);
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 180);
+  }, { passive: true });
+  viewport.addEventListener("scrollend", settle);
+  viewport.addEventListener("wheel", () => { target = null; }, { passive: true });
+
+  function go(index) {
+    if (!step) return;
+    if (index <= 1 || index >= stops.children.length - columns - 1) index = center + modulo(index);
+    target = index;
+    viewport.scrollTo({ left: index * step, behavior: reduced.matches ? "instant" : "smooth" });
+  }
+  function advance(n) {
+    go((target ?? first) + n);
+  }
+  section.querySelectorAll("[data-step]").forEach((button) => {
+    button.addEventListener("click", () => advance(Number(button.dataset.step)));
+  });
+  section.addEventListener("keydown", (event) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    if (event.target.closest(".film")) viewport.focus({ preventScroll: true });
+    if (event.key === "Home") go(first - modulo(first));
+    else if (event.key === "End") go(first + count - 1 - modulo(first));
+    else advance(event.key === "ArrowLeft" ? -1 : 1);
+  });
+  viewport.addEventListener("focusin", (event) => {
+    const paper = event.target.closest(".film");
+    if (!paper || !paper.matches(":focus-within") || !event.target.matches(":focus-visible")) return;
+    const slot = Number(paper.style.getPropertyValue("--slot"));
+    if (slot < first || slot >= first + columns) go(slot);
+  });
+
+  // Mouse dragging supplements native trackpad, touch and keyboard scrolling.
+  let cancelClick = false;
+  viewport.addEventListener("dragstart", (event) => event.preventDefault());
+  viewport.addEventListener("pointerdown", (event) => {
+    cancelClick = false;
+    target = null;
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, start: viewport.scrollLeft };
+  });
+  viewport.addEventListener("pointermove", (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (!cancelClick) {
+      if (Math.abs(dx) < 5 || !(event.buttons & 1)) return;
+      cancelClick = true;
+      viewport.setPointerCapture(drag.id);
+      viewport.classList.add("is-dragging");
+    }
+    viewport.scrollLeft = drag.start - dx;
+  });
+  function finishDrag(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    const start = drag.start;
+    drag = null;
+    if (!cancelClick) return;
+    const distance = (viewport.scrollLeft - start) / step;
+    const shift = Math.round(distance) || (Math.abs(distance) > .16 ? Math.sign(distance) : 0);
+    viewport.classList.remove("is-dragging");
+    go(Math.round(start / step) + shift);
+  }
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    viewport.addEventListener(type, finishDrag);
+  }
+  viewport.addEventListener("click", (event) => {
+    if (cancelClick && event.detail) {
       event.preventDefault();
-      const title = link.closest(".video-card").querySelector("h3").textContent;
-      const film = document.createElement("iframe");
-      film.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0&playsinline=1`;
-      film.title = title;
-      film.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      film.allowFullscreen = true;
-      film.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.replaceChildren(film);
-      player.querySelector("[data-player-title]").textContent = title;
-      player.querySelector("[data-player-link]").href = link.href;
+      event.stopPropagation();
+      cancelClick = false;
+    }
+  }, true);
+}
+
+// A normal link works without JavaScript. Only a play click loads an external player.
+function startPaperPlayer(player) {
+  const frame = player.querySelector("[data-player-frame]");
+  const list = player.querySelector("[data-player-list]");
+  const link = player.querySelector("[data-player-link]");
+  const title = player.querySelector("#player-title");
+  function videoSource(href) {
+    const url = new URL(href);
+    const bv = url.hostname === "www.bilibili.com" && url.pathname.match(/^\/video\/(BV\w+)\/?$/);
+    if (bv) return "https://player.bilibili.com/player.html?bvid=" + bv[1] + "&page=1&danmaku=0&autoplay=1";
+    const id = url.hostname === "www.youtube.com" && url.searchParams.get("v");
+    if (id && /^[\w-]{11}$/.test(id)) return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+    return "";
+  }
+  function play(clip, button) {
+    const film = document.createElement("iframe");
+    film.title = title.textContent + " — " + clip.label;
+    film.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    film.referrerPolicy = "strict-origin-when-cross-origin";
+    film.src = videoSource(clip.url);
+    frame.replaceChildren(film);
+    link.href = clip.url;
+    link.textContent = "Open on " + clip.label.split(" · ")[0] + " ↗";
+    for (const item of list.children) item.setAttribute("aria-pressed", String(item === button));
+  }
+  document.querySelectorAll("[data-clips]").forEach((trigger) => {
+    const clips = JSON.parse(trigger.dataset.clips);
+    trigger.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !videoSource(trigger.href)) return;
+      event.preventDefault();
+      const slide = trigger.closest(".film");
+      title.textContent = slide.querySelector(".film-venue").textContent + "  /  " + slide.dataset.topic;
+      list.replaceChildren();
+      for (const clip of clips) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = clip.label;
+        button.addEventListener("click", () => play(clip, button));
+        list.append(button);
+      }
+      list.hidden = clips.length === 1;
       player.showModal();
+      play(clips[0], list.firstChild);
     });
   });
   player.querySelector("[data-player-close]").addEventListener("click", () => player.close());
   player.addEventListener("click", (event) => event.target === player && player.close());
   player.addEventListener("close", () => frame.replaceChildren());
 }
+
+const selectedPapers = document.querySelector("#selected");
+if (selectedPapers) startPaperReel(selectedPapers);
+const paperPlayer = document.querySelector("[data-player]");
+if (paperPlayer?.showModal) startPaperPlayer(paperPlayer);
 
 // Paper counts are for the site owner. They appear only in a browser that has once opened the
 // page with #owner=<key>. This file holds the key's SHA-256 digest, not the key.

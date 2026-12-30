@@ -724,6 +724,90 @@ function isUsefulLink(value = "") {
   return Boolean(value) && !value.startsWith("#");
 }
 
+function videoPlatform(url) {
+  if (/^https:\/\/(?:www\.)?bilibili\.com\//.test(url)) return "Bilibili";
+  if (/^https:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//.test(url)) return "YouTube";
+  return "Video";
+}
+
+function publicationVideos(paper) {
+  const videos = paper.videos?.length ? paper.videos : [{ url: paper.video }];
+  return videos.filter(({ url }) => isUsefulLink(url)).map((clip) => ({
+    ...clip,
+    label: clip.label || videoPlatform(clip.url)
+  }));
+}
+
+// Each cover plays the paper's full clip list. Source links lead straight to the video sites.
+function renderVideoSources(clips) {
+  const firstBili = clips.find(({ url }) => videoPlatform(url) === "Bilibili");
+  const youtube = clips.filter(({ url }) => videoPlatform(url) === "YouTube");
+  const sources = [];
+  if (firstBili) sources.push([firstBili, "Bilibili"]);
+  if (youtube.length) {
+    if (!firstBili && youtube.length > 1) {
+      // Keep both of the TAI experiments one click away.
+      youtube.forEach((clip, i) => {
+        const name = clip.label.replace(/^YouTube · /, "").replace(/ objects?$/i, "");
+        sources.push([clip, i ? name : "YouTube · " + name, i > 0]);
+      });
+    } else {
+      sources.push([youtube[0], "YouTube"]);
+    }
+  }
+  return sources.map(([clip, text, alternative]) => {
+    const platform = videoPlatform(clip.url);
+    const icon = platform === "YouTube"
+      ? '<svg viewBox="0 0 20 16" aria-hidden="true" width="17" height="16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h12c2 0 3.3 1.1 3.6 3a33 33 0 0 1 0 8c-.3 1.9-1.6 3-3.6 3H4c-2 0-3.3-1.1-3.6-3a33 33 0 0 1 0-8C.7 2.1 2 1 4 1zm4 3.8v6.4l5.6-3.2Z"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="m7 3 3 3m7-3-3 3"/><rect x="2" y="6" width="20" height="15" rx="4"/><path d="M8 12v3m8-3v3"/></svg>';
+    return `<a class="film-source${alternative ? " film-alt" : ""}" href="${escapeAttribute(clip.url)}" aria-label="${escapeAttribute(clip.label)}" title="${escapeAttribute(clip.label)}" target="_blank" rel="noopener">${alternative ? "" : icon}${escapeHtml(text)}</a>`;
+  }).join("\n                  ");
+}
+
+function renderSelectedPapers(selection, publications) {
+  const byDoi = new Map(publications.map((paper) => [normalizeDoi(paper.doi), paper]));
+  const cards = selection.map((entry, index) => {
+    const paper = byDoi.get(normalizeDoi(entry.doi));
+    if (!paper || paper.type !== "journal" || paper.authors[0] !== OWNER_NAME) {
+      throw new Error(`Check the selected first-author journal paper ${entry.doi}`);
+    }
+    const clips = publicationVideos(paper);
+    const primary = clips[0];
+    if (!primary) throw new Error(`No video for the selected paper ${entry.doi}`);
+    const poster = escapeAttribute(entry.poster || paper.image);
+    const alt = escapeAttribute(entry.posterAlt || paper.imageAlt);
+    const id = escapeAttribute(paper.id);
+    const venue = escapeHtml(venueBadge(paper));
+    const year = escapeHtml(paper.year);
+    const title = escapeHtml(paper.title);
+    const topic = escapeAttribute(entry.topic);
+    const resources = [["DOI", paper.doiUrl], ["Project", paper.project], ["Code", paper.code]]
+      .filter(([, url]) => isUsefulLink(url))
+      .map(([label, url]) => `<a href="${escapeAttribute(url)}" target="_blank" rel="noopener">${label}</a>`);
+    const imageClass = entry.poster ? " film-photo-detail" : "";
+    return `            <article class="film" data-paper="${id}" data-topic="${topic}" aria-label="${venue} ${year}, ${index + 1} of ${selection.length}">
+              <a class="film-play" href="${escapeAttribute(primary.url)}" target="_blank" rel="noopener" data-clips="${escapeAttribute(JSON.stringify(clips))}" aria-label="Play ${venue} ${year} video, ${topic}">
+                <span class="film-photo${imageClass}"><img src="${poster}" alt="${alt}" loading="lazy" decoding="async" draggable="false"></span>
+                <span class="film-venue">${venue} &nbsp;·&nbsp; ${year}</span>
+                <span class="film-button" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.5a1 1 0 0 1 1.5-.87L14 7.14a1 1 0 0 1 0 1.72L4.5 14.37A1 1 0 0 1 3 13.5Z"/></svg></span>
+                ${primary.duration ? `<span class="film-time">${escapeHtml(primary.duration)}</span>` : ""}
+              </a>
+              <h3><a href="#${id}">${title}</a></h3>
+              <div class="film-actions">
+                <div class="film-sources">
+                  ${renderVideoSources(clips)}
+                </div>
+                <div class="film-resources">${resources.join(" ")}</div>
+              </div>
+            </article>`;
+  });
+  return `        <div class="reel-window" tabindex="0" role="group" aria-label="Journal paper videos. Scroll sideways or use the arrow keys.">
+          <div class="reel-track">
+${cards.join("\n")}
+          </div>
+        </div>`;
+}
+
 function renderPublicationActions(publication, bibtex) {
   const links = [];
   if (publication.doiUrl) {
@@ -741,10 +825,8 @@ function renderPublicationActions(publication, bibtex) {
   if (isUsefulLink(publication.code)) {
     links.push(`<a href="${escapeAttribute(publication.code)}" rel="noopener">Code</a>`);
   }
-  // A paper with several videos lists them in "videos", each with its own label.
-  const videos = publication.videos?.length ? publication.videos : [{ label: "Video", url: publication.video }];
-  for (const video of videos.filter((item) => isUsefulLink(item.url))) {
-    links.push(`<a href="${escapeAttribute(video.url)}" rel="noopener">${escapeHtml(video.label)}</a>`);
+  for (const video of publicationVideos(publication)) {
+    links.push(`<a href="${escapeAttribute(video.url)}" target="_blank" rel="noopener">${escapeHtml(video.label)}</a>`);
   }
   links.push(`<button class="copy-bibtex" type="button" data-bibtex="${escapeAttribute(bibtex)}">BibTeX</button>`);
   return links.join("\n                  ");
@@ -1247,7 +1329,12 @@ async function main() {
     return true;
   });
 
-  let nextHtml = indexHtml;
+  let nextHtml = replaceBetween(
+    indexHtml,
+    "<!-- SELECTED_PAPERS_START -->",
+    "<!-- SELECTED_PAPERS_END -->",
+    renderSelectedPapers(projectConfig.selectedPapers, publications)
+  );
   nextHtml = replaceBetween(
     nextHtml,
     "<!-- PUBLICATIONS_START -->",

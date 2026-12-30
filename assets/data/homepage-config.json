@@ -40,5 +40,29 @@
         ]
       }
     ]
-  }
+  },
+  "selectedPapers": [
+    {
+      "doi": "10.1109/tro.2026.3718074",
+      "topic": "Tool substitution",
+      "poster": "assets/publications/lead-from-ambiguous-language-to-verifiable-plans.webp",
+      "posterAlt": "A robot’s view of the table as it chooses tools for making coffee."
+    },
+    {
+      "doi": "10.1109/lra.2026.3693941",
+      "topic": "Air–ground teams"
+    },
+    {
+      "doi": "10.1109/tase.2023.3304842",
+      "topic": "Human–robot teams"
+    },
+    {
+      "doi": "10.1109/tai.2023.3341833",
+      "topic": "Robotic grasping"
+    },
+    {
+      "doi": "10.1109/tie.2023.3299048",
+      "topic": "Legged navigation"
+    }
+  ]
 }

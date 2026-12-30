@@ -1,6 +1,6 @@
 # Zhangli Zhou Academic Homepage
 
-This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pages: research, selected papers, videos, news, publications, CV, visitors, and contact.
+This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pages: research, selected papers with videos, news, publications, CV, visitors, and contact.
 
 ## Files
 
@@ -19,7 +19,7 @@ This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pa
 - `assets/data/publication-links.json` - one entry per paper, keyed by lowercase DOI: cover image, alt text, figure number, and arXiv/project/code/video links preserved during publication sync
 - `assets/publications/pub-*.jpg` - paper covers, each cropped from a figure in that paper (960 x 640, 3:2)
 - `assets/publications/pub-*-560.webp` - lighter copies of the same covers for the publication list
-- `assets/publications/lead-*.webp` - the complete figure shown with the first selected paper
+- `assets/publications/lead-*.webp` - the source figure for the first selected paper
 - `assets/hero/` - the photograph at the top of the page, in two states, and the link preview image (Open Graph). Both states come from Figure 2 of the RCAR 2026 keypoint paper, aligned so that only the arm moves
 - `assets/fonts/` - the Latin subsets of Source Serif 4 (headings, paper titles, journal names) and Source Sans 3 (everything else) from Google Fonts, and a subset of STIX Two Text for the formulas, each with its licence (SIL Open Font License 1.1)
 - `assets/data/homepage-config.json` - curated research topics
@@ -43,13 +43,14 @@ The included GitHub Actions workflow runs `node scripts/sync-homepage.mjs` every
 
 ## How the page is composed
 
-The page opens dark, turns light for reading, turns dark for the videos, and closes on the dark visitor map.
+The page opens dark, turns light for reading, turns dark for the selected papers, and closes on the dark visitor map.
 
 - **Opening.** On the first visit in a browser tab, only the blue status light on the robot is on. Then the lights come up. `html.is-opened`, set in the head of `index.html`, skips this on later loads. To see it again, open a new tab.
 - **Hero.** The two photographs are two states of one task, "Reach the debris" and "Sweep it up". They alternate. Pointing at a state in the caption, or tapping it, holds its photograph. On wide screens the hero stays in place and the page rises over it like a curtain.
 - **Chinese name.** The three characters are outlines in `index.html`, taken from Noto Serif SC Medium (Source Han Serif, SIL Open Font License 1.1), so no Chinese font has to load.
-- **Selected papers.** Each paper opens with one plain sentence, `<p class="claim">`, above its title. Edit these sentences directly in `index.html`.
-- **Videos.** Clicking a video opens a player on the page (`youtube-nocookie.com`). Nothing is loaded from YouTube before that. To change a video, edit `data-video` and the link in the `#videos` section.
+- **Selected papers.** The single horizontal row shows the first-author journal papers in the order set by the DOI entries in `selectedPapers` in `assets/data/homepage-config.json`. Swipe, drag, scroll horizontally or use the arrows. Each cover opens its videos. The title goes to the full citation. Keep a short topic for the player and use an optional poster override when a paper figure has several panels.
+
+- **Paper videos.** Maintain the links in `assets/data/publication-links.json`. For papers with multiple clips, put the main video first. Both the carousel and the publication list use these records. The player loads Bilibili or YouTube only on request. Direct links also work without the player.
 - **CV.** Five states on one line, from the first degree to the present position, between the `CAREER_START` and `CAREER_END` comments.
 - **Publications on phones.** The list starts with the first eight papers and a "Show all papers" button. Search, filters and links to a paper reach all of them.
 - **Reduced motion.** Readers who ask their system for less motion get the finished page without any of these movements.
@@ -113,12 +114,12 @@ A paper found by the daily sync has no cover yet. It appears with a plain venue 
 }
 ```
 
-If a paper has several videos, also list them all as `"videos": [{ "label": "Video: experiment", "url": "https://..." }]`. The list then shows one link for each.
+For several videos, include all clips in `"videos": [{ "label": "Bilibili · Experiment", "url": "https://...", "duration": "1:54" }]` and set `video` to the first URL. Duration is optional. Labels distinguish the platform and experiment.
 
 3. For a lighter page, save a 560 x 373 WebP copy next to it as `assets/publications/pub-the-paper-title-560.webp`. The list uses it if it is there, and the JPG otherwise.
 4. Run `node scripts/sync-homepage.mjs --local-only` to rebuild the page without any network requests.
 
-The script never borrows an image from another paper. Edit paper cards through these files and the templates in `scripts/sync-homepage.mjs`, because the daily sync regenerates that part of `index.html`. The Selected papers section is plain HTML and can be edited directly.
+The script never borrows an image from another paper. Edit paper cards through these files and the templates in `scripts/sync-homepage.mjs`, because the daily sync regenerates that part of `index.html`. This also rebuilds the five selected papers between the `SELECTED_PAPERS` comments.
 
 The CV line is rebuilt from ORCID once both the employment and the education list there are public. ORCID currently returns no public entries, so the CV text in `index.html` stays as it is and can be edited directly. Research themes, contact details, and selected demo videos remain manually maintained because no current public source can update them reliably without risking false profile information.
 

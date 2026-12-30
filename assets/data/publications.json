@@ -62,7 +62,7 @@
     "imageAlt": "Franka arm sweeping debris toward a dustpan in the cleanup task",
     "imageSource": "Figure 2",
     "code": "",
-    "video": "",
+    "video": "https://www.bilibili.com/video/BV1EWf1B6EGz/",
     "pdf": ""
   },
   {
@@ -157,8 +157,27 @@
     "citationKey": "tro20263718074",
     "project": "https://tamp-ltl.github.io/Affordance_LTL/",
     "code": "",
-    "video": "",
-    "pdf": ""
+    "video": "https://www.bilibili.com/video/BV1ZPf2BGE2x/",
+    "pdf": "",
+    "videos": [
+      {
+        "label": "Bilibili · Coffee",
+        "url": "https://www.bilibili.com/video/BV1ZPf2BGE2x/",
+        "duration": "1:39"
+      },
+      {
+        "label": "Bilibili · I’m thirsty",
+        "url": "https://www.bilibili.com/video/BV158f1BiEQj/"
+      },
+      {
+        "label": "YouTube · Coffee",
+        "url": "https://www.youtube.com/watch?v=Z9Kc2r08pBQ"
+      },
+      {
+        "label": "YouTube · I’m sleepy",
+        "url": "https://www.youtube.com/watch?v=Z45DEdfPshg"
+      }
+    ]
   },
   {
     "key": "doi:10.1109/tnnls.2026.3698967",
@@ -251,7 +270,14 @@
     "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
     "imageSource": "Figure 1(b)",
     "project": "https://ltl-tamp.github.io/DRP/",
-    "pdf": ""
+    "pdf": "",
+    "videos": [
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/watch?v=ArD-8sFmKA8",
+        "duration": "3:28"
+      }
+    ]
   },
   {
     "key": "doi:10.1109/tcyb.2026.3668425",
@@ -376,7 +402,7 @@
     "arxiv": "",
     "dblpUrl": "https://dblp.org/rec/journals/tase/ZhouWCCWLK25",
     "id": "pub-local-observation",
-    "video": "https://www.youtube.com/watch?v=jKXuOJu1MsA",
+    "video": "https://www.bilibili.com/video/BV1KM4y1x7GZ/",
     "image": "assets/publications/pub-local-observation.jpg",
     "code": "#code-placeholder",
     "citationKey": "ZhouWCCWLK25",
@@ -385,12 +411,21 @@
     "pdf": "",
     "videos": [
       {
-        "label": "Video: tools",
+        "label": "Bilibili · Blocks",
+        "url": "https://www.bilibili.com/video/BV1KM4y1x7GZ/",
+        "duration": "1:21"
+      },
+      {
+        "label": "YouTube · Tools",
         "url": "https://www.youtube.com/watch?v=jKXuOJu1MsA"
       },
       {
-        "label": "Video: blocks",
+        "label": "YouTube · Blocks",
         "url": "https://www.youtube.com/watch?v=yUs-abJtbuc"
+      },
+      {
+        "label": "YouTube · Comparison",
+        "url": "https://www.youtube.com/watch?v=nJsql6b3W1Q"
       }
     ]
   },
@@ -551,7 +586,18 @@
     "citationKey": "ZhouWCCK24",
     "imageAlt": "Franka gripper picking from a pile of stacked objects",
     "imageSource": "Figure 1(a)",
-    "pdf": ""
+    "pdf": "",
+    "videos": [
+      {
+        "label": "YouTube · Stacked objects",
+        "url": "https://www.youtube.com/watch?v=biuGoTSoupU",
+        "duration": "1:09"
+      },
+      {
+        "label": "YouTube · Thin object",
+        "url": "https://www.youtube.com/watch?v=cfLAdKWo4u8"
+      }
+    ]
   },
   {
     "key": "journals/robotica/WangZLLK24",
@@ -612,18 +658,27 @@
     "image": "assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg",
     "id": "pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot",
     "code": "#code-placeholder",
-    "video": "https://www.youtube.com/watch?v=He1-lEn3ot4",
+    "video": "https://www.bilibili.com/video/BV1Sh4y1Z7Tp/",
     "citationKey": "ZhouCCLKS24",
     "imageAlt": "Quadruped robot in an office, first heading for the fridge and then for a nearer drink can",
     "imageSource": "Figure 1",
     "pdf": "",
     "videos": [
       {
-        "label": "Video: experiment",
+        "label": "Bilibili · Experiment",
+        "url": "https://www.bilibili.com/video/BV1Sh4y1Z7Tp/",
+        "duration": "1:54"
+      },
+      {
+        "label": "Bilibili · Simulation",
+        "url": "https://www.bilibili.com/video/BV1tN411U7rn/"
+      },
+      {
+        "label": "YouTube · Experiment",
         "url": "https://www.youtube.com/watch?v=He1-lEn3ot4"
       },
       {
-        "label": "Video: simulation",
+        "label": "YouTube · Simulation",
         "url": "https://www.youtube.com/watch?v=BKQ6SyD0oDw"
       }
     ]
@@ -653,7 +708,7 @@
     "doiUrl": "https://doi.org/10.1109/ICDL55364.2023.10364491",
     "arxiv": "https://doi.org/10.48550/arXiv.2209.06122",
     "dblpUrl": "https://dblp.org/rec/conf/icdl/WangZZCCCLK23",
-    "video": "https://www.youtube.com/watch?v=yuZ1hukYUrM",
+    "video": "https://www.bilibili.com/video/BV1EV411T7YX/",
     "image": "assets/publications/pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye.jpg",
     "id": "pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye",
     "code": "#code-placeholder",
@@ -661,7 +716,21 @@
     "publishedDate": "2023-11-09",
     "pdf": "",
     "imageAlt": "User wearing the eye-tracking headset while the robot grasps the object being looked at",
-    "imageSource": "Figure 4(b)"
+    "imageSource": "Figure 4(b)",
+    "videos": [
+      {
+        "label": "Bilibili · Eye tracking",
+        "url": "https://www.bilibili.com/video/BV1EV411T7YX/"
+      },
+      {
+        "label": "Bilibili · Object selection",
+        "url": "https://www.bilibili.com/video/BV1DM4y1j7Ys/"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/watch?v=yuZ1hukYUrM"
+      }
+    ]
   },
   {
     "key": "conf/icarm/QianZWLSK23",
@@ -689,12 +758,22 @@
     "image": "assets/publications/pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru.jpg",
     "id": "pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru",
     "code": "#code-placeholder",
-    "video": "#video-placeholder",
+    "video": "https://www.youtube.com/watch?v=EE5MKiAuezc",
     "citationKey": "QianZWLSK23",
     "publishedDate": "2023-07-08",
     "pdf": "",
     "imageAlt": "Bird's-eye view of the simulated hospital with the robot, a stair, a slope, and moving people",
-    "imageSource": "Figure 6"
+    "imageSource": "Figure 6",
+    "videos": [
+      {
+        "label": "YouTube · Experiment",
+        "url": "https://www.youtube.com/watch?v=EE5MKiAuezc"
+      },
+      {
+        "label": "YouTube · Simulation",
+        "url": "https://www.youtube.com/watch?v=CbEbulAc0O4"
+      }
+    ]
   },
   {
     "key": "conf/icra/ChenZWK23",
@@ -751,13 +830,23 @@
     "dblpUrl": "https://dblp.org/rec/journals/corr/abs-2209-07459",
     "id": "pub-hrgnet",
     "code": "https://github.com/USTCzzl/HRG_Net",
-    "video": "https://www.youtube.com/watch?v=Jhlsp-xzHFY",
+    "video": "https://www.bilibili.com/video/BV1eg4y1w7bd/",
     "image": "assets/publications/pub-hrgnet.jpg",
     "citationKey": "abs-2209-07459",
     "publishedDate": "2022-09-15",
     "pdf": "",
     "imageAlt": "Franka gripper grasping a small toy among other objects",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "videos": [
+      {
+        "label": "Bilibili · Grasping comparison",
+        "url": "https://www.bilibili.com/video/BV1eg4y1w7bd/"
+      },
+      {
+        "label": "YouTube · HRG-Net",
+        "url": "https://www.youtube.com/watch?v=Jhlsp-xzHFY"
+      }
+    ]
   },
   {
     "key": "conf/icarm/WangZWLK22",

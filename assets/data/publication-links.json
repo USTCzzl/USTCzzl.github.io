@@ -10,7 +10,8 @@
     "id": "pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora",
     "image": "assets/publications/pub-semantic-keypoint-based-task-planning-and-execution-under-spatio-tempora.jpg",
     "imageAlt": "Franka arm sweeping debris toward a dustpan in the cleanup task",
-    "imageSource": "Figure 2"
+    "imageSource": "Figure 2",
+    "video": "https://www.bilibili.com/video/BV1EWf1B6EGz/"
   },
   "doi:10.1109/icca69928.2026.11618058": {
     "id": "pub-asymptotic-optimal-search-for-scalable-multi-agent-linear-temporal-logic",
@@ -29,7 +30,27 @@
     "project": "https://tamp-ltl.github.io/Affordance_LTL/",
     "image": "assets/publications/pub-from-ambiguous-language-to-verifiable-plans.jpg",
     "imageAlt": "Task automaton over two executions: stuck when the spoon is missing, and continuing by scooping with a bottle cap",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "video": "https://www.bilibili.com/video/BV1ZPf2BGE2x/",
+    "videos": [
+      {
+        "label": "Bilibili · Coffee",
+        "url": "https://www.bilibili.com/video/BV1ZPf2BGE2x/",
+        "duration": "1:39"
+      },
+      {
+        "label": "Bilibili · I’m thirsty",
+        "url": "https://www.bilibili.com/video/BV158f1BiEQj/"
+      },
+      {
+        "label": "YouTube · Coffee",
+        "url": "https://www.youtube.com/watch?v=Z9Kc2r08pBQ"
+      },
+      {
+        "label": "YouTube · I’m sleepy",
+        "url": "https://www.youtube.com/watch?v=Z45DEdfPshg"
+      }
+    ]
   },
   "doi:10.1109/tnnls.2026.3698967": {
     "id": "pub-temporal-logic-guided-universal-task-representations-for-reinforcement-l",
@@ -52,7 +73,14 @@
     "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
     "imageSource": "Figure 1(b)",
     "code": "https://github.com/USTCzzl/double_reactive",
-    "video": "https://www.youtube.com/watch?v=ArD-8sFmKA8"
+    "video": "https://www.youtube.com/watch?v=ArD-8sFmKA8",
+    "videos": [
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/watch?v=ArD-8sFmKA8",
+        "duration": "3:28"
+      }
+    ]
   },
   "doi:10.1109/tcyb.2026.3668425": {
     "id": "pub-a-formal-framework-for-reactive-heterogeneous-multirobot-task-allocation",
@@ -75,18 +103,27 @@
   },
   "doi:10.1109/tase.2023.3304842": {
     "id": "pub-local-observation",
-    "video": "https://www.youtube.com/watch?v=jKXuOJu1MsA",
+    "video": "https://www.bilibili.com/video/BV1KM4y1x7GZ/",
     "image": "assets/publications/pub-local-observation.jpg",
     "imageAlt": "Person and Franka arm working at a shared table, with the tool area and the work area marked",
     "imageSource": "Figure 1",
     "videos": [
       {
-        "label": "Video: tools",
+        "label": "Bilibili · Blocks",
+        "url": "https://www.bilibili.com/video/BV1KM4y1x7GZ/",
+        "duration": "1:21"
+      },
+      {
+        "label": "YouTube · Tools",
         "url": "https://www.youtube.com/watch?v=jKXuOJu1MsA"
       },
       {
-        "label": "Video: blocks",
+        "label": "YouTube · Blocks",
         "url": "https://www.youtube.com/watch?v=yUs-abJtbuc"
+      },
+      {
+        "label": "YouTube · Comparison",
+        "url": "https://www.youtube.com/watch?v=nJsql6b3W1Q"
       }
     ]
   },
@@ -124,7 +161,18 @@
     "video": "https://www.youtube.com/watch?v=biuGoTSoupU",
     "image": "assets/publications/pub-thin-stacked.jpg",
     "imageAlt": "Franka gripper picking from a pile of stacked objects",
-    "imageSource": "Figure 1(a)"
+    "imageSource": "Figure 1(a)",
+    "videos": [
+      {
+        "label": "YouTube · Stacked objects",
+        "url": "https://www.youtube.com/watch?v=biuGoTSoupU",
+        "duration": "1:09"
+      },
+      {
+        "label": "YouTube · Thin object",
+        "url": "https://www.youtube.com/watch?v=cfLAdKWo4u8"
+      }
+    ]
   },
   "doi:10.1017/s0263574723001510": {
     "id": "pub-multi-modal-interaction-with-transformers-bridging-robots-and-human-with",
@@ -138,14 +186,23 @@
     "image": "assets/publications/pub-vision-based-reactive-temporal-logic-motion-planning-for-quadruped-robot.jpg",
     "imageAlt": "Quadruped robot in an office, first heading for the fridge and then for a nearer drink can",
     "imageSource": "Figure 1",
-    "video": "https://www.youtube.com/watch?v=He1-lEn3ot4",
+    "video": "https://www.bilibili.com/video/BV1Sh4y1Z7Tp/",
     "videos": [
       {
-        "label": "Video: experiment",
+        "label": "Bilibili · Experiment",
+        "url": "https://www.bilibili.com/video/BV1Sh4y1Z7Tp/",
+        "duration": "1:54"
+      },
+      {
+        "label": "Bilibili · Simulation",
+        "url": "https://www.bilibili.com/video/BV1tN411U7rn/"
+      },
+      {
+        "label": "YouTube · Experiment",
         "url": "https://www.youtube.com/watch?v=He1-lEn3ot4"
       },
       {
-        "label": "Video: simulation",
+        "label": "YouTube · Simulation",
         "url": "https://www.youtube.com/watch?v=BKQ6SyD0oDw"
       }
     ]
@@ -154,17 +211,42 @@
     "id": "pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye",
     "title": "What You See is What You Grasp: User-Friendly Grasping Guided by Near-eye-tracking",
     "arxiv": "https://doi.org/10.48550/arXiv.2209.06122",
-    "video": "https://www.youtube.com/watch?v=yuZ1hukYUrM",
+    "video": "https://www.bilibili.com/video/BV1EV411T7YX/",
     "image": "assets/publications/pub-what-you-see-is-what-you-grasp-user-friendly-grasping-guided-by-near-eye.jpg",
     "imageAlt": "User wearing the eye-tracking headset while the robot grasps the object being looked at",
-    "imageSource": "Figure 4(b)"
+    "imageSource": "Figure 4(b)",
+    "videos": [
+      {
+        "label": "Bilibili · Eye tracking",
+        "url": "https://www.bilibili.com/video/BV1EV411T7YX/"
+      },
+      {
+        "label": "Bilibili · Object selection",
+        "url": "https://www.bilibili.com/video/BV1DM4y1j7Ys/"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/watch?v=yuZ1hukYUrM"
+      }
+    ]
   },
   "doi:10.1109/icarm58088.2023.10218811": {
     "id": "pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru",
     "arxiv": "https://doi.org/10.48550/arXiv.2307.10243",
     "image": "assets/publications/pub-vision-based-reactive-planning-and-control-of-quadruped-robots-in-unstru.jpg",
     "imageAlt": "Bird's-eye view of the simulated hospital with the robot, a stair, a slope, and moving people",
-    "imageSource": "Figure 6"
+    "imageSource": "Figure 6",
+    "video": "https://www.youtube.com/watch?v=EE5MKiAuezc",
+    "videos": [
+      {
+        "label": "YouTube · Experiment",
+        "url": "https://www.youtube.com/watch?v=EE5MKiAuezc"
+      },
+      {
+        "label": "YouTube · Simulation",
+        "url": "https://www.youtube.com/watch?v=CbEbulAc0O4"
+      }
+    ]
   },
   "doi:10.1109/icra48891.2023.10160744": {
     "id": "pub-a-hierarchical-decoupling-approach-for-fast-temporal-logic-motion-planni",
@@ -177,10 +259,20 @@
     "id": "pub-hrgnet",
     "title": "A Robotic Visual Grasping Design: Rethinking Convolution Neural Network With High-Resolutions",
     "code": "https://github.com/USTCzzl/HRG_Net",
-    "video": "https://www.youtube.com/watch?v=Jhlsp-xzHFY",
+    "video": "https://www.bilibili.com/video/BV1eg4y1w7bd/",
     "image": "assets/publications/pub-hrgnet.jpg",
     "imageAlt": "Franka gripper grasping a small toy among other objects",
-    "imageSource": "Figure 1"
+    "imageSource": "Figure 1",
+    "videos": [
+      {
+        "label": "Bilibili · Grasping comparison",
+        "url": "https://www.bilibili.com/video/BV1eg4y1w7bd/"
+      },
+      {
+        "label": "YouTube · HRG-Net",
+        "url": "https://www.youtube.com/watch?v=Jhlsp-xzHFY"
+      }
+    ]
   },
   "doi:10.1109/icarm54641.2022.9959267": {
     "id": "pub-unsupervised-representation-learning-for-visual-robotics-grasping",
