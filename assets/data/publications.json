@@ -270,14 +270,14 @@
     "imageAlt": "Quadruped robot with an arm unlocking a door so that the UAV can pass",
     "imageSource": "Figure 1(b)",
     "project": "https://ltl-tamp.github.io/DRP/",
-    "pdf": "",
     "videos": [
       {
         "label": "YouTube",
         "url": "https://www.youtube.com/watch?v=ArD-8sFmKA8",
         "duration": "3:28"
       }
-    ]
+    ],
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/tcyb.2026.3668425",
@@ -408,7 +408,6 @@
     "citationKey": "ZhouWCCWLK25",
     "imageAlt": "Person and Franka arm working at a shared table, with the tool area and the work area marked",
     "imageSource": "Figure 1",
-    "pdf": "",
     "videos": [
       {
         "label": "Bilibili · Blocks",
@@ -427,7 +426,8 @@
         "label": "YouTube · Comparison",
         "url": "https://www.youtube.com/watch?v=nJsql6b3W1Q"
       }
-    ]
+    ],
+    "pdf": ""
   },
   {
     "key": "doi:10.1109/iros58592.2024.10801925",
@@ -662,7 +662,6 @@
     "citationKey": "ZhouCCLKS24",
     "imageAlt": "Quadruped robot in an office, first heading for the fridge and then for a nearer drink can",
     "imageSource": "Figure 1",
-    "pdf": "",
     "videos": [
       {
         "label": "Bilibili · Experiment",
@@ -681,7 +680,8 @@
         "label": "YouTube · Simulation",
         "url": "https://www.youtube.com/watch?v=BKQ6SyD0oDw"
       }
-    ]
+    ],
+    "pdf": ""
   },
   {
     "key": "conf/icdl/WangZZCCCLK23",
