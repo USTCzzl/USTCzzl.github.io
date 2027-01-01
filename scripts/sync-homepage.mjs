@@ -976,11 +976,7 @@ function toBibTeX(publication) {
 function renderNewsItem(item) {
   const link = item.links?.[0]?.url;
   const paper = item.title.match(/"([^"]+)"/)?.[1];
-  const emoji = item.emoji || (paper ? "📄" : "📢");
-  const date = `<span class="news-date">
-                <span class="news-emoji" aria-hidden="true">${escapeHtml(emoji)}</span>
-                <time datetime="${escapeAttribute(item.date.slice(0, 7))}">${escapeHtml(formatMonth(item.date))}</time>
-              </span>`;
+  const date = `<time datetime="${escapeAttribute(item.date.slice(0, 7))}">${escapeHtml(formatMonth(item.date))}</time>`;
   if (!link || !paper) {
     return `            <li>
               ${date}

@@ -563,11 +563,13 @@ if (selectedPapers) startPaperReel(selectedPapers);
 const paperPlayer = document.querySelector("[data-player]");
 if (paperPlayer?.showModal) startPaperPlayer(paperPlayer);
 
-// Paper counts are for the site owner. They appear only in a browser that has once opened the
-// page with #owner=<key>. This file holds the key's SHA-256 digest, not the key.
-const OWNER_DIGEST = "b3621758013e946e2ed223eb2e45993c8c7d6dbc49a39e18d2c46ea634abc9db";
+// Paper counts and the visit log are for the site owner. They appear only in a browser that has once
+// opened the page with #owner=<key>. This file holds the key's SHA-256 digest, not the key. The counter
+// checks the key again before it sends the log. scripts/new-owner-key.mjs makes a new key.
+const OWNER_DIGEST = "655c70f405b258bc879b23182a453bbed261980b51b4552418e0e2b29a50eafe";
 const OWNER_STORAGE = "zzl-homepage-owner";
 const OWN_VISITS = "zzl-homepage-own-visits"; // stays set after "Hide", so the owner is never counted
+let ownerKey = "";
 
 async function sha256(text) {
   const bytes = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -597,7 +599,9 @@ function showOwnerCounts() {
   const note = document.createElement("p");
   const hide = document.createElement("button");
   note.className = "owner-note";
-  note.textContent = "Only you can see these counts, and your visits stay off the visitor map. ";
+  note.append("Only you can see these counts and the ",
+    Object.assign(document.createElement("a"), { href: "#visit-log", textContent: "visit log" }),
+    ". Your own visits are not counted. ");
   hide.type = "button";
   hide.textContent = "Hide on this device";
   hide.addEventListener("click", () => {
@@ -607,6 +611,8 @@ function showOwnerCounts() {
       option.textContent = option.value;
     });
     note.remove();
+    ownerKey = "";
+    document.querySelector("[data-visit-log]").hidden = true;
   });
   note.append(hide);
   tools.querySelector(".filter-group").after(note);
@@ -622,7 +628,9 @@ async function checkOwner() {
     if (key && (await sha256(key)) === OWNER_DIGEST) {
       window.localStorage.setItem(OWNER_STORAGE, key);
       window.localStorage.setItem(OWN_VISITS, "1");
+      ownerKey = key;
       showOwnerCounts();
+      showVisitLog();
       if (linkKey !== null) {
         document.querySelector("#publications").scrollIntoView();
       }
@@ -850,36 +858,13 @@ function savedPlaces() {
   }
 }
 
-// What a time zone says about a reader: the country, and the city only where the two are one.
-function visitorFromClock() {
-  const homes = {
-    "Asia/Shanghai": ["", "China"],
-    "Asia/Urumqi": ["", "China"],
-    "Asia/Hong_Kong": ["Hong Kong", "Hong Kong, China", 22.3, 114.2],
-    "Asia/Macau": ["Macao", "Macao, China", 22.2, 113.5],
-    "Asia/Taipei": ["", "Taiwan, China"],
-    "Asia/Singapore": ["Singapore", "Singapore", 1.35, 103.8],
-    "Asia/Tokyo": ["", "Japan"],
-    "Asia/Seoul": ["", "South Korea"],
-    "Europe/London": ["", "United Kingdom"],
-    "Europe/Berlin": ["", "Germany"],
-    "Europe/Paris": ["", "France"],
-    "America/New_York": ["", "United States"],
-    "America/Chicago": ["", "United States"],
-    "America/Los_Angeles": ["", "United States"]
-  };
-  const [city, country, latitude, longitude] = homes[ownTimeZone()] || ["", ""];
-  return { city, country, latitude, longitude };
-}
-
-// An address whose clock is hours away from the reader's own belongs to a proxy.
-function isProxy({ country_code: code, timezone }) {
-  const own = ownTimeZone();
-  if (own === "Asia/Shanghai" || own === "Asia/Urumqi") {
-    return Boolean(code) && code !== "CN";
-  }
-  const offset = Number(timezone?.offset);
-  return Number.isFinite(offset) && Math.abs(offset / 60 + new Date().getTimezoneOffset()) >= 90;
+// What a time zone says about the reader's country, for when the counter cannot be reached.
+function countryFromClock() {
+  return {
+    "Asia/Shanghai": "CN", "Asia/Urumqi": "CN", "Asia/Hong_Kong": "HK", "Asia/Macau": "MO", "Asia/Taipei": "TW",
+    "Asia/Singapore": "SG", "Asia/Tokyo": "JP", "Asia/Seoul": "KR", "Europe/London": "GB", "Europe/Berlin": "DE",
+    "Europe/Paris": "FR", "America/New_York": "US", "America/Chicago": "US", "America/Los_Angeles": "US"
+  }[ownTimeZone()] || "";
 }
 
 async function fetchJson(url, options = {}, wait = 6500) {
@@ -901,101 +886,17 @@ async function fetchJson(url, options = {}, wait = 6500) {
   }
 }
 
-async function loadVisitorInfo() {
-  try {
-    const primary = await fetchJson("https://ipwho.is/");
-    if (!primary || primary.success === false) {
-      throw new Error("Primary IP lookup failed");
-    }
-    if (isProxy(primary) && visitorFromClock().country) {
-      return { ...visitorFromClock(), ip: primary.ip, via: placeName({ city: primary.city, country: primary.country_code }) };
-    }
-
-    return {
-      ip: primary.ip,
-      city: primary.city,
-      region: primary.region,
-      country: countryName(primary.country_code, primary.country),
-      latitude: primary.latitude,
-      longitude: primary.longitude
-    };
-  } catch {
-    try {
-      const fallback = await fetchJson("https://ipapi.co/json/");
-      return {
-        ip: fallback.ip,
-        city: fallback.city,
-        region: fallback.region,
-        country: countryName(fallback.country_code, fallback.country_name),
-        latitude: fallback.latitude,
-        longitude: fallback.longitude
-      };
-    } catch {
-      return visitorFromClock();
-    }
-  }
-}
-
-function kilometres([lat1, lon1], [lat2, lon2]) {
-  const r = Math.PI / 180;
-  const h = Math.sin(((lat2 - lat1) * r) / 2) ** 2 +
-    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-}
-
-// "You are reading this in Phoenix, United States, about 11,950 km from USTC in Hefei."
-// Built from text nodes, because the place names come from a third-party service.
-function describeVisitor(place, where) {
-  const lead = document.querySelector("[data-visitor-lead]");
-  if (!lead) {
-    return;
-  }
+// "You are reading this in Singapore. Our lab is in Hefei."
+function describeVisitor(country, fromClock) {
   const span = (className, text) => Object.assign(document.createElement("span"), { className, textContent: text });
-  if (!place) {
-    return;
-  }
-  const distance = where.every(Number.isFinite) ? kilometres(where, LAB_LOCATION) : NaN;
-  if (distance < 40) {
-    lead.replaceChildren("You are reading this in ", span("is-you", place), ", close to USTC.");
-  } else if (Number.isFinite(distance)) {
-    const rounded = (Math.round(distance / 10) * 10).toLocaleString("en-US");
-    lead.replaceChildren("You are reading this in ", span("is-you", place), `, about ${rounded}\u00a0km from USTC in `, span("is-lab", "Hefei"), ".");
-  } else {
-    lead.replaceChildren("You are reading this in ", span("is-you", place), ". Our lab is in ", span("is-lab", "Hefei"), ".");
-  }
-}
-
-// Where the sentence above comes from.
-function describeSource({ ip, via }) {
-  const status = document.querySelector("[data-visitor-status]");
-  if (!status) {
-    return;
-  }
-  const address = Object.assign(document.createElement("span"), { textContent: ip });
-  if (!ip) {
-    status.textContent = "Location estimated from your browser’s time zone.";
-  } else if (via) {
-    status.replaceChildren("Estimated from your time zone, because your IP address, ", address, `, belongs to a network in ${via}.`);
-  } else {
-    status.replaceChildren("Estimated from your IP address, ", address, ".");
-  }
+  document.querySelector("[data-visitor-lead]")
+    .replaceChildren("You are reading this in ", span("is-you", country), ". Our lab is in ", span("is-lab", "Hefei"), ".");
+  document.querySelector("[data-visitor-status]").textContent =
+    `Country estimated from your ${fromClock ? "browser’s time zone" : "IP address"}.`;
 }
 
 // Taiwan, Hong Kong and Macao count under China in the list by country.
 const countryOf = (code = "") => (["TW", "HK", "MO"].includes(code.toUpperCase()) ? "CN" : code.toUpperCase());
-
-function placeName(place) {
-  const country = countryName(place.country);
-  if (place.approx) {
-    return country ? `${country}, city unknown` : "Unknown place";
-  }
-  return [place.city, country].filter((part, k, parts) => part && !(k && parts[0] && part.startsWith(parts[0]))).join(", ") || "Unknown place";
-}
-
-function shortDate(value = "") {
-  const date = new Date(`${value}T12:00:00Z`);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-}
 
 // The visitor section sits above the contact details. When its text grows, a reader who is
 // already looking at the contact details keeps them where they were.
@@ -1014,7 +915,6 @@ function describePlaces({ places = [], totals } = {}, map) {
   const tables = document.querySelector("[data-visitor-tables]");
   if (!target || !tables) return;
   target.hidden = tables.hidden = places.length === 0;
-  document.querySelector("[data-visitor-haze]")?.toggleAttribute("hidden", !places.some((place) => place.approx));
   if (target.hidden) return;
 
   const visits = totals?.visits || places.reduce((sum, place) => sum + place.visits, 0);
@@ -1049,17 +949,7 @@ function describePlaces({ places = [], totals } = {}, map) {
       button.addEventListener("click", () => map.focusCountry(code));
       return button;
     });
-  const recent = [...places]
-    .filter((place) => place.last_seen)
-    .sort((a, b) => b.last_seen.localeCompare(a.last_seen) || b.visits - a.visits)
-    .slice(0, 6)
-    .map((place) => entry(place.approx ? placeName(place) : place.city || placeName(place), shortDate(place.last_seen)));
   document.querySelector("[data-visitor-countries]")?.replaceChildren(...byCountry);
-  const recentList = document.querySelector("[data-visitor-recent]");
-  if (recentList) {
-    recentList.parentElement.hidden = places.length < 4 || !recent.length;
-    recentList.replaceChildren(...recent);
-  }
 }
 
 async function updateVisitorPanel() {
@@ -1075,42 +965,26 @@ async function updateVisitorPanel() {
   drawing.then((map) => {
     const update = (data) => {
       if (!Array.isArray(data?.places)) return;
-      map?.showPlaces(data.places.map((p) => ({ ...p, code: countryOf(p.country), label: placeName(p) })));
+      map?.showPlaces(data.places.map((p) => ({ ...p, code: countryOf(p.country), label: countryName(p.country) })));
       changeAboveContact(() => describePlaces(data, map));
     };
     update(savedPlaces());
     counterReply.then(update);
   });
 
-  // The counter answers with the reader's place too. If it is slow, the IP lookup steps in.
-  const early = await Promise.race([counterReply, new Promise((resolve) => setTimeout(resolve, 2500))]);
-  const visitor = early?.you
-    ? {
-        ip: early.you.ip,
-        city: early.you.city,
-        country: countryName(early.you.country),
-        // A country without a city has a middle, but the reader is not there.
-        latitude: early.you.approx ? undefined : early.you.lat,
-        longitude: early.you.approx ? undefined : early.you.lon,
-        via: early.you.via && placeName(early.you.via)
-      }
-    : await loadVisitorInfo();
-  const where = [Number(visitor.latitude), Number(visitor.longitude)];
-  const place = [visitor.city, visitor.country]
-    .filter((part, k, parts) => part && !(k && parts[0] && part.startsWith(parts[0])))
-    .join(", ");
-  changeAboveContact(() => {
-    describeVisitor(place, where);
-    describeSource(visitor);
-  });
-
-  const map = await drawing;
-  if (map && where.every(Number.isFinite)) {
-    map.showVisitor(where, visitor.city || visitor.country || "");
+  // The counter answers with the reader's country too. Until it does, the clock has to do.
+  const reply = await Promise.race([counterReply, new Promise((resolve) => setTimeout(resolve, 2500))]);
+  if (!reply?.you && countryFromClock()) {
+    changeAboveContact(() => describeVisitor(countryName(countryFromClock()), true));
   }
+  const you = (await counterReply)?.you;
+  if (!you) return;
+  const country = countryName(you.country);
+  changeAboveContact(() => describeVisitor(country, you.clock));
+  (await drawing)?.showVisitor([you.lat, you.lon], country);
 }
 
-// The IP lookup is a third-party request, so it waits until the section is close.
+// The map is large, so it waits until the section is close.
 function startVisitorPanelWhenNear() {
   const section = document.querySelector("#visitors");
   incrementLocalVisits();
@@ -1128,6 +1002,46 @@ function startVisitorPanelWhenNear() {
     }
   }, { rootMargin: "600px 0px" });
   observer.observe(section);
+}
+
+// The owner's log of single visits: when, from which address, where that is and whose network.
+async function showVisitLog() {
+  const section = document.querySelector("[data-visit-log]");
+  const key = ownerKey;
+  const note = section.querySelector("[data-log-note]");
+  const element = (tag, text, className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
+  section.hidden = false;
+  note.textContent = "Loading…";
+  let data;
+  try {
+    data = await fetchJson(`${await fastestCounter()}/log`, { credentials: "omit", headers: { Authorization: `Bearer ${key}` } }, 15000);
+  } catch {
+    note.textContent = "The visit log could not be loaded. Reload the page to try again.";
+    return;
+  }
+  if (ownerKey !== key) return;
+
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Shanghai", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+  });
+  const place = (parts) => parts.filter((part, k) => part && parts.indexOf(part) === k).join(", ") || "Unknown";
+  const rows = data.visits.map((visit) => {
+    const row = document.createElement("tr");
+    const where = element("td", place([visit.city, visit.region, countryName(visit.country)]));
+    if (visit.clock) where.append(element("small", `Possible VPN. Browser clock: ${countryName(visit.clock)}`));
+    row.append(element("td", time.format(new Date(visit.at))), element("td", visit.ip, "log-ip"), where, element("td", visit.network || "Unknown"));
+    return row;
+  });
+  section.querySelector("tbody").replaceChildren(...rows);
+  section.querySelector("[data-log-table]").hidden = !rows.length;
+  note.textContent = rows.length
+    ? `Beijing time, newest first. Entries are deleted after ${data.days} days.`
+    : `No visits logged yet. Entries are deleted after ${data.days} days.`;
+  section.querySelector("[data-log-cities]").replaceChildren(...data.cities.map((entry) => {
+    const item = element("span", entry.city ? place([entry.city, countryName(entry.country)]) : `${countryName(entry.country)}, city unknown`);
+    item.append(element("small", entry.visits.toLocaleString("en-US")));
+    return item;
+  }));
 }
 
 // Past visits are written at once, so the page has its full height before anyone scrolls down.

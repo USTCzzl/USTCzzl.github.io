@@ -10,13 +10,13 @@ This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pa
 - `planner-demo.js` - the interactive planning demo in Research: a robot that replans around obstacles while it fetches a key, unlocks a door, and reaches a goal
 - `visitor-map.js` draws the route, estimated visits, cities, water and map controls. Choose World, Hefei or USTC, click a city, or search locally by English or Chinese name.
 - `map-detail.js` reads the local vector extracts and loads additional OpenFreeMap tiles as needed. See `assets/data/map/NOTICE.txt` for source credits, licenses and the format of the extracts.
-- `cloudflare/visit-counter/` - the Cloudflare Worker that counts visitors, and visits by city for the visitor map
+- `cloudflare/visit-counter/` - the Cloudflare Worker that counts visitors, sums visits by country for the map, and keeps the owner's visit log
 - `assets/data/visitor-places.json` - a daily copy of the recorded places, used when the counter cannot be reached
 - `assets/data/world-land.js` - the land outline for that map: Natural Earth 1:50m land (public domain), simplified to about 0.08 degrees
 - `feed.xml` - RSS feed for research news
 - `assets/data/publications.json` - generated publication data
 - `assets/data/publications.bib` - generated BibTeX export
-- `assets/data/news.json` - editable news source. The optional `emoji` appears beside the date on the homepage. New paper entries default to 📄. Accepted papers added with `add-news.mjs` default to 🎉 and support `--emoji "🤖"`.
+- `assets/data/news.json` - editable news source.
 - `assets/data/publication-links.json` - one entry per paper, keyed by lowercase DOI: cover image, alt text, figure number, and arXiv/project/code/video links preserved during publication sync
 - `assets/publications/pub-*.jpg` - paper covers, each cropped from a figure in that paper (960 x 640, 3:2)
 - `assets/publications/pub-*-560.webp` - lighter copies of the same covers for the publication list
@@ -27,6 +27,7 @@ This is the source of `https://ustczzl.github.io/`, one static page on GitHub Pa
 - `assets/data/profile.json` - generated public ORCID employment and education records
 - `assets/data/sync-status.json` - generated daily source status
 - `scripts/sync-homepage.mjs` - refreshes publications, BibTeX, RSS, and news
+- `scripts/new-owner-key.mjs` - makes a new owner key and prints the private link once
 - `scripts/add-news.mjs` - adds an immediate acceptance/news item before DBLP has indexed the paper
 - `.github/workflows/sync-homepage.yml` - GitHub Actions workflow that refreshes verified homepage data every day or on manual dispatch
 - `assets/hero-local-observation.jpg` - robot experiment image named in the structured data for search engines
@@ -85,17 +86,17 @@ The curated list under `research.topics` in `assets/data/homepage-config.json` c
 
 Keep personal authorship annotations and breakdowns outside this public repository. The site publishes citations in their original order and groups them by type without totals. Run `node scripts/sync-homepage.mjs --local-only` to regenerate the page.
 
-### Private paper counts
+### Private paper counts and visit log
 
-Visitors see no paper counts. The owner sees the totals by type and year in the Publications sidebar after opening `https://ustczzl.github.io/#owner=<key>` once in a browser. The page then removes the key from the address bar and remembers it in that browser. "Hide on this device" forgets it.
+Visitors see no paper counts and no single visits. The owner sees both after opening `https://ustczzl.github.io/#owner=<key>` once in a browser: the totals by type and year in Publications, and the visit log under the visitor map. The page then removes the key from the address bar and remembers it in that browser. "Hide on this device" forgets it.
 
-`script.js` holds only the SHA-256 digest of the key, in `OWNER_DIGEST`. To change the key, choose a new one, replace the digest with the output of this command, and open the new link:
+`script.js` and `cloudflare/visit-counter/worker.js` hold only the SHA-256 digest of the key, in `OWNER_DIGEST`. Both digests must match. The digest is public and the key protects IP addresses, so the key has to be long and random. Make a new one with this command, then publish the page and both counter deployments:
 
 ```bash
-printf '%s' 'the-new-key' | shasum -a 256
+node scripts/new-owner-key.mjs
 ```
 
-This hides the numbers from the page, not from someone who counts the public list.
+The command prints the private link once. For the paper counts alone: the page hides the numbers, but anyone can count the public list.
 
 ### Adding a cover for a new paper
 
@@ -150,32 +151,33 @@ npx wrangler pages deploy --branch main
 
 A read-only `GET /counts` returns the reporting date and the two counts. The homepage origin can submit `POST /counts` with the day and a Boolean `first` flag. The prior `/today` route remains available to cached daily-only clients.
 
-The Visitors band names the visitor's estimated location and its distance from USTC East Campus, and draws both on a map that pans and zooms to show the route.
+The Visitors band names the visitor's country and draws a line from it to USTC on a map that pans and zooms. The country comes from the counter, or from the browser's time zone when the counter cannot be reached. No lookup service is asked.
 
-- Primary IP lookup: `https://ipwho.is/`
-- Fallback IP lookup: `https://ipapi.co/json/`
-- The overview uses Natural Earth land, water and a search index of 7,300 cities and towns. The cyan point is the public USTC East Campus landmark in Hefei. Grey names provide geographic context. Amber markers and their counts are the recorded visits. A hollow marker means the city is unknown. Country estimates disappear at regional zoom, and city estimates disappear before street detail. The map does not infer individual addresses or show national borders.
+- The overview uses Natural Earth land, water and a search index of 7,300 cities and towns. The blue point is the public USTC East Campus landmark in Hefei. Grey names provide geographic context. Orange markers and their counts are the recorded visits, one marker in the middle of each country. They disappear at regional zoom. The map does not infer individual addresses or show national borders.
 - Preset views of Hefei, the USTC campus area, Tokyo and Singapore use local OpenStreetMap vector extracts loaded when the reader explores the area. Other detailed views can request public map data from https://tiles.openfreemap.org/planet. The service receives normal network metadata and tile addresses for the area in view. Requests omit credentials and referrers. No search text, counts or visitor records are sent there. Availability and detail depend on the provider and local data coverage.
 - Street and building labels refer to the base map. These are separate from the aggregate counts stored in the Cloudflare database. The site uses a local Canvas renderer and a small bundled PBF decoder. No map token or build command is needed for deployment.
 
-The map and the IP lookup load only when the visitor scrolls near the `Visitors` section.
+The map loads only when the visitor scrolls near the `Visitors` section.
 
-### Visit map
+### Visit map and visit log
 
-To show past visits, the same Worker keeps one row per city in the `places` table of its D1 database: city, country code, a position rounded to 0.1 degree, and the number of visits. It never stores IP addresses.
+The Worker keeps two records of each counted visit in its D1 database:
+
+- `places` adds it to the total of its city. Readers only ever get the sums per country, from `GET /places`.
+- `visit_log` keeps the time, the IP address, the city, region and country of that address, the network it belongs to, and the country of the browser's clock where that is another one. `GET /log` sends it to the owner only. A daily cron trigger and every new visit delete entries older than 30 days. The note under the map tells readers about this log; change both together.
 
 It tries to count readers only:
 
 - A visit counts once the reader moves the pointer, scrolls, taps or types, or keeps the page in view for 15 seconds. A browser counts at most once every six hours, and only on `https://ustczzl.github.io/`.
 - Crawlers and server-room networks are left out.
-- A reader behind a proxy has the proxy's address but keeps their own clock. When the time zone and the address disagree, the time zone decides: the visit is filed under that country, with `approx = 1` and no city, and the map shows it as a hollow marker.
-- A browser that has opened the owner link (see "Private paper counts") is never counted.
+- A reader behind a proxy has the proxy's address but keeps their own clock. When the time zone and the address disagree, the time zone decides: the visit is filed under that country, with `approx = 1` and no city. The log shows the address of the proxy and marks the visit as a possible VPN. The address behind the proxy is not visible to a website.
+- A browser that has opened the owner link (see "Private paper counts and visit log") is never counted.
 
-To take a row off the map without deleting it, run `npx wrangler d1 execute homepage-visits --remote --command "UPDATE places SET hidden = 1 WHERE city = '...'"`. The next real visit from that city brings it back, counting from one.
+To take a city out of the totals without deleting it, run `npx wrangler d1 execute homepage-visits --remote --command "UPDATE places SET hidden = 1 WHERE city = '...'"`. The next real visit from that city brings it back, counting from one.
 
 The program runs at two addresses that share the database, because some networks in mainland China block one or both: `https://homepage-visits.ustczzl.workers.dev` and `https://ustczzl-visits.pages.dev`. `COUNTERS` in `script.js` lists them, and the page uses whichever answers first. A domain of your own would be more dependable: add it to the Worker in the Cloudflare dashboard and put its address first in the list.
 
-The daily sync copies the recorded places to `assets/data/visitor-places.json` and the busiest 150 of them into `index.html`. The page shows that copy until the counter answers, or when it cannot be reached. The map shows totals and the most visited countries even with one location. The recent visits list appears once there are four places. Use the country buttons to zoom to a single mapped location or to fit the group of locations.
+The daily sync copies the sums per country to `assets/data/visitor-places.json` and into `index.html`. The page shows that copy until the counter answers, or when it cannot be reached. Use the country buttons to zoom to a country.
 
 ## Data sources used for this draft
 

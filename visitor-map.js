@@ -358,11 +358,11 @@ export function createVisitorMap(container, lab) {
       g.stroke();
     }
     const type = {
-      lab: [compact ? 12 : 14, 650, "#d5f5ff"], visit: [compact ? 12 : 13, 600, "#ffe0b3"],
+      lab: [compact ? 12 : 14, 650, "#dbe7fa"], visit: [compact ? 12 : 13, 600, "#f8d9c5"],
       you: [13, 600, "#fbfcff"], region: [compact ? 10 : 11, 600, "#73899b"],
       city: [compact ? 10.5 : world ? 11.5 : 13, 500, world ? "#a2b2bf" : "#d0dde6"],
-      small: [11, 450, "#9bafbe"], water: [11, 450, "#76b5d2"], road: [10.5, 400, "#b2c1cc"],
-      place: [13, 540, "#d3dfe9"], station: [11.5, 500, "#87d8d3"], site: [11.5, 500, "#d5dce5"]
+      small: [11, 450, "#9bafbe"], water: [11, 450, "#8fb0d6"], road: [10.5, 400, "#b2c1cc"],
+      place: [13, 540, "#d3dfe9"], station: [11.5, 500, "#b0c6ea"], site: [11.5, 500, "#d5dce5"]
     };
     g.textBaseline = "middle";
     g.textAlign = "left";
@@ -399,11 +399,11 @@ export function createVisitorMap(container, lab) {
       if (info) hits.push({ x, y, ...info, box: [u, v-h/2, u+w, v+h/2] });
       return true;
     }
-    function mark(x, y, text, kind, info, r, hollow = false) {
+    function mark(x, y, text, kind, info, r) {
       if (x < 0 || y < 0 || x >= width || y >= height) return;
-      const tint = kind === "lab" ? color.lab : kind === "you" ? "#fff" : "#f1b974";
+      const tint = kind === "lab" ? color.lab : kind === "you" ? "#fff" : color.you;
       dot(x, y, r+3.5, tint + "17", tint + "50", 1);
-      dot(x, y, r, hollow ? "#162635" : tint, hollow ? tint : "#0b1522", 1.4);
+      dot(x, y, r, tint, "#0b1522", 1.4);
       if (!label(x, y, text, kind, info, {gap:r+7, preferLeft: kind === "visit" && x < width*.9})) {
         hits.push({x, y, ...info});
       }
@@ -416,22 +416,21 @@ export function createVisitorMap(container, lab) {
     const reader = visitor && toScreen([visitor.place[1],visitor.place[0]]);
     let shared = false;
     for (const place of places) {
-      // A country total has no city coordinate. Stop drawing it when regional
-      // detail appears. Likewise, never put a visitor pin on a street.
-      if (360 / view.zoom < (place.approx ? 35 : 0.2)) continue;
+      // A country total sits in the middle of the country. Stop drawing it when regional detail appears.
+      if (360 / view.zoom < 35) continue;
       const [x,y] = toScreen([place.lon, place.lat]);
       if (reader && Math.hypot(reader[0]-x,reader[1]-y)<9) shared = true;
-      const title = place.city || place.label.split(",")[0];
+      const title = place.label;
       const text = `${title} · ${place.visits.toLocaleString("en-US")}`;
       if (Math.hypot(lx-x,ly-y) < 11) {
         hits.unshift({place,x,y});
       } else {
-        mark(x,y,text,"visit",{place},3+place.intensity*1.7,place.approx);
+        mark(x,y,text,"visit",{place},3+place.intensity*1.7);
       }
       seen.add(title.toLowerCase());
     }
-    if (reader && !shared && 360 / view.zoom >= 0.2 && Math.hypot(lx-reader[0],ly-reader[1]) > 12) {
-      mark(...reader, visitor.name || "You", "you", {name:"Your estimated location"}, 3.6);
+    if (reader && !shared && 360 / view.zoom >= 35 && Math.hypot(lx-reader[0],ly-reader[1]) > 12) {
+      mark(...reader, visitor.name || "You", "you", {name:"Your country"}, 3.6);
     }
     if (world || level < 5.4) {
       for (const [text,lat,lon] of world ? CONTINENTS : COUNTRIES) {
@@ -610,7 +609,7 @@ export function createVisitorMap(container, lab) {
   }
 
   function focusPlace(place) {
-    const span = place.approx ? (size.width < 600 ? 58 : 78) : (size.width < 600 ? 0.22 : 0.35);
+    const span = size.width < 600 ? 58 : 78;
     go(place.lon, place.lat, span, "", null, () => {
       const [x, y] = toScreen([place.lon, place.lat]);
       showTip({place, x, y});
@@ -758,10 +757,6 @@ export function createVisitorMap(container, lab) {
   const tip = document.createElement("div");
   tip.className = "map-tip";
   tip.hidden = true;
-  const day = (value) => {
-    const date = new Date(`${value}T12:00:00Z`);
-    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-  };
   function placeAt(px,py,reach) {
     let found = null;
     let best = Infinity;
@@ -783,10 +778,9 @@ export function createVisitorMap(container, lab) {
     const title = Object.assign(document.createElement("strong"), { textContent: place?.label || found.name });
     const detail = document.createElement("span");
     if (place) {
-      const visits = `${place.visits.toLocaleString("en-US")} ${place.visits === 1 ? "visit" : "visits"}`;
-      detail.textContent = place.last ? `${visits} · Last visit ${day(place.last)}` : visits;
+      detail.textContent = `${place.visits.toLocaleString("en-US")} ${place.visits === 1 ? "visit" : "visits"}`;
     } else {
-      detail.textContent = home ? "Explore USTC in Hefei" : city ? "Zoom to city" : "Based on your network";
+      detail.textContent = home ? "Explore USTC in Hefei" : city ? "Zoom to city" : "Estimated";
     }
     tip.replaceChildren(title, detail);
     tip.hidden = false;
@@ -875,7 +869,7 @@ export function createVisitorMap(container, lab) {
     if (!pointers.size) canvas.classList.remove("is-dragging");
     if (event.type !== "pointerup" || travelled >= 4 || pointers.size) return;
     const hit = placeAt(...local(event), event.pointerType === "mouse" ? 11 : 18);
-    if (hit?.place && 360 / view.zoom > (hit.place.approx ? 80 : 0.5)) {
+    if (hit?.place && 360 / view.zoom > 80) {
       focusPlace(hit.place);
     } else if (hit?.home) home(scale() < 6000);
     else if (hit?.city) visitCity(hit.city);
@@ -924,13 +918,10 @@ export function createVisitorMap(container, lab) {
       places = list
         .map((p) => ({
           code: p.code,
-          city: p.city,
           lat: Number(p.lat),
           lon: Number(p.lon),
           visits: Math.max(1, Number(p.visits) || 1),
-          approx: Boolean(p.approx),
-          label: String(p.label || p.city || ""),
-          last: String(p.last_seen || "")
+          label: String(p.label || "")
         }))
         .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
       const peak = Math.max(1, ...places.map((place) => place.visits));

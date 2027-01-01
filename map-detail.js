@@ -6,13 +6,13 @@ import { VectorTile, Pbf } from "./assets/data/vector-tile.js";
 // boundaries, addresses and businesses; keep useful physical landmarks.
 const fills = {
   district: "#1c2a36", commerce: "#253343", green: "#1d403e", park: "#234842",
-  pitch: "#2c5550", school: "#2b4151", college: "#204d5b", hospital: "#413444",
+  pitch: "#2c5550", school: "#2b4151", college: "#26486d", hospital: "#413444",
   block: "#354956", water: "#081e31"
 };
 const strokes = {
   river: ["#1a5274", 1.7], path: ["#536373", 0.7], street: ["#566878", 1],
   minor: ["#627789", 1.45], road: ["#8494a4", 1.85], main: ["#c1ab8c", 2.15],
-  express: ["#d1a874", 2.6], rail: ["#ad99a5", 1.15], metro: ["#69c0c1", 1.9]
+  express: ["#d1a874", 2.6], rail: ["#ad99a5", 1.15], metro: ["#8fa9d6", 1.9]
 };
 const surface = {
   wood: "green", forest: "green", grass: "park", park: "green", garden: "park", pitch: "pitch",

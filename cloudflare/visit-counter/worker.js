@@ -1,21 +1,29 @@
 // Visit counter for https://ustczzl.github.io/, run on Cloudflare with a D1 database.
 //
-// It keeps two things. One is a total and a daily number of visitors; the reporting day is UTC+8.
-// The other is one row per city for the visitor map: the city, the country code, a position rounded
-// to 0.1 degree and the number of visits. IP addresses are never stored: a visitor's own address is
-// only sent back to that visitor.
+// It keeps three things:
+//   - a total and a daily number of visitors; the reporting day is UTC+8
+//   - the number of visits per city. Readers only ever get the sums per country.
+//   - a log of single visits for the site owner, with the IP address, the city and the network.
+//     Entries are deleted after 30 days, and /log needs the owner's key.
 //
 //   GET  /ping                                       -> 204, so the page can pick the fastest address
 //   GET  /counts                                     -> { day, total, today }
 //   POST /counts  {"day": "...", "first": true|false} -> { day, total, today }
-//   GET  /places                                     -> { places, totals }
-//   POST /visit   {"count": true|false, "tz": "..."} -> { you, places, totals }
+//   GET  /places                                     -> { places, totals }, by country
+//   POST /visit   {"count": true|false, "tz": "..."} -> { you, places, totals }, by country
+//   GET  /log     Authorization: Bearer <owner key>  -> { days, visits, cities }
 
 import { HOME } from "./zones.js";
 
+// The SHA-256 digest of the owner's key, the same as in script.js. scripts/new-owner-key.mjs
+// writes both. The digest is public, so the key has to be long and random.
+const OWNER_DIGEST = "655c70f405b258bc879b23182a453bbed261980b51b4552418e0e2b29a50eafe";
+const LOG_DAYS = 30;
+const LOG_SHOWN = 300;
+
 const SITE = "https://ustczzl.github.io";
 const PREVIEW = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-const PLACES_SHOWN = 400;
+const CITIES_SHOWN = 100;
 const today = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
 
 export default {
@@ -25,16 +33,16 @@ export default {
     const headers = {
       "Access-Control-Allow-Origin": PREVIEW.test(origin) ? origin : SITE,
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       Vary: "Origin"
     };
     const empty = status => new Response(null, { status, headers });
     if (pathname === "/ping" || request.method === "OPTIONS") return empty(204);
-    if (pathname === "/visit" || pathname === "/places") {
+    if (pathname === "/visit" || pathname === "/places" || pathname === "/log") {
       try {
-        return await cities(pathname, request, env.DB, origin, headers);
+        return await visits(pathname, request, env.DB, origin, headers);
       } catch {
         return empty(503);
       }
@@ -77,10 +85,20 @@ export default {
     } catch {
       return empty(503);
     }
+  },
+
+  // Once a day, so that old entries also go when nobody visits. See [triggers] in wrangler.toml.
+  async scheduled(event, env) {
+    await forget(env.DB).run();
   }
 };
 
-async function cities(pathname, request, db, origin, headers) {
+async function visits(pathname, request, db, origin, headers) {
+  if (pathname === "/log") {
+    if (request.method !== "GET") return new Response(null, { status: 405, headers });
+    if (!(await isOwner(request))) return new Response(null, { status: 401, headers });
+    return Response.json(await log(db), { headers });
+  }
   if (pathname === "/places") {
     return request.method === "GET"
       ? Response.json(await places(db), { headers })
@@ -91,11 +109,25 @@ async function cities(pathname, request, db, origin, headers) {
   const you = locate(request, String(body?.tz || ""));
   // Only page loads of the real site count. Previews and other pages do not.
   if (body?.count === true && origin === SITE && you && !isMachine(request, you)) {
-    await record(db, you);
+    await record(db, you, request);
   }
-  const ip = request.headers.get("CF-Connecting-IP") || "";
-  return Response.json({ you: you && { ...you, ip }, ...(await places(db)) }, { headers });
+  // The reader gets the country and its middle, nothing finer.
+  const country = you && COUNTRY[you.country];
+  return Response.json({
+    you: country ? { country: you.country, ...country, clock: Boolean(you.via) } : null,
+    ...(await places(db))
+  }, { headers });
 }
+
+async function isOwner(request) {
+  const key = (request.headers.get("Authorization") || "").match(/^Bearer (.{1,200})$/)?.[1];
+  if (!key) return false;
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("") === OWNER_DIGEST;
+}
+
+// country code -> the middle of the country
+const COUNTRY = Object.fromEntries(Object.values(HOME).map(({ country, lat, lon }) => [country, { lat, lon }]));
 
 const round = (value) => Math.round(value * 10) / 10;
 
@@ -178,17 +210,18 @@ export function isMachine(request, you) {
   return !you.via && HOSTING.test(request.cf?.asOrganization || "");
 }
 
-async function record(db, place) {
+async function record(db, place, request) {
   const id = place.approx
     ? `${place.country}|~`
     : place.city
       ? `${place.country}|${place.region}|${place.city}`
       : `${place.country}|${place.lat},${place.lon}`;
-  const today = new Date().toISOString().slice(0, 10);
-  // A row can be hidden by hand (UPDATE places SET hidden = 1 ...). The next real visit from
-  // there starts it again from one.
-  await db
-    .prepare(
+  const now = new Date().toISOString();
+  const address = addressPlace(request);
+  await db.batch([
+    // A row can be hidden by hand (UPDATE places SET hidden = 1 ...). The next real visit from
+    // there starts it again from one.
+    db.prepare(
       `INSERT INTO places (id, city, country, lat, lon, approx, visits, first_seen, last_seen)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7, ?7)
        ON CONFLICT(id) DO UPDATE SET
@@ -196,20 +229,46 @@ async function record(db, place) {
          first_seen = CASE hidden WHEN 1 THEN ?7 ELSE first_seen END,
          last_seen = ?7,
          hidden = 0`
+    ).bind(id, place.city, place.country, place.lat, place.lon, place.approx ? 1 : 0, now.slice(0, 10)),
+    // The address as it is, and the country of the reader's clock where that is another one.
+    db.prepare(
+      `INSERT INTO visit_log (at, ip, city, region, country, network, clock)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
+    ).bind(
+      now,
+      (request.headers.get("CF-Connecting-IP") || "").slice(0, 45),
+      address?.city || "",
+      address?.region || "",
+      address?.country || "",
+      String(request.cf?.asOrganization || "").slice(0, 120),
+      place.via || !address ? place.country : ""
+    ),
+    forget(db)
+  ]);
+}
+
+const forget = (db) => db.prepare("DELETE FROM visit_log WHERE at < ?1").bind(oldest());
+const oldest = () => new Date(Date.now() - LOG_DAYS * 86400000).toISOString();
+
+async function log(db) {
+  const [visits, cities] = await db.batch([
+    db.prepare(
+      `SELECT at, ip, city, region, country, network, clock FROM visit_log
+       WHERE at >= ?1 ORDER BY at DESC, id DESC LIMIT ${LOG_SHOWN}`
+    ).bind(oldest()),
+    db.prepare(
+      `SELECT city, country, visits, last_seen FROM places
+       WHERE hidden = 0 ORDER BY visits DESC, last_seen DESC LIMIT ${CITIES_SHOWN}`
     )
-    .bind(id, place.city, place.country, place.lat, place.lon, place.approx ? 1 : 0, today)
-    .run();
+  ]);
+  return { days: LOG_DAYS, visits: visits.results, cities: cities.results };
 }
 
 async function places(db) {
   const { results } = await db
-    .prepare(
-      `SELECT city, country, lat, lon, approx, visits, last_seen FROM places
-       WHERE hidden = 0 ORDER BY visits DESC, last_seen DESC LIMIT ${PLACES_SHOWN}`
-    )
+    .prepare("SELECT country, SUM(visits) AS visits FROM places WHERE hidden = 0 GROUP BY country ORDER BY visits DESC, country")
     .all();
-  const totals = await db
-    .prepare("SELECT COUNT(*) AS places, COALESCE(SUM(visits), 0) AS visits FROM places WHERE hidden = 0")
-    .first();
-  return { places: results || [], totals: { places: totals?.places || 0, visits: totals?.visits || 0 } };
+  const list = (results || []).filter(({ country }) => COUNTRY[country])
+    .map(({ country, visits }) => ({ country, ...COUNTRY[country], visits }));
+  return { places: list, totals: { places: list.length, visits: list.reduce((sum, { visits }) => sum + visits, 0) } };
 }

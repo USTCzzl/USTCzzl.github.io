@@ -1,9 +1,13 @@
-# Cloudflare Worker that counts homepage visitors and visits by city. Deploy with `npx wrangler deploy`.
+# Cloudflare Worker that counts homepage visitors and logs visits for the owner. Deploy with `npx wrangler deploy`.
 name = "homepage-visits"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 preview_urls = false
+
+# Every day, delete logged visits older than 30 days.
+[triggers]
+crons = ["17 19 * * *"]
 
 [[d1_databases]]
 binding = "DB"
