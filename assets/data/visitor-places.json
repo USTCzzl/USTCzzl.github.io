@@ -1,1 +1,35 @@
-{}
+{
+  "places": [
+    {
+      "city": "",
+      "country": "CN",
+      "lat": 35,
+      "lon": 103,
+      "approx": 1,
+      "visits": 7,
+      "last_seen": "2026-12-30"
+    },
+    {
+      "city": "Singapore",
+      "country": "SG",
+      "lat": 1.35,
+      "lon": 103.8,
+      "approx": 0,
+      "visits": 5,
+      "last_seen": "2026-12-30"
+    },
+    {
+      "city": "Tokyo",
+      "country": "JP",
+      "lat": 35.7,
+      "lon": 139.7,
+      "approx": 0,
+      "visits": 3,
+      "last_seen": "2026-12-30"
+    }
+  ],
+  "totals": {
+    "places": 3,
+    "visits": 15
+  }
+}
