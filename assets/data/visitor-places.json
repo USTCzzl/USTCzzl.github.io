@@ -10,7 +10,7 @@
       "country": "SG",
       "lat": 1.35,
       "lon": 103.8,
-      "visits": 5
+      "visits": 7
     },
     {
       "country": "JP",
@@ -21,6 +21,6 @@
   ],
   "totals": {
     "places": 3,
-    "visits": 15
+    "visits": 17
   }
 }

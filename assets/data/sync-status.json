@@ -1,8 +1,8 @@
 {
-  "lastCheckedDate": "2027-01-01",
+  "lastCheckedDate": "2027-01-02",
   "timezone": "Asia/Singapore",
   "sources": {
-    "DBLP": true,
+    "DBLP": false,
     "ORCID": true,
     "ORCIDProfile": true,
     "OpenAlex": true,
